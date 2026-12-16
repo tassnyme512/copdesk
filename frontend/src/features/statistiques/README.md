@@ -1,0 +1,3 @@
+# statistiques
+
+Chiffres et graphiques.

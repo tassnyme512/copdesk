@@ -1,0 +1,42 @@
+# Secrets et réglages personnels
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# React
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.local
+
+# Spring Boot (Maven et Gradle)
+backend/target/
+backend/build/
+backend/.gradle/
+*.class
+*.log
+hs_err_pid*
+
+# Sauvegardes PostgreSQL
+*.dump
+*.backup
+
+# Éditeurs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini

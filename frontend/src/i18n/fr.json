@@ -1,0 +1,10 @@
+{
+  "accueil": {
+    "sousTitre": "Gestion d'un commissariat de police",
+    "serveur": {
+      "attente": "Vérification du serveur…",
+      "ok": "Le serveur répond",
+      "erreur": "Le serveur ne répond pas"
+    }
+  }
+}

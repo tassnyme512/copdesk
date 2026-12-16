@@ -1,2 +1,95 @@
-# copdesk
-Application web de gestion d'un commissariat de police
+# CopDesk
+
+Application web de gestion d'un commissariat de police : personnel, départements, affaires, personnes impliquées et coopération entre commissariats. Interface en français et en arabe.
+
+## Technologies
+
+| Partie | Technologie |
+|---|---|
+| Frontend | React |
+| Backend | Spring Boot (Java) |
+| Base de données | PostgreSQL |
+
+## Organisation du dépôt
+
+```
+copdesk/
+├── frontend/   application React
+├── backend/    API Spring Boot
+├── docs/       documentation
+├── docker-compose.yml   PostgreSQL
+├── .env.example         modèle des réglages
+└── README.md
+```
+
+Règle principale : une fonctionnalité = un dossier. Le détail est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Démarrer le projet
+
+À installer : [Java 17 ou plus récent](https://adoptium.net), [Node.js](https://nodejs.org) (version LTS) et [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+**La première fois**, à la racine du dépôt : copier `.env.example` sous le nom `.env` et changer le mot de passe.
+
+```powershell
+copy .env.example .env
+```
+
+**1. Base de données**, à la racine :
+
+```powershell
+docker compose up -d
+```
+
+**2. Backend**, dans un premier terminal :
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+**3. Frontend**, dans un deuxième terminal :
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Ouvrir http://localhost:3000 : la page doit afficher « Le serveur répond ».
+
+Sur Mac ou Linux : `cp .env.example .env` et `sh mvnw spring-boot:run`.
+
+## Rôles
+
+| Rôle | Ce qu'il fait |
+|---|---|
+| Officier | Traite les affaires confiées : plaintes, arrestations, enquêtes, clôture, personnes impliquées |
+| Chef de département | Crée les affaires, les affecte aux officiers, gère son équipe et suit l'avancement |
+| Chef de commissariat | Désigne les chefs de département et gère les demandes de coopération |
+| Administrateur | Gère les comptes, les rôles, les départements et les grades ; consulte les statistiques et l'audit |
+
+## Modules
+
+- **F1** Comptes et authentification
+- **F2** Personnel et départements
+- **F3** Affaires et procédures policières
+- **F4** Personnes impliquées
+- **F5** Coopération entre commissariats
+- **F6** Recherche, statistiques et audit
+
+## Statuts
+
+- **Affaire :** Ouverte, En enquête, Clôturée, Archivée
+- **Demande de coopération :** En attente, Acceptée, Refusée
+
+## Travailler en équipe
+
+1. Récupérer la dernière version : `git pull origin main`
+2. Créer une branche par tâche : `git checkout -b feature/nom-de-la-tache`
+3. Enregistrer le travail : `git add .` puis `git commit -m "Description courte"`
+4. Envoyer la branche : `git push -u origin feature/nom-de-la-tache`
+5. Ouvrir une pull request sur GitHub et la faire relire avant de fusionner dans `main`
+
+## Sécurité
+
+Ne jamais envoyer de mot de passe, de clé ou de donnée réelle sur GitHub. Les réglages personnels, comme le mot de passe PostgreSQL, vont dans un fichier `.env` ou `application-local.properties`, tous deux ignorés par Git.
