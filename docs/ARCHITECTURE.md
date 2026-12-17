@@ -65,13 +65,15 @@ L'ordre est toujours le même : **Controller → Service → Repository → base
 
 ### Où va chaque classe du diagramme
 
+Diagramme de référence : [version 7](diagramme_classes_v7.png).
+
 | Dossier | Classes | Énumérations | Module |
 |---|---|---|---|
 | `comptes/` | Compte | RoleCompte | F1 |
 | `employes/` | Employe, Officier, ChefDepartement, ChefCommissariat, Administrateur | | F2 |
 | `commissariats/` | Commissariat | | F2 |
 | `departements/` | Departement | | F2 |
-| `affaires/` | Affaire | StatutAffaire | F3 |
+| `affaires/` | Affaire, Procedure | StatutAffaire, TypeProcedure | F3 |
 | `personnes/` | Personne, Implication | TypePersonne | F4 |
 | `cooperation/` | DemandeCooperation | StatutDemande | F5 |
 | `audit/` | AuditLog | | F6 |
@@ -155,7 +157,15 @@ Les mots de passe sont enregistrés hachés, jamais en clair. Les actions qui mo
 
 Les lots 3 à 5 peuvent commencer par leurs écrans avec des données d'exemple.
 
+## Plaintes, arrestations et enquêtes
+
+Elles sont enregistrées dans la classe `Procedure` :
+
+- attributs : id, type (`PLAINTE`, `ARRESTATION`, `ENQUETE`), description, dateProcedure ;
+- une affaire contient 0 à n procédures (composition) ;
+- un officier rédige 0 à n procédures ;
+- une procédure concerne 0 ou 1 personne (le suspect arrêté ou le plaignant, par exemple).
+
 ## À décider en équipe
 
-- **Où enregistrer les plaintes, arrestations et rapports d'enquête ?** Le diagramme prévoit les actions, mais aucune classe pour garder leur contenu. Une solution simple : une classe `Procedure` (type, texte, date, officier) liée à `Affaire`.
 - **TypeScript ou JavaScript ?** La structure de départ est en TypeScript.
