@@ -6,5 +6,81 @@
       "ok": "Le serveur répond",
       "erreur": "Le serveur ne répond pas"
     }
+  },
+  "commun": {
+    "confirmer": "Confirmer",
+    "annuler": "Annuler",
+    "deconnexion": "Déconnexion",
+    "langue": "Langue",
+    "navigationPrincipale": "Navigation principale"
+  },
+  "statuts": {
+    "OUVERTE": "Ouverte",
+    "EN_ENQUETE": "En enquête",
+    "CLOTUREE": "Clôturée",
+    "ARCHIVEE": "Archivée",
+    "EN_ATTENTE": "En attente",
+    "ACCEPTEE": "Acceptée",
+    "REFUSEE": "Refusée"
+  },
+  "menu": {
+    "affaires": "Affaires",
+    "mesAffaires": "Mes affaires",
+    "personnes": "Personnes",
+    "recherche": "Recherche",
+    "equipe": "Mon équipe",
+    "departements": "Départements",
+    "cooperationRecues": "Demandes reçues",
+    "cooperationEnvoyees": "Demandes envoyées",
+    "comptes": "Comptes",
+    "personnel": "Personnel",
+    "audit": "Audit",
+    "statistiques": "Statistiques",
+    "profil": "Mon profil"
+  },
+  "composants": {
+    "titre": "Composants communs",
+    "boutons": "Boutons",
+    "principal": "Principal",
+    "secondaire": "Secondaire",
+    "danger": "Danger",
+    "champ": "Champs",
+    "champTitre": "Matricule",
+    "champErreur": "Ce champ est obligatoire",
+    "statutsAffaire": "Statuts d'une affaire",
+    "statutsDemande": "Statuts d'une demande",
+    "confirmation": "Fenêtre de confirmation",
+    "ouvrirConfirmation": "Ouvrir la confirmation",
+    "texteConfirmation": "Voulez-vous vraiment lancer cette action ?",
+    "resultatConfirme": "Action confirmée",
+    "resultatAnnule": "Action annulée",
+    "navigation": "Barre de navigation",
+    "roleAffiche": "Rôle affiché"
+  },
+  "roles": {
+    "ADMINISTRATEUR": "Administrateur",
+    "CHEF_COMMISSARIAT": "Chef de commissariat",
+    "CHEF_DEPARTEMENT": "Chef de département",
+    "OFFICIER": "Officier"
+  },
+  "cooperation": {
+    "recues": {
+      "titre": "Demandes reçues",
+      "sousTitre": "Demandes envoyées par les autres commissariats"
+    },
+    "envoyees": {
+      "titre": "Demandes envoyées",
+      "sousTitre": "Demandes que notre commissariat a adressées aux autres"
+    },
+    "colonnes": {
+      "reference": "Référence",
+      "commissariat": "Commissariat",
+      "affaire": "Affaire",
+      "motif": "Motif",
+      "date": "Date",
+      "statut": "Statut"
+    },
+    "vide": "Aucune demande pour le moment",
+    "donneesExemple": "Données d'exemple : ces demandes sont écrites à la main dans le code."
   }
 }

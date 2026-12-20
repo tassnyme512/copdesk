@@ -6,5 +6,81 @@
       "ok": "الخادم يستجيب",
       "erreur": "الخادم لا يستجيب"
     }
+  },
+  "commun": {
+    "confirmer": "تأكيد",
+    "annuler": "إلغاء",
+    "deconnexion": "تسجيل الخروج",
+    "langue": "اللغة",
+    "navigationPrincipale": "التنقل الرئيسي"
+  },
+  "statuts": {
+    "OUVERTE": "مفتوحة",
+    "EN_ENQUETE": "قيد التحقيق",
+    "CLOTUREE": "مغلقة",
+    "ARCHIVEE": "مؤرشفة",
+    "EN_ATTENTE": "قيد الانتظار",
+    "ACCEPTEE": "مقبول",
+    "REFUSEE": "مرفوض"
+  },
+  "menu": {
+    "affaires": "القضايا",
+    "mesAffaires": "قضاياي",
+    "personnes": "الأشخاص",
+    "recherche": "بحث",
+    "equipe": "فريقي",
+    "departements": "المصالح",
+    "cooperationRecues": "الطلبات الواردة",
+    "cooperationEnvoyees": "الطلبات الصادرة",
+    "comptes": "الحسابات",
+    "personnel": "الأعوان",
+    "audit": "سجل التدقيق",
+    "statistiques": "الإحصائيات",
+    "profil": "ملفي الشخصي"
+  },
+  "composants": {
+    "titre": "المكونات المشتركة",
+    "boutons": "الأزرار",
+    "principal": "أساسي",
+    "secondaire": "ثانوي",
+    "danger": "خطر",
+    "champ": "الحقول",
+    "champTitre": "رقم التسجيل",
+    "champErreur": "هذا الحقل إلزامي",
+    "statutsAffaire": "حالات القضية",
+    "statutsDemande": "حالات الطلب",
+    "confirmation": "نافذة التأكيد",
+    "ouvrirConfirmation": "فتح نافذة التأكيد",
+    "texteConfirmation": "هل تريد فعلًا تنفيذ هذا الإجراء؟",
+    "resultatConfirme": "تم تأكيد الإجراء",
+    "resultatAnnule": "تم إلغاء الإجراء",
+    "navigation": "شريط التنقل",
+    "roleAffiche": "الدور المعروض"
+  },
+  "roles": {
+    "ADMINISTRATEUR": "مدير النظام",
+    "CHEF_COMMISSARIAT": "رئيس المركز",
+    "CHEF_DEPARTEMENT": "رئيس مصلحة",
+    "OFFICIER": "ضابط"
+  },
+  "cooperation": {
+    "recues": {
+      "titre": "الطلبات الواردة",
+      "sousTitre": "طلبات أرسلتها مراكز الشرطة الأخرى"
+    },
+    "envoyees": {
+      "titre": "الطلبات الصادرة",
+      "sousTitre": "الطلبات التي وجّهها مركزنا إلى المراكز الأخرى"
+    },
+    "colonnes": {
+      "reference": "المرجع",
+      "commissariat": "المركز",
+      "affaire": "القضية",
+      "motif": "السبب",
+      "date": "التاريخ",
+      "statut": "الحالة"
+    },
+    "vide": "لا توجد طلبات حاليًا",
+    "donneesExemple": "بيانات تجريبية: هذه الطلبات مكتوبة يدويًا في الشيفرة."
   }
 }

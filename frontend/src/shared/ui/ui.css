@@ -1,0 +1,242 @@
+/* ---------- Bouton ---------- */
+.bouton {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--rayon);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.bouton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bouton--principal {
+  background: var(--principal);
+  color: var(--sur-couleur);
+}
+
+.bouton--secondaire {
+  background: var(--carte);
+  color: var(--texte);
+  border-color: var(--bordure-forte);
+}
+
+.bouton--danger {
+  background: var(--danger);
+  color: var(--sur-couleur);
+}
+
+.bouton--principal:hover:not(:disabled),
+.bouton--danger:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.bouton--secondaire:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+}
+
+/* ---------- Champ ---------- */
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.champ__titre {
+  font-size: 0.875rem;
+  color: var(--texte-discret);
+}
+
+.champ__saisie {
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bordure);
+  background: var(--carte);
+  color: var(--texte);
+}
+
+.champ__saisie:focus {
+  outline: none;
+  border-color: var(--principal);
+  box-shadow: var(--focus);
+}
+
+.champ--erreur .champ__saisie {
+  border-color: var(--danger);
+}
+
+.champ__erreur {
+  font-size: 0.8125rem;
+  color: var(--danger-clair);
+  min-height: 1.1em;
+}
+
+/* ---------- PastilleStatut : fond 16 %, bordure 55 %, texte plein ---------- */
+.pastille {
+  --couleur: var(--texte-discret);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--couleur);
+  background: color-mix(in srgb, var(--couleur) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--couleur) 55%, transparent);
+}
+
+.pastille::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.pastille--OUVERTE,
+.pastille--ACCEPTEE {
+  --couleur: var(--principal);
+}
+
+.pastille--EN_ENQUETE,
+.pastille--EN_ATTENTE {
+  --couleur: var(--alerte);
+}
+
+.pastille--CLOTUREE {
+  --couleur: var(--principal-clair);
+}
+
+.pastille--ARCHIVEE {
+  --couleur: var(--texte-discret);
+}
+
+.pastille--REFUSEE {
+  --couleur: var(--danger-clair);
+}
+
+/* ---------- FenetreConfirmation ---------- */
+.fenetre-fond {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(4 7 13 / 75%);
+  z-index: 100;
+}
+
+.fenetre {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--bordure-forte);
+}
+
+.fenetre__texte {
+  margin: 0 0 1.5rem;
+  font-size: 1.0625rem;
+}
+
+.fenetre__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* ---------- BarreNavigation ---------- */
+.barre {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-block-end: 1px solid var(--bordure);
+}
+
+.barre__marque {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.barre__nav {
+  flex: 1;
+}
+
+.barre__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barre__lien {
+  display: block;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--rayon);
+  color: var(--texte-discret);
+  text-decoration: none;
+}
+
+.barre__lien:hover {
+  color: var(--texte);
+  background: var(--carte);
+}
+
+.barre__lien.actif {
+  color: var(--texte);
+  box-shadow: inset 0 -2px 0 var(--principal);
+}
+
+.barre__outils {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.barre__role {
+  font-size: 0.8125rem;
+  color: var(--texte-discret);
+}
+
+/* ---------- Tableau commun ---------- */
+.tableau-conteneur {
+  overflow-x: auto;
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  overflow: hidden;
+}
+
+.tableau th,
+.tableau td {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  border-block-end: 1px solid var(--bordure);
+}
+
+.tableau th {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-discret);
+}

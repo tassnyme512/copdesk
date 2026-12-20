@@ -1,0 +1,40 @@
+import type { RoleCompte } from '@/shared/constants/enums';
+
+export interface EntreeMenu {
+  /** Clé du texte dans fr.json et ar.json, sous « menu ». */
+  cle: string;
+  chemin: string;
+}
+
+/** Le menu change selon le rôle. Les chemins sont ceux des écrans des autres lots. */
+export const MENUS: Record<RoleCompte, EntreeMenu[]> = {
+  OFFICIER: [
+    { cle: 'mesAffaires', chemin: '/affaires' },
+    { cle: 'personnes', chemin: '/personnes' },
+    { cle: 'recherche', chemin: '/recherche' },
+    { cle: 'profil', chemin: '/profil' },
+  ],
+  CHEF_DEPARTEMENT: [
+    { cle: 'affaires', chemin: '/affaires' },
+    { cle: 'equipe', chemin: '/equipe' },
+    { cle: 'personnes', chemin: '/personnes' },
+    { cle: 'recherche', chemin: '/recherche' },
+    { cle: 'profil', chemin: '/profil' },
+  ],
+  CHEF_COMMISSARIAT: [
+    { cle: 'affaires', chemin: '/affaires' },
+    { cle: 'departements', chemin: '/departements' },
+    { cle: 'cooperationRecues', chemin: '/cooperation/recues' },
+    { cle: 'cooperationEnvoyees', chemin: '/cooperation/envoyees' },
+    { cle: 'profil', chemin: '/profil' },
+  ],
+  ADMINISTRATEUR: [
+    { cle: 'comptes', chemin: '/comptes' },
+    { cle: 'personnel', chemin: '/personnel' },
+    { cle: 'departements', chemin: '/departements' },
+    { cle: 'affaires', chemin: '/affaires' },
+    { cle: 'statistiques', chemin: '/statistiques' },
+    { cle: 'audit', chemin: '/audit' },
+    { cle: 'profil', chemin: '/profil' },
+  ],
+};

@@ -1,6 +1,41 @@
+/* Couleurs relevées dans la maquette Figma. */
+:root {
+  color-scheme: dark;
+
+  --fond: #04070d;
+  --surface: #0a1324;
+  --carte: rgb(255 255 255 / 7%);
+  --bordure: rgb(255 255 255 / 16%);
+  --bordure-forte: rgb(255 255 255 / 22%);
+
+  --texte: #eef2fa;
+  --texte-discret: #b5c2d8;
+  --sur-couleur: #04070d; /* texte posé sur un bouton bleu, rouge ou doré : contraste AA */
+
+  --principal: #3d8bff;
+  --principal-clair: #6ba6f5;
+  --alerte: #d9b13b;
+  --danger: #ff3b4e;
+  --danger-clair: #ff8a96;
+
+  --rayon: 8px;
+  --focus: 0 0 0 3px rgb(61 139 255 / 45%);
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: system-ui, sans-serif;
+  color: var(--texte);
+  background:
+    radial-gradient(60rem 36rem at 100% 100%, rgb(255 59 78 / 16%), transparent),
+    radial-gradient(50rem 30rem at 0 0, rgb(61 139 255 / 16%), transparent), var(--fond);
+  background-attachment: fixed;
+}
+
+h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .accueil {
