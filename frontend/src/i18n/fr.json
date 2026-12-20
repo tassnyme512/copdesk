@@ -81,6 +81,31 @@
       "statut": "Statut"
     },
     "vide": "Aucune demande pour le moment",
-    "donneesExemple": "Données d'exemple : ces demandes sont écrites à la main dans le code."
+    "donneesExemple": "Données d'exemple : ces demandes sont écrites à la main dans le code.",
+    "onglets": "Type de demandes",
+    "colonneActions": "Réponse",
+    "nouvelle": {
+      "bouton": "Nouvelle demande",
+      "titre": "Nouvelle demande de coopération",
+      "commissariat": "Commissariat à contacter",
+      "affaire": "Affaire concernée",
+      "motif": "Motif de la demande",
+      "choisir": "Choisir…",
+      "envoyer": "Envoyer la demande",
+      "obligatoire": "Ce champ est obligatoire",
+      "envoyee": "Demande {{reference}} envoyée, en attente de réponse."
+    },
+    "reponse": {
+      "accepter": "Accepter",
+      "refuser": "Refuser",
+      "confirmerAcceptation": "Accepter la demande {{reference}} du {{commissariat}} ?",
+      "titreRefus": "Refuser la demande {{reference}}",
+      "motifRefus": "Motif du refus",
+      "motifObligatoire": "Un refus doit être expliqué",
+      "confirmerRefus": "Confirmer le refus",
+      "acceptee": "Demande {{reference}} acceptée.",
+      "refusee": "Demande {{reference}} refusée.",
+      "motifAffiche": "Motif du refus : {{motif}}"
+    }
   }
 }

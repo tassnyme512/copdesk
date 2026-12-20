@@ -7,7 +7,25 @@ export interface DemandeExemple {
   motif: string;
   date: string;
   statut: StatutDemande;
+  /** Rempli seulement quand la demande est refusée (tâche 5.9). */
+  motifRefus?: string;
 }
+
+/** Ce que le formulaire de la tâche 5.8 envoie. */
+export interface NouvelleDemande {
+  commissariat: string;
+  affaire: string;
+  motif: string;
+}
+
+/** Choix du formulaire 5.8 : remplacés par les commissariats et les affaires de la base en 5.7. */
+export const COMMISSARIATS_EXEMPLE = [
+  'Commissariat de Sfax',
+  'Commissariat de Sousse',
+  'Commissariat de Bizerte',
+];
+
+export const AFFAIRES_EXEMPLE = ['DOS-2026-0836', 'DOS-2026-0815', 'DOS-2026-0788'];
 
 /** Tâche 5.6 : exemples écrits à la main, remplacés par les vraies données en 5.7. */
 export const DEMANDES_RECUES: DemandeExemple[] = [
@@ -34,6 +52,7 @@ export const DEMANDES_RECUES: DemandeExemple[] = [
     motif: 'Demande de documents sur une procédure en cours',
     date: '2026-10-21',
     statut: 'REFUSEE',
+    motifRefus: "Documents couverts par le secret de l'instruction",
   },
 ];
 
@@ -61,5 +80,6 @@ export const DEMANDES_ENVOYEES: DemandeExemple[] = [
     motif: "Transfert d'un détenu",
     date: '2026-10-19',
     statut: 'REFUSEE',
+    motifRefus: 'Aucune place disponible pour le moment',
   },
 ];

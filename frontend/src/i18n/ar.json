@@ -81,6 +81,31 @@
       "statut": "الحالة"
     },
     "vide": "لا توجد طلبات حاليًا",
-    "donneesExemple": "بيانات تجريبية: هذه الطلبات مكتوبة يدويًا في الشيفرة."
+    "donneesExemple": "بيانات تجريبية: هذه الطلبات مكتوبة يدويًا في الشيفرة.",
+    "onglets": "نوع الطلبات",
+    "colonneActions": "الرد",
+    "nouvelle": {
+      "bouton": "طلب جديد",
+      "titre": "طلب تعاون جديد",
+      "commissariat": "المركز المراد مراسلته",
+      "affaire": "القضية المعنية",
+      "motif": "سبب الطلب",
+      "choisir": "اختر…",
+      "envoyer": "إرسال الطلب",
+      "obligatoire": "هذا الحقل إجباري",
+      "envoyee": "تم إرسال الطلب {{reference}}، في انتظار الرد."
+    },
+    "reponse": {
+      "accepter": "قبول",
+      "refuser": "رفض",
+      "confirmerAcceptation": "قبول الطلب {{reference}} الوارد من {{commissariat}}؟",
+      "titreRefus": "رفض الطلب {{reference}}",
+      "motifRefus": "سبب الرفض",
+      "motifObligatoire": "يجب تعليل الرفض",
+      "confirmerRefus": "تأكيد الرفض",
+      "acceptee": "تم قبول الطلب {{reference}}.",
+      "refusee": "تم رفض الطلب {{reference}}.",
+      "motifAffiche": "سبب الرفض: {{motif}}"
+    }
   }
 }
