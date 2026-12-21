@@ -1,0 +1,627 @@
+.dpartements-stage {
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+  width: 100% !important;
+}
+
+.dpartements-chef {
+  height: 900px;
+  overflow: hidden;
+  position: relative;
+  width: 1440px;
+}
+
+.dpartements-chef .vector-decoratif-haut-gauche {
+  height: 900px;
+  left: 0;
+  object-fit: cover;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 1440px;
+  z-index: 0;
+}
+
+.dpartements-chef .background {
+  background:
+    radial-gradient(ellipse at 92% 96%, rgba(104, 18, 52, 0.82) 0%, rgba(62, 16, 43, 0.48) 24%, transparent 43%),
+    linear-gradient(135deg, #071128 0%, #0b1830 52%, #071326 100%);
+  background-size: 100% 100%;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.dpartements-chef .vector {
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.dpartements-chef .barre-lumineuse {
+  height: 6px;
+  left: 38.89%;
+  position: absolute;
+  top: 0;
+  width: 22.22%;
+}
+
+.dpartements-chef .barre-bleue {
+  height: 6px;
+  left: 50%;
+  position: absolute;
+  top: 0;
+  width: 160px;
+}
+
+.dpartements-chef .barre-rouge {
+  height: 6px;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 160px;
+}
+
+.dpartements-chef .img {
+  height: 100%;
+  left: 50.00%;
+  position: absolute;
+  top: 0;
+  width: 50.00%;
+}
+
+.dpartements-chef .vector-2 {
+  height: 96.89%;
+  left: 4.17%;
+  position: absolute;
+  top: 3.11%;
+  width: 95.83%;
+}
+
+.dpartements-chef .vector-3 {
+  height: 96.94%;
+  left: 4.13%;
+  position: absolute;
+  top: 3.06%;
+  width: 95.87%;
+}
+
+.dpartements-chef .text-wrapper {
+  z-index: 2;
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 15px;
+  font-weight: 700;
+  height: 2.11%;
+  left: 48.33%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7.33%;
+  width: 7.43%;
+}
+
+.dpartements-chef .departements-actif::after {
+  background: #3d8bff;
+  border-radius: 2px;
+  bottom: -24px;
+  content: "";
+  height: 3px;
+  left: 0;
+  position: absolute;
+  width: 107px;
+}
+
+.dpartements-chef .div {
+  z-index: 2;
+  color: #6ba6f5;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  height: 2.11%;
+  left: 70.14%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7.33%;
+  width: 0;
+}
+
+.dpartements-chef .text-wrapper-2 {
+  z-index: 2;
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  height: 2.11%;
+  left: 73.06%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7.33%;
+  width: 0;
+}
+
+.dpartements-chef .rectangle {
+  height: 68px;
+  left: 88px;
+  position: absolute;
+  top: 42px;
+  width: 43px;
+  z-index: 3;
+}
+
+.dpartements-chef .text-wrapper-5,
+.dpartements-chef .text-wrapper-6,
+.dpartements-chef .text-wrapper-7,
+.dpartements-chef .text-wrapper-8,
+.dpartements-chef .text-wrapper-9 {
+  z-index: 4;
+}
+
+.dpartements-chef .vector-5 {
+  height: 97px;
+  left: 60px;
+  pointer-events: none;
+  position: absolute;
+  top: 28px;
+  width: 1321px;
+  z-index: 0;
+}
+
+.dpartements-chef .vector-6 {
+  height: 96px;
+  left: 60px;
+  pointer-events: none;
+  position: absolute;
+  top: 28px;
+  width: 1320px;
+  z-index: 0;
+}
+
+.dpartements-chef .vector-7 {
+  height: 49px;
+  left: 1312px;
+  pointer-events: none;
+  position: absolute;
+  top: 52px;
+  width: 49px;
+  z-index: 3;
+}
+
+.dpartements-chef .text-wrapper-3 {
+  z-index: 4;
+  color: #eef2fa;
+  font-family: "Barlow Condensed-Bold", Helvetica;
+  font-size: 28px;
+  font-weight: 700;
+  height: 3.78%;
+  left: 11.11%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 6.33%;
+  width: 6.04%;
+}
+
+.dpartements-chef .text-wrapper-4 {
+  z-index: 2;
+  color: #b4c2d7;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 15px;
+  font-weight: 700;
+  height: 2.11%;
+  left: 25.69%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7.33%;
+  width: 3.82%;
+}
+
+.dpartements-chef .dpartements-actif {
+  height: 88.89%;
+  left: 48.33%;
+  position: absolute;
+  top: 11.11%;
+  width: 51.67%;
+}
+
+.dpartements-chef .text-wrapper-5 {
+  color: #b4c2d7;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  height: 2.11%;
+  left: 32.08%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7.33%;
+  width: 3.82%;
+}
+
+.dpartements-chef .text-wrapper-6 {
+  color: #b4c2d7;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  height: 2.11%;
+  left: 38.89%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7.33%;
+  width: 6.39%;
+}
+
+.dpartements-chef .vector-4 {
+  height: 94.28%;
+  left: 91.08%;
+  position: absolute;
+  top: 5.72%;
+  width: 8.92%;
+}
+
+.dpartements-chef .text-wrapper-7 {
+  align-items: center;
+  background: transparent;
+  border-radius: 50%;
+  color: #d9b13b;
+  display: flex;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 14px;
+  font-weight: 700;
+  height: 49px;
+  justify-content: center;
+  left: 1312px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  text-align: center;
+  top: 52px;
+  width: 49px;
+}
+
+.dpartements-chef .text-wrapper-8 {
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 14px;
+  font-weight: 700;
+  height: 2.00%;
+  left: 82.4%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  text-align: right;
+  top: 6.33%;
+  width: 8.2%;
+}
+
+.dpartements-chef .text-wrapper-9 {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 12px;
+  font-weight: 400;
+  height: 0;
+  left: 79.8%;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  text-align: right;
+  top: 8.78%;
+  width: 10.0%;
+}
+
+.dpartements-chef .liste-des {
+  height: 73.3333%;
+  left: 4.1667%;
+  position: absolute;
+  top: 16.6667%;
+  width: 91.6667%;
+}
+
+.dpartements-chef .text-wrapper-10 {
+  color: #eef2fa;
+  font-family: "Barlow Condensed-Bold", Helvetica;
+  font-size: 48px;
+  font-weight: 700;
+  left: 0;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 7px;
+}
+
+.dpartements-chef .p {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  left: 0;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 69px;
+}
+
+.dpartements-chef .ajouter-un {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+  height: 48px;
+  justify-content: center;
+  left: 1104px;
+  padding: 0 8px;
+  position: absolute;
+  top: 20px;
+  width: 216px;
+}
+
+.dpartements-chef .ajouter-un-plus {
+  align-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  display: flex;
+  font-family: sans-serif;
+  font-size: 16px;
+  flex: 0 0 22px;
+  font-weight: 700;
+  height: 22px;
+  justify-content: center;
+  line-height: 1;
+  width: 22px;
+}
+
+.dpartements-chef .text-wrapper-11 {
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  color: #141621;
+  display: flex;
+  font-family: "Barlow Condensed-Bold", Helvetica;
+  font-size: 15px;
+  font-weight: 700;
+  height: 48px;
+  justify-content: center;
+  letter-spacing: 0;
+  line-height: 48px;
+  margin: 0;
+  overflow: visible;
+  white-space: nowrap;
+  width: auto;
+}
+
+.dpartements-chef .tableau-des {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(10, 19, 36, 0.38) 0%,
+      rgba(10, 19, 36, 0.38) 100%
+    );
+  border: 1px solid;
+  border-color: #ffffff24;
+  border-radius: 16px;
+  height: 300px;
+  left: 0;
+  position: absolute;
+  top: 117px;
+  width: 1320px;
+}
+
+.dpartements-chef .text-wrapper-12 {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 13px;
+  font-weight: 700;
+  left: 26px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 26px;
+}
+
+.dpartements-chef .text-wrapper-13 {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 13px;
+  font-weight: 700;
+  left: 333px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 26px;
+}
+
+.dpartements-chef .text-wrapper-14 {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 13px;
+  font-weight: 700;
+  left: 620px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 26px;
+}
+
+.dpartements-chef .text-wrapper-15 {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 13px;
+  font-weight: 700;
+  left: 782px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 26px;
+}
+
+.dpartements-chef .text-wrapper-16 {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 13px;
+  font-weight: 700;
+  left: 1102px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 26px;
+}
+
+.dpartements-chef .navbar {
+  height: 58px;
+  left: 0;
+  position: absolute;
+  top: 55px;
+  width: 1320px;
+}
+
+.dpartements-chef .sparateur {
+  background-color: #ffffff1c;
+  height: 1px;
+  left: 26px;
+  position: absolute;
+  top: 0;
+  width: 1268px;
+}
+
+.dpartements-chef .text-wrapper-17 {
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 15px;
+  font-weight: 700;
+  left: 26px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 19px;
+}
+
+.dpartements-chef .text-wrapper-18 {
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  left: 333px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 19px;
+}
+
+.dpartements-chef .text-wrapper-19 {
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  left: 620px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 19px;
+}
+
+.dpartements-chef .text-wrapper-20 {
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-size: 15px;
+  font-weight: 400;
+  left: 782px;
+  letter-spacing: 0;
+  line-height: normal;
+  position: absolute;
+  top: 19px;
+}
+
+.dpartements-chef .modifier-departement {
+  align-items: center;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  left: 1058px;
+  padding: 0;
+  position: absolute;
+  top: 11px;
+  width: 36px;
+}
+
+.dpartements-chef .modifier-departement svg {
+  fill: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 18px;
+}
+
+.dpartements-chef .voir-lquipe {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  left: 1102px;
+  padding: 0;
+  position: absolute;
+  top: 11px;
+  width: 36px;
+}
+
+.dpartements-chef .voir-lquipe svg {
+  fill: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 18px;
+}
+
+.dpartements-chef .text-wrapper-21 {
+  color: #79b5ff;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-size: 14px;
+  font-weight: 700;
+  height: 18px;
+  letter-spacing: 0;
+  line-height: normal;
+  margin-left: 27px;
+  margin-top: 9px;
+  width: 86px;
+}
+
+.dpartements-chef .navbar-2 {
+  height: 58px;
+  left: 0;
+  position: absolute;
+  top: 113px;
+  width: 1320px;
+}
+
+.dpartements-chef .navbar-3 {
+  height: 58px;
+  left: 0;
+  position: absolute;
+  top: 171px;
+  width: 1320px;
+}
+
+.dpartements-chef .navbar-4 {
+  height: 58px;
+  left: 0;
+  position: absolute;
+  top: 229px;
+  width: 1320px;
+}
