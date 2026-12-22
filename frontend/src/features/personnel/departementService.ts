@@ -1,18 +1,11 @@
+import { api } from '@/services/api';
+
 export interface Departement {
   id: number;
   nom: string;
   description: string | null;
+  commissariatId: number;
 }
 
-const API_URL = 'http://localhost:8081/api/departements';
-
-// Récupérer tous les départements depuis le backend
-export async function getDepartements(): Promise<Departement[]> {
-  const response = await fetch(API_URL);
-
-  if (!response.ok) {
-    throw new Error('Erreur lors du chargement des départements');
-  }
-
-  return await response.json();
-}
+/** Récupère tous les départements depuis le backend. */
+export const getDepartements = () => api<Departement[]>('/departements');

@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/departements")
-@CrossOrigin(origins = "http://localhost:3000")
 public class DepartementController {
 
     private final DepartementService service;
