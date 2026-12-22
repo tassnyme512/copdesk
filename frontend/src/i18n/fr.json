@@ -7,6 +7,15 @@
       "erreur": "Le serveur ne répond pas"
     }
   },
+  "personnes": {
+  "titre": "Personnes impliquées",
+  "vide": "Aucune personne enregistrée",
+  "erreur": "Impossible d'afficher les personnes",
+  "nom": "Nom",
+  "prenom": "Prénom",
+  "cin": "N° CIN / passeport",
+  "telephone": "Téléphone"
+},
   "commun": {
     "confirmer": "Confirmer",
     "annuler": "Annuler",
