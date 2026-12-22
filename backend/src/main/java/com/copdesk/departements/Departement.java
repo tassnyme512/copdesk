@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "departements")
+@Table(name = "departement")
 @Getter
 @Setter
 public class Departement {
@@ -18,4 +18,8 @@ public class Departement {
     private String nom;
 
     private String description;
+
+    /** Commissariat du département : obligatoire dans la base. */
+    @Column(name = "commissariat_id", nullable = false)
+    private Long commissariatId;
 }
