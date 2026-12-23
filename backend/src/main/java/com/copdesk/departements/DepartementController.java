@@ -10,7 +10,6 @@ import com.copdesk.employes.Officier;
 
 @RestController
 @RequestMapping("/api/departements")
-@CrossOrigin(origins = "http://localhost:3000")
 public class DepartementController {
 
     private final DepartementService service;

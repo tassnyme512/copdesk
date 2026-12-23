@@ -7,6 +7,85 @@
       "erreur": "Le serveur ne répond pas"
     }
   },
+  "affaires": {
+    "titre": "Mes affaires",
+    "sousTitre": "Suivi et gestion de vos dossiers",
+    "onglets": "Affaires et personnes",
+    "ongletAffaires": "Affaires ({{n}})",
+    "ongletPersonnes": "Personnes impliquées",
+    "recherche": "Rechercher un N° PV, un objet…",
+    "filtres": {
+      "categorie": "Catégorie : toutes",
+      "statut": "Statut : tous",
+      "departement": "Dépt. : tous",
+      "tous": "Tous"
+    },
+    "colonnes": {
+      "reference": "N° PV",
+      "description": "Objet de l’affaire",
+      "categorie": "Catégorie",
+      "statut": "Statut",
+      "echeance": "Échéance",
+      "departement": "Département responsable",
+      "actions": "Actions"
+    },
+    "categories": {
+      "VIOLENCE": "Violence",
+      "VOL": "Vol",
+      "ACCIDENT": "Accident"
+    },
+    "enRetard": "Échéance dépassée",
+    "actions": {
+      "voir": "Voir l’affaire",
+      "modifier": "Modifier l’affaire",
+      "personnes": "Personnes impliquées",
+      "archiver": "Archiver l’affaire",
+      "bientot": "{{action}} (bientôt disponible)"
+    },
+    "vide": "Aucune affaire ne correspond",
+    "affichage": "Affichage de {{debut}} à {{fin}} sur {{total}} affaires",
+    "pagination": {
+      "titre": "Navigation entre les pages",
+      "precedente": "Page précédente",
+      "suivante": "Page suivante"
+    }
+  },
+  "personnesImpliquees": {
+    "titre": "Personnes impliquées",
+    "fil": "Accueil / Affaires / Personnes impliquées",
+    "sousTitre": "Consultez les personnes liées aux affaires",
+    "ajouter": "Ajouter une personne",
+    "compteur": "{{total}} personnes enregistrées",
+    "ongletAffaires": "Affaires ({{n}})",
+    "ongletPersonnes": "Personnes impliquées ({{n}})",
+    "note": "Le rôle d'une personne peut varier selon l'affaire.",
+    "recherche": "Rechercher par nom ou prénom…",
+    "type": "Type : tous",
+    "typeTous": "Type : tous",
+    "typePhysique": "Personne physique",
+    "typeMorale": "Personne morale",
+    "role": "Rôle : tous",
+    "roleLabel": "Rôle dans l'affaire",
+    "statut": "Statut : tous",
+    "actif": "Actif",
+    "inactif": "Inactif",
+    "reinitialiser": "Réinitialiser les filtres",
+    "nom": "Nom et prénom",
+    "typeColonne": "Type",
+    "telephone": "Téléphone",
+    "email": "E-mail",
+    "affairesLiees": "Affaires liées",
+    "statutColonne": "Statut",
+    "actions": "Actions",
+    "vide": "Aucun résultat ne correspond",
+    "voir": "Voir la personne",
+    "modifier": "Modifier la personne",
+    "navigation": "Navigation entre les pages",
+    "precedente": "Page précédente",
+    "suivante": "Page suivante",
+    "affichage": "Affichage de {{debut}} à {{fin}} sur {{total}} personnes",
+    "erreur": "Impossible d'afficher les personnes"
+  },
   "commun": {
     "confirmer": "Confirmer",
     "annuler": "Annuler",

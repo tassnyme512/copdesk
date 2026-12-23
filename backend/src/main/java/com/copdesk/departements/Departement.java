@@ -7,11 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.ChefDepartement;
+import com.copdesk.commissariats.Commissariat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
-@Table(name = "departements")
+@Table(name = "departement")
 @Getter
 @Setter
 public class Departement {
@@ -59,5 +60,15 @@ public class Departement {
     @JsonProperty("chefDepartementId")
     public Long getChefDepartementId() {
         return chefDepartement == null ? null : chefDepartement.getId();
+    }
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "commissariat_id", nullable = false)
+    @JsonIgnore
+    private Commissariat commissariat;
+
+    @JsonProperty("commissariatId")
+    public Long getCommissariatId() {
+        return commissariat == null ? null : commissariat.getId();
     }
 }

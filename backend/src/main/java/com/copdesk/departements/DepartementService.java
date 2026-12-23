@@ -6,6 +6,7 @@ import com.copdesk.employes.ChefDepartement;
 import com.copdesk.employes.ChefCommissariat;
 import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
+import com.copdesk.commissariats.CommissariatRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,12 +20,15 @@ public class DepartementService {
 
     private final DepartementRepository repository;
     private final EmployeRepository employeRepository;
+    private final CommissariatRepository commissariatRepository;
 
     public DepartementService(
             DepartementRepository repository,
-            EmployeRepository employeRepository) {
+            EmployeRepository employeRepository,
+            CommissariatRepository commissariatRepository) {
         this.repository = repository;
         this.employeRepository = employeRepository;
+        this.commissariatRepository = commissariatRepository;
     }
 
     // Afficher tous les départements
@@ -53,6 +57,12 @@ public class DepartementService {
         Departement nouveauDepartement = new Departement();
         nouveauDepartement.setNom(departement.getNom().trim());
         nouveauDepartement.setDescription(departement.getDescription());
+        nouveauDepartement.setCommissariat(
+                commissariatRepository.findFirstByOrderByIdAsc()
+                        .orElseThrow(() -> new IllegalStateException(
+                                "Aucun commissariat n'est configuré."
+                        ))
+        );
         return repository.save(nouveauDepartement);
     }
 

@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { PageAffaires } from '@/features/affaires/PageAffaires';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';
@@ -11,11 +12,13 @@ import { EmployeDetail } from '@/features/personnel/EmployeDetail';
 import { EmployeFormulaire } from '@/features/personnel/EmployeFormulaire';
 import { PersonnelFr } from '@/features/personnel/Employes';
 import { GestionGrades } from '@/features/personnel/GestionGrades';
+import { PagePersonnes } from '@/features/personnes/PagePersonnes';
 
 /** Quelle adresse affiche quelle page. */
 export const routes = createBrowserRouter([
   { path: '/', element: <PageAccueil /> },
   { path: '/composants', element: <PageComposants /> },
+  { path: '/affaires', element: <PageAffaires /> },
   { path: '/cooperation/recues', element: <PageDemandesRecues /> },
   { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
   { path: '/departements', element: <DepartementAdmin /> },
@@ -28,4 +31,5 @@ export const routes = createBrowserRouter([
   { path: '/employes/:id', element: <EmployeDetail /> },
   { path: '/employes', element: <PersonnelFr /> },
   { path: '/grades', element: <GestionGrades /> },
+  { path: '/personnes', element: <PagePersonnes /> },
 ]);
