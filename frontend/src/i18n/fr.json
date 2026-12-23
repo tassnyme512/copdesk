@@ -41,7 +41,42 @@
     "precedente": "Page précédente",
     "suivante": "Page suivante",
     "affichage": "Affichage de {{debut}} à {{fin}} sur {{total}} personnes",
-    "erreur": "Impossible d'afficher les personnes"
+    "erreur": "Impossible d'afficher les personnes",
+        "filAjout": "Accueil / Affaires / Personnes impliquées / Ajouter",
+    "ajoutTitre": "Ajouter une personne",
+    "retour": "Retour",
+    "identite": "Informations personnelles",
+    "typeIdentite": "Type de personne",
+    "champNom": "Nom",
+    "champPrenom": "Prénom",
+    "champCin": "N° CIN / passeport",
+    "naissance": "Date de naissance",
+    "nationalite": "Nationalité",
+    "nationalites": {
+      "tunisienne": "Tunisienne",
+      "autre": "Autre"
+    },
+    "adresse": "Adresse",
+    "notes": "Observations",
+    "notesAide": "Ajouter des informations complémentaires…",
+    "liaison": "Rattacher à une affaire",
+    "liaisonAide": "Le rôle est défini pour chaque affaire séparément.",
+    "affaire": "Affaire",
+    "selectionner": "Choisir…",
+    "statutPersonne": "Statut de la personne",
+    "carteUniqueTitre": "Une seule fiche par personne",
+    "carteUniqueTexte": "Vérifiez que la personne n'existe pas déjà avant de l'ajouter.",
+    "ajouterPersonne": "Ajouter la personne",
+    "champObligatoire": "Ce champ est obligatoire",
+    "erreurCreation": "Impossible d'enregistrer la personne",
+    "roles": {
+      "SUSPECT": "Suspect",
+      "CRIMINEL": "Criminel",
+      "TEMOIN": "Témoin",
+      "PLAIGNANT": "Plaignant",
+      "VICTIME": "Victime",
+      "AVOCAT": "Avocat"
+    }
   },
   "commun": {
     "confirmer": "Confirmer",
