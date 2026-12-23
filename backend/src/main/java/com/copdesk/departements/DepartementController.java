@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import com.copdesk.employes.Officier;
 
 @RestController
 @RequestMapping("/api/departements")
@@ -30,6 +31,11 @@ public class DepartementController {
         return service.getDepartementById(id);
     }
 
+    @GetMapping("/{id}/officiers")
+    public List<Officier> getOfficiers(@PathVariable Long id) {
+        return service.getOfficiers(id);
+    }
+
     // POST : ajouter un département
     @PostMapping
     public ResponseEntity<Departement> createDepartement(
@@ -49,6 +55,13 @@ public class DepartementController {
             @RequestBody Departement departement) {
 
         return service.updateDepartement(id, departement);
+    }
+
+    @PutMapping("/{id}/chef")
+    public Departement designerChef(
+            @PathVariable Long id,
+            @RequestBody DesignationChefRequest request) {
+        return service.designerChef(id, request);
     }
 
     // DELETE : supprimer un département

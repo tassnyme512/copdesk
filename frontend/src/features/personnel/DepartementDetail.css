@@ -1,0 +1,395 @@
+.departement-detail-shell .departements-actif::after {
+  background: #3d8bff;
+}
+
+.departement-detail-page {
+  color: #eef2fa;
+  inset: 0;
+  position: absolute;
+}
+
+.departement-detail-back {
+  align-items: center;
+  background: rgba(61, 139, 255, 0.12);
+  border: 1px solid rgba(61, 139, 255, 0.3);
+  border-radius: 9px;
+  color: #b5c2d8;
+  display: inline-flex;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+  height: 36px;
+  justify-content: center;
+  left: 0;
+  position: absolute;
+  text-decoration: none;
+  top: 34px;
+  width: 110px;
+}
+
+.departement-detail-back:hover {
+  color: #eef2fa;
+  background: rgba(61, 139, 255, 0.2);
+}
+
+.departement-detail-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 86px;
+}
+
+.departement-detail-heading h1 {
+  color: #eef2fa;
+  font-family: "Barlow Condensed-Bold", Helvetica, sans-serif;
+  font-size: 48px;
+  line-height: 1;
+  margin: 0;
+}
+
+.departement-detail-heading p {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.departement-detail-actions {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.departement-detail-chief-button {
+  background: linear-gradient(180deg, #f1cf58, #d9ad2f);
+  border: 0;
+  border-radius: 10px;
+  color: #10131b;
+  cursor: pointer;
+  font-family: "Barlow Condensed-Bold", Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0 18px;
+}
+
+.departement-detail-chief-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.departement-detail-edit {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.departement-detail-edit label {
+  color: #b5c2d8;
+  display: grid;
+  font-size: 12px;
+  gap: 5px;
+}
+
+.departement-detail-edit input,
+.departement-detail-edit textarea {
+  background: #0b1528;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  padding: 9px 10px;
+}
+
+.departement-detail-edit textarea {
+  resize: vertical;
+}
+
+.departement-detail-field-error {
+  color: #ff8a96;
+  margin: 0 !important;
+}
+
+.departement-detail-add-member {
+  background: transparent;
+  border: 0;
+  color: #79b5ff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.departement-detail-add-member:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.departement-detail-member-actions {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.departement-detail-member-actions button {
+  background: rgba(61, 139, 255, 0.12);
+  border: 1px solid rgba(61, 139, 255, 0.3);
+  border-radius: 6px;
+  color: #cfe2ff;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 5px 7px;
+}
+
+.departement-detail-member-actions .departement-detail-delete-member {
+  background: rgba(232, 84, 84, 0.12);
+  border-color: rgba(232, 84, 84, 0.35);
+  color: #ffadb4;
+}
+
+.departement-detail-feedback {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+  left: 0;
+  position: absolute;
+  top: 145px;
+}
+
+.departement-detail-error,
+.departement-detail-action-error {
+  color: #ff8a96;
+}
+
+.departement-detail-action-error {
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+  left: 0;
+  position: absolute;
+  top: 165px;
+}
+
+.departement-detail-summary,
+.departement-detail-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035)),
+    rgba(10, 19, 36, 0.55);
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.departement-detail-summary {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+  left: 0;
+  min-height: 132px;
+  padding: 22px 24px;
+  position: absolute;
+  right: 0;
+  top: 192px;
+}
+
+.departement-detail-summary h2,
+.departement-detail-panel h2 {
+  color: #eef2fa;
+  font-family: "Barlow Condensed-Bold", Helvetica, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.departement-detail-summary p {
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 14px 0 0;
+}
+
+.departement-detail-panels {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 346px;
+}
+
+.departement-detail-panel {
+  min-height: 256px;
+  overflow: hidden;
+  padding: 20px 22px;
+}
+
+.departement-detail-panel-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.departement-detail-panel-heading a {
+  color: #79b5ff;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.departement-detail-panel-heading a:hover {
+  color: #b5d5ff;
+  text-decoration: underline;
+}
+
+.departement-detail-table {
+  border-collapse: collapse;
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+}
+
+.departement-detail-table th {
+  border-bottom: 1px solid #ffffff1c;
+  color: #b5c2d8;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 9px 8px;
+}
+
+.departement-detail-table td {
+  border-bottom: 1px solid #ffffff12;
+  padding: 11px 8px;
+}
+
+.departement-detail-table th:first-child,
+.departement-detail-table td:first-child {
+  padding-left: 2px;
+}
+
+.departement-detail-table th:last-child,
+.departement-detail-table td:last-child {
+  padding-right: 2px;
+}
+
+.departement-detail-table th:nth-child(2),
+.departement-detail-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.departement-detail-empty {
+  color: #b5c2d8;
+  padding: 18px 2px !important;
+}
+
+@media (max-width: 700px) {
+  .departement-detail-summary {
+    gap: 16px;
+    grid-template-columns: minmax(0, 2fr) minmax(130px, 1fr);
+    padding: 18px;
+  }
+
+  .departement-detail-heading h1 {
+    font-size: 40px;
+  }
+
+  .departement-detail-chief-button {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+
+  .departement-detail-panels {
+    gap: 16px;
+  }
+
+  .departement-detail-panel {
+    padding: 16px 14px;
+  }
+
+  .departement-detail-table {
+    font-size: 11px;
+  }
+}
+
+.departement-detail-shell .liste-des {
+  height: 720px;
+  overflow-y: auto;
+  top: 160px;
+}
+
+.departement-detail-shell .departement-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  inset: auto;
+  min-height: 100%;
+  position: relative;
+}
+
+.departement-detail-shell .departement-detail-back,
+.departement-detail-shell .departement-detail-heading,
+.departement-detail-shell .departement-detail-feedback,
+.departement-detail-shell .departement-detail-action-error,
+.departement-detail-shell .departement-detail-summary,
+.departement-detail-shell .departement-detail-panels {
+  left: auto;
+  position: relative;
+  right: auto;
+  top: auto;
+}
+
+.departement-detail-shell .departement-detail-back {
+  flex: 0 0 36px;
+}
+
+.departement-detail-shell .departement-detail-heading {
+  align-items: center;
+  min-height: 72px;
+}
+
+.departement-detail-shell .departement-detail-heading h1 {
+  font-size: 42px;
+}
+
+.departement-detail-shell .departement-detail-actions {
+  align-items: flex-end;
+  flex: 0 0 auto;
+}
+
+.departement-detail-shell .departement-detail-summary {
+  min-height: 0;
+}
+
+.departement-detail-shell .departement-detail-edit .bouton {
+  justify-self: start;
+  min-width: 150px;
+}
+
+.departement-detail-shell .departement-detail-panels {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.departement-detail-shell .departement-detail-panel {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .departement-detail-shell .departement-detail-summary,
+  .departement-detail-shell .departement-detail-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .departement-detail-shell .departement-detail-heading h1 {
+    font-size: 34px;
+  }
+
+  .departement-detail-shell .departement-detail-actions {
+    max-width: 220px;
+  }
+}

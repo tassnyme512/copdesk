@@ -13,6 +13,7 @@ export function PageComposants() {
   const [valeur, setValeur] = useState('');
 
   return (
+    
     <>
       <BarreNavigation role={role} onDeconnexion={() => undefined} />
       <main style={{ padding: '2rem', display: 'grid', gap: '2rem', maxWidth: '48rem' }}>
