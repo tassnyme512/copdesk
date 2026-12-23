@@ -7,6 +7,49 @@
       "erreur": "الخادم لا يستجيب"
     }
   },
+  "affaires": {
+    "titre": "قضاياي",
+    "sousTitre": "متابعة ملفاتك وإدارتها",
+    "onglets": "القضايا والأشخاص",
+    "ongletAffaires": "القضايا ({{n}})",
+    "ongletPersonnes": "الأشخاص المعنيون",
+    "recherche": "البحث برقم المحضر أو الموضوع…",
+    "filtres": {
+      "categorie": "الصنف: الكل",
+      "statut": "الحالة: الكل",
+      "departement": "المصلحة: الكل",
+      "tous": "الكل"
+    },
+    "colonnes": {
+      "reference": "رقم المحضر",
+      "description": "موضوع القضية",
+      "categorie": "الصنف",
+      "statut": "الحالة",
+      "echeance": "الأجل",
+      "departement": "المصلحة المسؤولة",
+      "actions": "الإجراءات"
+    },
+    "categories": {
+      "VIOLENCE": "عنف",
+      "VOL": "سرقة",
+      "ACCIDENT": "حادث"
+    },
+    "enRetard": "انقضى الأجل",
+    "actions": {
+      "voir": "عرض القضية",
+      "modifier": "تعديل القضية",
+      "personnes": "الأشخاص المعنيون",
+      "archiver": "أرشفة القضية",
+      "bientot": "{{action}} (متاح قريبًا)"
+    },
+    "vide": "لا توجد قضايا مطابقة",
+    "affichage": "عرض {{debut}} إلى {{fin}} من أصل {{total}} قضية",
+    "pagination": {
+      "titre": "التنقل بين الصفحات",
+      "precedente": "الصفحة السابقة",
+      "suivante": "الصفحة التالية"
+    }
+  },
   "personnesImpliquees": {
     "titre": "الأشخاص المعنيون",
     "fil": "الرئيسية / القضايا / الأشخاص المعنيون",
