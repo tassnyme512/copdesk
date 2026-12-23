@@ -4,6 +4,7 @@ import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';
 import { PageComposants } from './PageComposants';
 import Departements from '@/features/personnel/Departements';
+import { PagePersonnes } from '@/features/personnes/PagePersonnes';
 
 /** Quelle adresse affiche quelle page. */
 export const routes = createBrowserRouter([
@@ -11,5 +12,6 @@ export const routes = createBrowserRouter([
   { path: '/composants', element: <PageComposants /> },
   { path: '/cooperation/recues', element: <PageDemandesRecues /> },
   { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
-   { path: '/departements', element: <Departements /> },
+  { path: '/departements', element: <Departements /> },
+  { path: '/personnes', element: <PagePersonnes /> },
 ]);

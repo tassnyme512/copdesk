@@ -1,0 +1,352 @@
+
+
+.pi-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  color-scheme: dark;
+  color: #EEF2FA;
+  font-family: 'Tajawal', system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(61, 139, 255, 0.35), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(255, 59, 78, 0.22), transparent 42%),
+    #04070D;
+  padding-bottom: 40px;
+}
+
+.pi-page *,
+.pi-page *::before,
+.pi-page *::after {
+  box-sizing: border-box;
+}
+
+.pi-page :focus-visible {
+  outline: 2px solid #6BA6F5;
+  outline-offset: 2px;
+}
+
+.pi-conteneur {
+  width: calc(100% - 120px);
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.pi-barre-decor {
+  width: 320px;
+  height: 6px;
+  margin: 0 auto;
+  background: linear-gradient(to right, #3D8BFF 50%, #FF3B4E 50%);
+}
+
+
+/* En-tête */
+.pi-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 28px;
+}
+
+.pi-fil {
+  margin: 0;
+  font-size: 12px;
+  color: #B5C2D8;
+}
+
+.pi-titre {
+  margin: 14px 0 8px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pi-sous-titre {
+  margin: 0;
+  font-size: 15px;
+  color: #B5C2D8;
+}
+
+.pi-action {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pi-bouton-principal {
+  width: 250px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #F0CE62, #CDA32E);
+  color: #04070D;
+  font: 700 18px 'Tajawal', sans-serif;
+  cursor: pointer;
+}
+
+.pi-compteur {
+  margin: 0;
+  font-size: 13px;
+  color: #B5C2D8;
+}
+
+/* Onglets et note */
+.pi-ligne-onglets {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.pi-onglets {
+  display: flex;
+  gap: 4px;
+  width: 430px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.pi-onglet {
+  flex: 1;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #B5C2D8;
+  font: 700 15px 'Tajawal', sans-serif;
+  cursor: pointer;
+}
+
+.pi-onglet[aria-selected='true'] {
+  background: rgba(61, 139, 255, 0.28);
+  border-color: #3D8BFF;
+  color: #EEF2FA;
+}
+
+.pi-note {
+  margin: 0;
+  font-size: 12px;
+  color: #B5C2D8;
+}
+
+/* Recherche et filtres */
+.pi-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pi-champ {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #EEF2FA;
+  font: 15px 'Tajawal', sans-serif;
+}
+
+.pi-champ::placeholder {
+  color: rgba(181, 194, 216, 0.7);
+}
+
+.pi-recherche {
+  position: relative;
+  width: 430px;
+}
+
+.pi-recherche .pi-champ {
+  width: 100%;
+  padding-inline-end: 44px;
+}
+
+.pi-icone-recherche {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: #6BA6F5;
+}
+
+.pi-select {
+  width: 210px;
+}
+
+.pi-reinitialiser {
+  width: 196px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #B5C2D8;
+  font: 700 14px 'Tajawal', sans-serif;
+  cursor: pointer;
+}
+
+/* Tableau */
+.pi-panneau {
+  margin-top: 24px;
+  padding: 18px 28px 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
+    rgba(10, 19, 36, 0.38);
+}
+
+.pi-tableau-conteneur {
+  overflow-x: auto;
+}
+
+.pi-tableau {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.pi-tableau th {
+  height: 28px;
+  padding: 0 8px;
+  text-align: start;
+  font-size: 12px;
+  font-weight: 700;
+  color: #B5C2D8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pi-tableau td {
+  height: 54px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: #EEF2FA;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pi-tableau tr:last-child td {
+  border-bottom: 0;
+}
+
+.pi-tableau td.pi-or {
+  color: #D9B13B;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.pi-tableau td.pi-secondaire {
+  color: #B5C2D8;
+}
+
+.pi-tel {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+}
+
+.pi-email {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+}
+
+.pi-tableau td.pi-vide {
+  height: 80px;
+  text-align: center;
+  color: #B5C2D8;
+}
+
+.pi-statut {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #3D8BFF;
+  background: rgba(61, 139, 255, 0.16);
+  border: 1px solid rgba(61, 139, 255, 0.55);
+}
+
+.pi-statut.pi-inactif {
+  color: #B5C2D8;
+  background: rgba(181, 194, 216, 0.16);
+  border-color: rgba(181, 194, 216, 0.55);
+}
+
+.pi-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pi-btn-icone {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid rgba(107, 166, 245, 0.35);
+  background: rgba(107, 166, 245, 0.1);
+  color: #6BA6F5;
+  cursor: pointer;
+}
+
+/* Pagination */
+.pi-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.pi-compteur-pages {
+  margin: 0;
+  font-size: 13px;
+  color: #B5C2D8;
+}
+
+.pi-pages {
+  display: flex;
+  gap: 6px;
+}
+
+.pi-pages button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #EEF2FA;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+
+.pi-pages button[aria-current='page'] {
+  background: rgba(107, 166, 245, 0.2);
+  border-color: #6BA6F5;
+}
+
+.pi-pages button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Petits écrans : les filtres passent sur plusieurs lignes, seul le tableau défile */
+@media (max-width: 1100px) {
+  .pi-conteneur {
+    width: calc(100% - 40px);
+  }
+
+  .pi-entete {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .pi-titre {
+    font-size: 36px;
+  }
+}
