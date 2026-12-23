@@ -1,0 +1,55 @@
+package com.copdesk.personnes;
+
+import java.util.List;
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PersonneService {
+
+    private final PersonneRepository repository;
+
+    public PersonneService(PersonneRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Personne> lister() {
+        return repository.findAll();
+    }
+
+    public Optional<Personne> trouver(Long id) {
+        return repository.findById(id);
+    }
+
+    /** Vrai si ce CIN appartient déjà à une autre personne. Un CIN vide n'est jamais en double. */
+    public boolean cinDejaUtilise(String cin, Long idExclu) {
+        String valeur = texte(cin);
+        if (valeur == null) {
+            return false;
+        }
+        return idExclu == null
+                ? repository.existsByCin(valeur)
+                : repository.existsByCinAndIdNot(valeur, idExclu);
+    }
+
+    public Personne creer(String nom, String prenom, String cin, String telephone, String adresse) {
+        return repository.save(new Personne(
+                nom.trim(), prenom.trim(), texte(cin), texte(telephone), texte(adresse)));
+    }
+
+    public Optional<Personne> modifier(Long id, String nom, String prenom, String cin,
+                                       String telephone, String adresse) {
+        return repository.findById(id).map(personne -> {
+            personne.modifier(nom.trim(), prenom.trim(), texte(cin), texte(telephone), texte(adresse));
+            return repository.save(personne);
+        });
+    }
+
+    /** Supprime les espaces. Renvoie null si le texte est vide : la base attend NULL, pas une chaîne vide. */
+    private static String texte(String valeur) {
+        if (valeur == null || valeur.isBlank()) {
+            return null;
+        }
+        return valeur.trim();
+    }
+}
