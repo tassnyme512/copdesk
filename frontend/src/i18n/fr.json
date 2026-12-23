@@ -7,6 +7,49 @@
       "erreur": "Le serveur ne répond pas"
     }
   },
+  "affaires": {
+    "titre": "Mes affaires",
+    "sousTitre": "Suivi et gestion de vos dossiers",
+    "onglets": "Affaires et personnes",
+    "ongletAffaires": "Affaires ({{n}})",
+    "ongletPersonnes": "Personnes impliquées",
+    "recherche": "Rechercher un N° PV, un objet…",
+    "filtres": {
+      "categorie": "Catégorie : toutes",
+      "statut": "Statut : tous",
+      "departement": "Dépt. : tous",
+      "tous": "Tous"
+    },
+    "colonnes": {
+      "reference": "N° PV",
+      "description": "Objet de l’affaire",
+      "categorie": "Catégorie",
+      "statut": "Statut",
+      "echeance": "Échéance",
+      "departement": "Département responsable",
+      "actions": "Actions"
+    },
+    "categories": {
+      "VIOLENCE": "Violence",
+      "VOL": "Vol",
+      "ACCIDENT": "Accident"
+    },
+    "enRetard": "Échéance dépassée",
+    "actions": {
+      "voir": "Voir l’affaire",
+      "modifier": "Modifier l’affaire",
+      "personnes": "Personnes impliquées",
+      "archiver": "Archiver l’affaire",
+      "bientot": "{{action}} (bientôt disponible)"
+    },
+    "vide": "Aucune affaire ne correspond",
+    "affichage": "Affichage de {{debut}} à {{fin}} sur {{total}} affaires",
+    "pagination": {
+      "titre": "Navigation entre les pages",
+      "precedente": "Page précédente",
+      "suivante": "Page suivante"
+    }
+  },
   "personnesImpliquees": {
     "titre": "Personnes impliquées",
     "fil": "Accueil / Affaires / Personnes impliquées",
