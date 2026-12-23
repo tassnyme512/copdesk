@@ -15,7 +15,6 @@
     "ongletPersonnes": "الأشخاص المعنيون",
     "recherche": "البحث برقم المحضر أو الموضوع…",
     "filtres": {
-      "categorie": "الصنف: الكل",
       "statut": "الحالة: الكل",
       "departement": "المصلحة: الكل",
       "tous": "الكل"
@@ -23,18 +22,11 @@
     "colonnes": {
       "reference": "رقم المحضر",
       "description": "موضوع القضية",
-      "categorie": "الصنف",
       "statut": "الحالة",
-      "echeance": "الأجل",
+      "dateCreation": "تاريخ الإنشاء",
       "departement": "المصلحة المسؤولة",
       "actions": "الإجراءات"
-    },
-    "categories": {
-      "VIOLENCE": "عنف",
-      "VOL": "سرقة",
-      "ACCIDENT": "حادث"
-    },
-    "enRetard": "انقضى الأجل",
+    },
     "actions": {
       "voir": "عرض القضية",
       "modifier": "تعديل القضية",
@@ -42,6 +34,8 @@
       "archiver": "أرشفة القضية",
       "bientot": "{{action}} (متاح قريبًا)"
     },
+    "chargement": "جارٍ تحميل القضايا…",
+    "erreur": "تعذّر عرض القضايا",
     "vide": "لا توجد قضايا مطابقة",
     "affichage": "عرض {{debut}} إلى {{fin}} من أصل {{total}} قضية",
     "pagination": {
