@@ -17,6 +17,15 @@ public class PersonneService {
         return repository.findAll();
     }
 
+    /** Sans terme, renvoie toutes les personnes. Sinon, cherche dans le nom ou le prénom. */
+    public List<Personne> rechercher(String terme) {
+        if (terme == null || terme.isBlank()) {
+            return repository.findAll();
+        }
+        String motif = terme.trim();
+        return repository.findByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(motif, motif);
+    }
+
     public Optional<Personne> trouver(Long id) {
         return repository.findById(id);
     }

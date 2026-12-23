@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,9 +23,10 @@ public class PersonneController {
         this.service = service;
     }
 
+    /** GET /api/personnes et GET /api/personnes?recherche=karim */
     @GetMapping
-    public List<Personne> lister() {
-        return service.lister();
+    public List<Personne> lister(@RequestParam(required = false) String recherche) {
+        return service.rechercher(recherche);
     }
 
     @GetMapping("/{id}")
