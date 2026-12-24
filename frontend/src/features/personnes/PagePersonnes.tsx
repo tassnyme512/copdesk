@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BarreNavigation, Bouton } from '@/shared/ui';
 import { PERSONNES_FICTIVES, ROLES, type TypePersonne } from './donneesFictives';
 import './personnes.css';
-
+import { useNavigate } from 'react-router';
 const TAILLE_PAGE = 7;
 const TOTAL_MAQUETTE = 9;
 
@@ -49,6 +49,7 @@ function IconeChevron({ sens }: { sens: 'droite' | 'gauche' }) {
 
 export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPagePersonnes = {}) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const langue = i18n.resolvedLanguage === 'fr' ? 'fr' : 'ar';
   const sens = langue === 'ar' ? 'rtl' : 'ltr';
 
@@ -252,7 +253,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
                             type="button"
                             className="pi-btn-icone"
                             aria-label={t('personnesImpliquees.voir')}
-                            onClick={() => onConsulter?.(p.id)}
+                            onClick={() => (onConsulter ? onConsulter(p.id) : navigate(`/personnes/${p.id}`))}
                           >
                             <IconeOeil />
                           </button>
