@@ -1,12 +1,12 @@
 // Données fictives pour l'écran F4 (maquette).
 // À remplacer par les données de l'API quand elle sera prête.
 
-export type TypePersonne = 'physique' | 'morale';
+export type TypeIdentite = 'physique' | 'morale';
 
 export interface PersonneLigne {
   id: number;
   nom: string;
-  type: TypePersonne;
+  type:TypeIdentite ;
   role: string;
   telephone: string;
   email: string;
@@ -24,4 +24,12 @@ export const PERSONNES_FICTIVES: PersonneLigne[] = [
   { id: 5, nom: 'أطلس للخدمات ش.ذ.م.م', type: 'morale', role: 'شاكٍ', telephone: '+216 71 830 420', email: 'contact@atlas.example.com', affaires: 'قضيتان', actif: true },
   { id: 6, nom: 'ليلى المنصوري', type: 'physique', role: 'متهم', telephone: '+216 54 789 012', email: 'leila.m@example.com', affaires: 'قضية واحدة', actif: false },
   { id: 7, nom: 'قرطاج للنقل', type: 'morale', role: 'شاكٍ', telephone: '+216 71 462 800', email: 'contact@carthage.example.com', affaires: 'قضية واحدة', actif: false },
+];
+
+
+// Affaires fictives pour le select « Affaire » (en attendant l'API du lot 3).
+export const AFFAIRES_FICTIVES = [
+  { id: 1, reference: 'PV-2026-041' },
+  { id: 2, reference: 'PV-2026-044' },
+  { id: 3, reference: 'PV-2026-038' },
 ];

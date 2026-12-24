@@ -1,0 +1,130 @@
+/* Formulaire de modification (F4.3). Tout est limité à .fiche-page, comme fiche.css. */
+
+.fiche-page .m-ligne-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 4px;
+}
+
+.fiche-page .m-groupe,
+.fiche-page .m-statut {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fiche-page .m-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c5d1e3;
+}
+
+.fiche-page .m-segment {
+  display: inline-flex;
+  gap: 4px;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
+  background: #ffffff0f;
+}
+
+.fiche-page .m-segment button {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: 700 14px 'Tajawal', sans-serif;
+  cursor: pointer;
+}
+
+.fiche-page .m-segment button[aria-pressed='true'] {
+  border-color: #3d8bff;
+  background: #3d8bff47;
+  color: var(--ink);
+}
+
+.fiche-page .m-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin-top: 18px;
+}
+
+.fiche-page .m-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fiche-page .m-champ label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c5d1e3;
+}
+
+.fiche-page .m-champ input,
+.fiche-page .m-champ select,
+.fiche-page .m-champ textarea {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
+  background: #ffffff0f;
+  color: var(--ink);
+  font: 15px 'Plus Jakarta Sans', 'Tajawal', sans-serif;
+}
+
+.fiche-page .m-champ textarea {
+  height: auto;
+  min-height: 90px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.fiche-page .m-champ input[aria-invalid='true'] {
+  border-color: #ff8a94;
+}
+
+.fiche-page .m-erreur {
+  font-size: 12px;
+  color: #ff8a94;
+}
+
+.fiche-page .m-pleine {
+  grid-column: 1 / -1;
+}
+
+.fiche-page .m-note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fiche-page .m-statut {
+  margin-top: 22px;
+}
+
+.fiche-page .m-actions-bas {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.fiche-page .m-actions-bas .button--gold {
+  min-width: 280px;
+}
+
+@media (max-width: 560px) {
+  .fiche-page .m-grille {
+    grid-template-columns: 1fr;
+  }
+}

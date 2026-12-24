@@ -1,8 +1,16 @@
 
 package com.copdesk.departements;
 
+import com.copdesk.employes.Employe;
+import com.copdesk.employes.ChefDepartement;
+import com.copdesk.employes.ChefCommissariat;
+import com.copdesk.employes.EmployeRepository;
+import com.copdesk.employes.Officier;
+import com.copdesk.commissariats.CommissariatRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -11,9 +19,16 @@ import java.util.List;
 public class DepartementService {
 
     private final DepartementRepository repository;
+    private final EmployeRepository employeRepository;
+    private final CommissariatRepository commissariatRepository;
 
-    public DepartementService(DepartementRepository repository) {
+    public DepartementService(
+            DepartementRepository repository,
+            EmployeRepository employeRepository,
+            CommissariatRepository commissariatRepository) {
         this.repository = repository;
+        this.employeRepository = employeRepository;
+        this.commissariatRepository = commissariatRepository;
     }
 
     // Afficher tous les départements
@@ -32,20 +47,40 @@ public class DepartementService {
 
     // Ajouter un département
     public Departement createDepartement(Departement departement) {
+        if (departement == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Les informations du département sont obligatoires."
+            );
+        }
         verifierNom(departement.getNom());
-        departement.setId(null);
-        return repository.save(departement);
+        Departement nouveauDepartement = new Departement();
+        nouveauDepartement.setNom(departement.getNom().trim());
+        nouveauDepartement.setDescription(departement.getDescription());
+        nouveauDepartement.setCommissariat(
+                commissariatRepository.findFirstByOrderByIdAsc()
+                        .orElseThrow(() -> new IllegalStateException(
+                                "Aucun commissariat n'est configuré."
+                        ))
+        );
+        return repository.save(nouveauDepartement);
     }
 
     // Modifier un département
     public Departement updateDepartement(
             Long id, Departement nouveauDepartement) {
 
+        if (nouveauDepartement == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Les informations du département sont obligatoires."
+            );
+        }
         Departement departement = getDepartementById(id);
 
         verifierNom(nouveauDepartement.getNom());
 
-        departement.setNom(nouveauDepartement.getNom());
+        departement.setNom(nouveauDepartement.getNom().trim());
         departement.setDescription(
                 nouveauDepartement.getDescription()
         );
@@ -53,10 +88,105 @@ public class DepartementService {
         return repository.save(departement);
     }
 
+    @Transactional
+    public Departement designerChef(
+            Long departementId,
+            DesignationChefRequest request) {
+        if (request == null || request.employeId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "L'identifiant de l'employé est obligatoire."
+            );
+        }
+
+        return designerChef(departementId, request.employeId());
+    }
+
+    @Transactional
+    public Departement designerChef(Long departementId, Long employeId) {
+        Departement departement = getDepartementById(departementId);
+        Employe employe = employeRepository.findById(employeId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Employé introuvable."
+                ));
+
+        if (!(employe instanceof ChefDepartement nouveauChef)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Seul un employé de type Chef de département peut être désigné."
+            );
+        }
+
+        if (employe.getDepartement() == null
+                || !employe.getDepartement().getId().equals(departementId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le chef doit appartenir au département sélectionné."
+            );
+        }
+
+        repository.findByChefDepartement_Id(employe.getId())
+                .filter(autreDepartement ->
+                        !autreDepartement.getId().equals(departementId))
+                .ifPresent(autreDepartement -> {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "Cet employé dirige déjà un autre département."
+                    );
+                });
+
+        ChefDepartement ancienChef = departement.getChefDepartement();
+        if (ancienChef != null && ancienChef.getId().equals(nouveauChef.getId())) {
+                    return departement;
+        }
+        ChefCommissariat.designerChefDepartement(departement, employe);
+        if (ancienChef != null) {
+            employeRepository.save(ancienChef);
+        }
+        try {
+            employeRepository.save(nouveauChef);
+            return repository.saveAndFlush(departement);
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cet employé dirige déjà un autre département.",
+                    exception
+            );
+        }
+    }
+
     // Supprimer un département
+    @Transactional
     public void deleteDepartement(Long id) {
         Departement departement = getDepartementById(id);
-        repository.delete(departement);
+        List<Employe> membres = employeRepository.findAllByDepartement_Id(id);
+        membres.forEach(departement::retirerEmploye);
+        employeRepository.saveAll(membres);
+        if (departement.getChefDepartement() != null) {
+            departement.getChefDepartement().setFonction(null);
+            departement.getChefDepartement().setDateNomination(null);
+        }
+        departement.setChefDepartement(null);
+        try {
+            repository.delete(departement);
+            repository.flush();
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Impossible de supprimer ce département à cause de données liées.",
+                    exception
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Officier> getOfficiers(Long departementId) {
+        getDepartementById(departementId);
+        return employeRepository.findAllByDepartement_Id(departementId).stream()
+                .filter(Officier.class::isInstance)
+                .map(Officier.class::cast)
+                .toList();
     }
 
     // Vérifier le nom

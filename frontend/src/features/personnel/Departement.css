@@ -107,7 +107,7 @@
 }
 
 .dpartements-chef .departements-actif::after {
-  background: #3d8bff;
+  background: #d9b13b;
   border-radius: 2px;
   bottom: -24px;
   content: "";
@@ -352,6 +352,10 @@
 
 .dpartements-chef .ajouter-un {
   align-items: center;
+  background: linear-gradient(180deg, #f1cf58, #d9ad2f);
+  border: 0;
+  border-radius: 14px;
+  color: #10131b;
   display: flex;
   gap: 5px;
   height: 48px;
@@ -414,6 +418,7 @@
   border-radius: 16px;
   height: 300px;
   left: 0;
+  overflow: auto;
   position: absolute;
   top: 117px;
   width: 1320px;
@@ -624,4 +629,11 @@
   position: absolute;
   top: 229px;
   width: 1320px;
+}
+
+.dpartements-chef .departements-erreur {
+  color: #ff8a96;
+  left: 26px;
+  position: absolute;
+  top: 55px;
 }
