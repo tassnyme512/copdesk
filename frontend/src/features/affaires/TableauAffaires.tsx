@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import type { Affaire } from '@/services/affairesService';
 import { PastilleStatut } from '@/shared/ui';
-import type { AffaireExemple } from './donneesExemple';
 import { IconeArchive, IconeCrayon, IconeOeil, IconePersonnes } from './Icones';
 
 /** Les écrans derrière ces boutons n'existent pas encore : ils restent désactivés. */
@@ -11,16 +11,15 @@ const ACTIONS = [
   { cle: 'archiver', Icone: IconeArchive }, // tâche 3.12
 ] as const;
 
-/** '2026-11-28' devient '28/11/2026'. */
+/** '2026-12-02' devient '02/12/2026'. */
 const afficherDate = (date: string) => date.split('-').reverse().join('/');
 
 interface TableauAffairesProps {
-  affaires: AffaireExemple[];
+  affaires: Affaire[];
 }
 
 export function TableauAffaires({ affaires }: TableauAffairesProps) {
-  const { t, i18n } = useTranslation();
-  const langue = i18n.resolvedLanguage === 'ar' ? 'ar' : 'fr';
+  const { t } = useTranslation();
 
   return (
     <div className="af-tableau-conteneur">
@@ -29,9 +28,8 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
           <tr>
             <th scope="col" className="af-col-reference">{t('affaires.colonnes.reference')}</th>
             <th scope="col" className="af-col-description">{t('affaires.colonnes.description')}</th>
-            <th scope="col" className="af-col-categorie">{t('affaires.colonnes.categorie')}</th>
             <th scope="col" className="af-col-statut">{t('affaires.colonnes.statut')}</th>
-            <th scope="col" className="af-col-echeance">{t('affaires.colonnes.echeance')}</th>
+            <th scope="col" className="af-col-date">{t('affaires.colonnes.dateCreation')}</th>
             <th scope="col" className="af-col-departement">{t('affaires.colonnes.departement')}</th>
             <th scope="col" className="af-col-actions">{t('affaires.colonnes.actions')}</th>
           </tr>
@@ -39,27 +37,30 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
         <tbody>
           {affaires.length === 0 && (
             <tr>
-              <td colSpan={7} className="af-vide">
+              <td colSpan={6} className="af-vide">
                 {t('affaires.vide')}
               </td>
             </tr>
           )}
           {affaires.map((a) => (
-            <tr key={a.reference}>
+            <tr key={a.id}>
               <td className="af-reference">
                 <bdi>{a.reference}</bdi>
               </td>
-              <td>{a.description[langue]}</td>
-              <td className="af-discret">{t(`affaires.categories.${a.categorie}`)}</td>
+              <td>
+                <bdi>{a.description}</bdi>
+              </td>
               <td>
                 <PastilleStatut statut={a.statut} />
               </td>
-              <td className={a.enRetard ? 'af-date af-retard' : 'af-date'}>
-                <time dateTime={a.echeance} dir="ltr" title={a.enRetard ? t('affaires.enRetard') : undefined}>
-                  {afficherDate(a.echeance)}
+              <td className="af-date">
+                <time dateTime={a.dateCreation} dir="ltr">
+                  {afficherDate(a.dateCreation)}
                 </time>
               </td>
-              <td>{a.departement[langue]}</td>
+              <td>
+                <bdi>{a.departement ?? '—'}</bdi>
+              </td>
               <td>
                 <div className="af-actions">
                   {ACTIONS.map(({ cle, Icone }) => (

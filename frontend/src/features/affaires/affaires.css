@@ -188,10 +188,6 @@
   pointer-events: none;
 }
 
-.af-filtre--categorie {
-  flex: 0 1 195px;
-}
-
 .af-filtre--statut {
   flex: 0 1 150px;
 }
@@ -277,29 +273,25 @@
   font-size: 15px;
 }
 
-/* Largeurs de la maquette, sur 1264 px */
+/* Largeurs de la maquette, sans les colonnes Catégorie et Échéance */
 .af-col-reference {
   width: 11.9%;
 }
 
 .af-col-description {
-  width: 26.9%;
-}
-
-.af-col-categorie {
-  width: 13.4%;
+  width: 35%;
 }
 
 .af-col-statut {
   width: 11.9%;
 }
 
-.af-col-echeance {
-  width: 10.3%;
+.af-col-date {
+  width: 12%;
 }
 
 .af-col-departement {
-  width: 13.4%;
+  width: 17%;
 }
 
 .af-tableau .af-reference {
@@ -308,17 +300,15 @@
   color: var(--alerte);
 }
 
-.af-tableau .af-discret {
-  color: var(--texte-discret);
-}
-
 .af-date {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.af-retard {
-  font-weight: 700;
-  color: var(--danger-clair);
+.af-message {
+  margin: 0;
+  padding-block: 40px;
+  text-align: center;
+  color: var(--texte-discret);
 }
 
 .af-tableau .af-vide {
