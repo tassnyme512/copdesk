@@ -149,9 +149,13 @@
     "suiviTitre": "متابعة البطاقة",
     "suiviTexte": "يمكن الاطلاع على الصفات والمرفقات ضمن كل قضية مرتبطة.",
     "acces": "الاطلاع مخصّص للأعوان المخوّلين فقط.",
-    "introuvable": "الشخص غير موجود"
+    "introuvable": "الشخص غير موجود",
+    "modifierTitre": "تعديل بيانات شخص",
+    "enregistrer": "حفظ التعديلات",
+    "roleModifiable": "تُعدَّل الصفة من داخل كل قضية.",
+    "statutPersonne": "حالة الشخص",
+    "obligatoire": "هذا الحقل إلزامي"
   },
-
   "commun": {
     "confirmer": "تأكيد",
     "annuler": "إلغاء",

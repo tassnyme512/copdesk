@@ -149,7 +149,11 @@
     "suiviTitre": "Suivi de la fiche",
     "suiviTexte": "Les rôles et les pièces sont consultables dans chaque affaire associée.",
     "acces": "Accès réservé au personnel habilité.",
-    "introuvable": "Personne introuvable"
+    "modifierTitre": "Modifier une personne",
+    "enregistrer": "ENREGISTRER LES MODIFICATIONS",
+    "roleModifiable": "Le rôle se modifie depuis chaque affaire.",
+    "statutPersonne": "Statut de la personne",
+    "obligatoire": "Ce champ est obligatoire"
   },
   "commun": {
     "confirmer": "Confirmer",

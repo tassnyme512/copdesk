@@ -7,6 +7,7 @@ import { PageComposants } from './PageComposants';
 import Departements from '@/features/personnel/Departements';
 import { PagePersonnes } from '@/features/personnes/PagePersonnes';
 import { PageFichePersonne } from '@/features/personnes/PageFichePersonne';
+import { PageModifierPersonne } from '@/features/personnes/PageModifierPersonne';
 /** Quelle adresse affiche quelle page. */
 export const routes = createBrowserRouter([
   { path: '/', element: <PageAccueil /> },
@@ -17,4 +18,5 @@ export const routes = createBrowserRouter([
   { path: '/departements', element: <Departements /> },
   { path: '/personnes', element: <PagePersonnes /> },
   { path: '/personnes/:id', element: <PageFichePersonne /> },
+  { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
 ]);

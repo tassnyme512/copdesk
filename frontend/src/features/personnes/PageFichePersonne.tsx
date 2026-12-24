@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { BarreNavigation, Bouton } from '@/shared/ui';
 import { PERSONNES_FICTIVES } from './donneesFictives';
 import './fiche.css';
@@ -16,6 +16,8 @@ interface AffaireLiee {
 }
 
 interface Complement {
+  prenom: string;
+  nomFamille: string;
   cin: string;
   naissance: string; // AAAA-MM-JJ
   nationalite: 'tunisienne' | 'autre';
@@ -26,8 +28,10 @@ interface Complement {
 }
 
 // Données fictives. Les détails viendront de GET /api/personnes/{id}, les affaires du lot 3.
-const COMPLEMENTS: Record<number, Complement> = {
+export const COMPLEMENTS: Record<number, Complement> = {
   1: {
+    prenom: 'Karim',
+    nomFamille: 'Jlassi',
     cin: '09876543',
     naissance: '1990-03-12',
     nationalite: 'tunisienne',
@@ -38,7 +42,7 @@ const COMPLEMENTS: Record<number, Complement> = {
   },
 };
 
-const AFFAIRES_LIEES: Record<number, AffaireLiee[]> = {
+export const AFFAIRES_LIEES: Record<number, AffaireLiee[]> = {
   1: [
     {
       reference: 'PV-2026-041',
@@ -64,6 +68,29 @@ const AFFAIRES_LIEES: Record<number, AffaireLiee[]> = {
   ],
 };
 
+function Donnee({
+  label,
+  valeur,
+  ltr = false,
+  pleine = false,
+  discret = false,
+}: {
+  label: string;
+  valeur: string;
+  ltr?: boolean;
+  pleine?: boolean;
+  discret?: boolean;
+}) {
+  return (
+    <div className={pleine ? 'full' : undefined}>
+      <dt>{label}</dt>
+      <dd dir={ltr ? 'ltr' : undefined} className={discret ? 'muted' : undefined}>
+        {valeur}
+      </dd>
+    </div>
+  );
+}
+
 export function PageFichePersonne() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -72,30 +99,29 @@ export function PageFichePersonne() {
   const langue = i18n.resolvedLanguage === 'fr' ? 'fr' : 'ar';
   const sens = langue === 'ar' ? 'rtl' : 'ltr';
   const locale = langue === 'ar' ? 'ar-TN' : 'fr-FR';
+  const retour = () => navigate('/personnes');
 
   const personne = PERSONNES_FICTIVES.find((p) => String(p.id) === id);
-  const complement = personne ? COMPLEMENTS[personne.id] : undefined;
-  const affaires = personne ? AFFAIRES_LIEES[personne.id] ?? [] : [];
-  const retour = () => navigate('/personnes');
 
   if (!personne) {
     return (
       <div className="fiche-page" lang={langue} dir={sens}>
-        <div className="fiche-barre-decor" aria-hidden="true" />
-        <div className="fiche-shell">
+        <div className="shell">
           {/* TEMPORAIRE : le rôle viendra de la connexion (lot 1) */}
           <BarreNavigation role="OFFICIER" onDeconnexion={() => undefined} />
-          <div className="fiche-vide">
-            <p>{t('fiche.introuvable')}</p>
-            <Bouton variante="secondaire" className="fiche-btn" onClick={retour}>
-              {t('fiche.retour')}
-            </Bouton>
-          </div>
+          <p>{t('fiche.introuvable')}</p>
+          <Bouton variante="secondaire" className="button" onClick={retour}>
+            {t('fiche.retour')}
+          </Bouton>
         </div>
       </div>
     );
   }
 
+  const complement = COMPLEMENTS[personne.id];
+  const affaires = AFFAIRES_LIEES[personne.id] ?? [];
+  const nomAffiche = complement ? `${complement.prenom} ${complement.nomFamille}` : personne.nom;
+  const fleche = langue === 'ar' ? '→' : '←';
   const naissance = complement
     ? new Date(`${complement.naissance}T00:00:00`).toLocaleDateString(locale)
     : '—';
@@ -103,85 +129,71 @@ export function PageFichePersonne() {
 
   return (
     <div className="fiche-page" lang={langue} dir={sens}>
-      <div className="fiche-barre-decor" aria-hidden="true" />
-
-      <div className="fiche-shell">
+      <div className="shell">
         {/* TEMPORAIRE : le rôle viendra de la connexion (lot 1) */}
         <BarreNavigation role="OFFICIER" onDeconnexion={() => undefined} />
 
-        <p className="fiche-fil">{t('fiche.fil', { nom: personne.nom })}</p>
+        <nav className="breadcrumb">{t('fiche.fil', { nom: nomAffiche })}</nav>
 
-        <div className="fiche-entete">
+        <div className="heading">
           <div>
-            <h1 className="fiche-titre">{t('fiche.titre')}</h1>
-            <p className="fiche-resume">
-              {t('fiche.resume', { nom: personne.nom, cin: complement?.cin ?? '—', n: affaires.length })}
+            <h1>{t('fiche.titre')}</h1>
+            <p>
+              {t('fiche.resume', {
+                nom: nomAffiche,
+                cin: complement?.cin ?? '—',
+                n: affaires.length,
+              })}
             </p>
           </div>
-          <div className="fiche-actions">
-            <Bouton variante="secondaire" className="fiche-btn" onClick={retour}>
-              <span aria-hidden="true">{langue === 'ar' ? '→' : '←'}</span> {t('fiche.retour')}
+          <div className="actions">
+            <Bouton variante="secondaire" className="button" onClick={retour}>
+              <span aria-hidden="true">{fleche}</span> {t('fiche.retour')}
             </Bouton>
             {/* L'action arrivera avec F4.3 (modification) */}
-            <Bouton className="fiche-btn fiche-btn-or">{t('fiche.modifier')}</Bouton>
+            <Bouton className="fiche-btn fiche-btn-or" onClick={() => navigate(`/personnes/${personne.id}/modifier`)}>
+            {t('fiche.modifier')}
+</Bouton>
           </div>
         </div>
 
-        <div className="fiche-colonnes">
-          <section className="fiche-panneau" aria-labelledby="fiche-identite">
-            <h2 id="fiche-identite" className="fiche-section-titre">
-              {t('fiche.identite')}
-            </h2>
+        <div className="columns">
+          <section className="panel" aria-labelledby="identite">
+            <h2 id="identite">{t('fiche.identite')}</h2>
 
-            <div className="fiche-personne-ligne">
-              <h3 className="fiche-nom">{personne.nom}</h3>
-              <div className="fiche-etiquettes">
-                <span className="fiche-tag">
+            <div className="person-line">
+              <h3>{nomAffiche}</h3>
+              <div className="person-tags">
+                <span className="tag">
                   {personne.type === 'morale' ? t('fiche.morale') : t('fiche.physique')}
                 </span>
-                <span className={personne.actif ? 'fiche-tag' : 'fiche-tag fiche-tag--inactif'}>
-                  {personne.actif ? t('fiche.actif') : t('fiche.inactif')}
-                </span>
+                <span className="tag">{personne.actif ? t('fiche.actif') : t('fiche.inactif')}</span>
               </div>
             </div>
 
-            <dl className="fiche-details">
-              <div>
-                <dt>{t('fiche.nom')}</dt>
-                <dd>{personne.nom}</dd>
-              </div>
-              <div>
-                <dt>{t('fiche.cin')}</dt>
-                <dd dir="ltr">{complement?.cin ?? '—'}</dd>
-              </div>
-              <div>
-                <dt>{t('fiche.naissance')}</dt>
-                <dd>{naissance}</dd>
-              </div>
-              <div>
-                <dt>{t('fiche.nationalite')}</dt>
-                <dd>{complement ? t(`fiche.${complement.nationalite}`) : '—'}</dd>
-              </div>
-              <div>
-                <dt>{t('fiche.telephone')}</dt>
-                <dd dir="ltr">{personne.telephone}</dd>
-              </div>
-              <div>
-                <dt>{t('fiche.email')}</dt>
-                <dd dir="ltr">{personne.email}</dd>
-              </div>
-              <div className="fiche-plein">
-                <dt>{t('fiche.adresse')}</dt>
-                <dd>{complement?.adresse ?? '—'}</dd>
-              </div>
-              <div className="fiche-plein">
-                <dt>{t('fiche.observations')}</dt>
-                <dd className="fiche-muted">{complement?.observations ?? '—'}</dd>
-              </div>
+            <dl className="details">
+              <Donnee label={t('fiche.nom')} valeur={complement?.nomFamille ?? personne.nom} />
+              <Donnee label={t('fiche.prenom')} valeur={complement?.prenom ?? '—'} />
+              <div aria-hidden="true" />
+              <Donnee label={t('fiche.cin')} valeur={complement?.cin ?? '—'} ltr />
+              <Donnee label={t('fiche.naissance')} valeur={naissance} />
+              <Donnee
+                label={t('fiche.nationalite')}
+                valeur={complement ? t(`fiche.${complement.nationalite}`) : '—'}
+              />
+              <Donnee label={t('fiche.telephone')} valeur={personne.telephone} ltr />
+              <Donnee label={t('fiche.email')} valeur={personne.email} ltr />
+              <Donnee label={t('fiche.adresse')} valeur={complement?.adresse ?? '—'} pleine />
+              <Donnee
+                label={t('fiche.observations')}
+                valeur={complement?.observations ?? '—'}
+                pleine
+                discret
+              />
             </dl>
 
             {complement && modifie && (
-              <footer className="fiche-pied">
+              <footer className="record">
                 <p>
                   {t('fiche.derniereModif', {
                     date: modifie.toLocaleDateString(locale),
@@ -193,39 +205,37 @@ export function PageFichePersonne() {
             )}
           </section>
 
-          <section className="fiche-panneau" aria-labelledby="fiche-affaires">
-            <h2 id="fiche-affaires" className="fiche-section-titre">
-              {t('fiche.affaires', { n: affaires.length })}
-            </h2>
-            <p className="fiche-intro">{t('fiche.affairesAide')}</p>
+          <section className="panel" aria-labelledby="affaires">
+            <h2 id="affaires">{t('fiche.affaires', { n: affaires.length })}</h2>
+            <p className="intro">{t('fiche.affairesAide')}</p>
 
-            {affaires.length === 0 ? (
-              <p className="fiche-muted">{t('fiche.aucuneAffaire')}</p>
-            ) : (
-              <div className="fiche-cas">
-                {affaires.map((a) => (
-                  <article key={a.reference} className="fiche-cas-item">
-                    <div className="fiche-cas-entete">
-                      <span dir="ltr" className="fiche-or">{a.reference}</span>
-                      <span className={a.role === 'SUSPECT' ? 'fiche-tag fiche-tag--suspect' : 'fiche-tag'}>
+            <div className="cases">
+              {affaires.length === 0 ? (
+                <p className="muted">{t('fiche.aucuneAffaire')}</p>
+              ) : (
+                affaires.map((a) => (
+                  <article key={a.reference} className="case">
+                    <div className="case-head">
+                      <Link to={`/affaires/${encodeURIComponent(a.reference)}`} dir="ltr" className="case-ref">
+                      {a.reference}
+                      </Link>
+                      <span className={a.role === 'SUSPECT' ? 'tag tag--suspect' : 'tag'}>
                         {t(`fiche.roles.${a.role}`)}
                       </span>
                     </div>
-                    <p className="fiche-muted">{a.description}</p>
+                    <p className="muted">{a.description}</p>
                     <p>
                       {t(`statutsDossier.${a.statut}`)} · {a.responsable}
                     </p>
                   </article>
-                ))}
-              </div>
-            )}
+                ))
+              )}
+            </div>
 
-            <section className="fiche-suivi" aria-labelledby="fiche-suivi-titre">
-              <h3 id="fiche-suivi-titre" className="fiche-section-titre">
-                {t('fiche.suiviTitre')}
-              </h3>
-              <p className="fiche-muted">{t('fiche.suiviTexte')}</p>
-              <p className="fiche-acces">{t('fiche.acces')}</p>
+            <section className="tracking" aria-labelledby="suivi">
+              <h3 id="suivi">{t('fiche.suiviTitre')}</h3>
+              <p className="muted">{t('fiche.suiviTexte')}</p>
+              <p className="notice">{t('fiche.acces')}</p>
             </section>
           </section>
         </div>
