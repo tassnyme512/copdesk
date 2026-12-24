@@ -93,7 +93,7 @@ WHERE matricule = 'OFF-001'
 
 UPDATE departement
 SET chef_departement_id = (
-    SELECT id FROM chefs_departement
+    SELECT chefs_departement.id FROM chefs_departement
     JOIN employes ON employes.id = chefs_departement.id
     WHERE employes.matricule = 'CD-001'
       AND employes.departement_id = departement.id
@@ -106,7 +106,7 @@ WHERE nom = 'Police judiciaire'
 
 UPDATE commissariat
 SET chef_id = (
-    SELECT id FROM chefs_commissariat
+    SELECT chefs_commissariat.id FROM chefs_commissariat
     JOIN employes ON employes.id = chefs_commissariat.id
     WHERE employes.matricule = 'CC-001'
 )
