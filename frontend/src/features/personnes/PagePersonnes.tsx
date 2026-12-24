@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarreNavigation, Bouton } from '@/shared/ui';
-import { PERSONNES_FICTIVES, ROLES, type TypePersonne } from './donneesFictives';
+import { PERSONNES_FICTIVES, ROLES, type TypeIdentite } from './donneesFictives';
+import { FormulairePersonne } from './FormulairePersonne';
 import './personnes.css';
 
 const TAILLE_PAGE = 7;
@@ -52,7 +53,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
   const langue = i18n.resolvedLanguage === 'fr' ? 'fr' : 'ar';
   const sens = langue === 'ar' ? 'rtl' : 'ltr';
 
-  const libelleType: Record<TypePersonne, string> = {
+  const libelleType: Record<TypeIdentite, string> = {
     physique: t('personnesImpliquees.typePhysique'),
     morale: t('personnesImpliquees.typeMorale'),
   };
@@ -63,6 +64,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
   const [statut, setStatut] = useState('tous');
   const [page, setPage] = useState(1);
   const [onglet, setOnglet] = useState<'affaires' | 'personnes'>('personnes');
+  const [ajout, setAjout] = useState(false);
 
   const filtrees = useMemo(() => {
     const q = recherche.trim();
@@ -92,6 +94,15 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
     setPage(1);
   };
 
+  if (ajout) {
+    return (
+      <FormulairePersonne
+        onRetour={() => setAjout(false)}
+        onEnregistree={() => setAjout(false)}
+      />
+    );
+  }
+
   return (
     <div className="pi-page" lang={langue} dir={sens}>
       <div className="pi-barre-decor" aria-hidden="true" />
@@ -107,7 +118,13 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
             <p className="pi-sous-titre">{t('personnesImpliquees.sousTitre')}</p>
           </div>
           <div className="pi-action">
-            <Bouton className="pi-bouton-principal" onClick={onAjouter}>
+            <Bouton
+              className="pi-bouton-principal"
+              onClick={() => {
+                onAjouter?.();
+                setAjout(true);
+              }}
+            >
               {t('personnesImpliquees.ajouter')}
             </Bouton>
             <p className="pi-compteur">{t('personnesImpliquees.compteur', { total: TOTAL_MAQUETTE })}</p>

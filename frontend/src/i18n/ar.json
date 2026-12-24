@@ -84,7 +84,42 @@
     "precedente": "الصفحة السابقة",
     "suivante": "الصفحة التالية",
     "affichage": "عرض {{debut}} إلى {{fin}} من أصل {{total}} أشخاص",
-    "erreur": "تعذّر عرض الأشخاص"
+    "erreur": "تعذّر عرض الأشخاص",
+        "filAjout": "الرئيسية / القضايا / الأشخاص المعنيون / إضافة",
+    "ajoutTitre": "إضافة شخص",
+    "retour": "رجوع",
+    "identite": "المعلومات الشخصية",
+    "typeIdentite": "نوع الشخص",
+    "champNom": "اللقب",
+    "champPrenom": "الاسم",
+    "champCin": "رقم الهوية / جواز السفر",
+    "naissance": "تاريخ الولادة",
+    "nationalite": "الجنسية",
+    "nationalites": {
+      "tunisienne": "تونسية",
+      "autre": "أخرى"
+    },
+    "adresse": "العنوان",
+    "notes": "ملاحظات",
+    "notesAide": "أضف معلومات إضافية…",
+    "liaison": "ربط بقضية",
+    "liaisonAide": "تُحدَّد الصفة لكل قضية على حدة.",
+    "affaire": "القضية",
+    "selectionner": "اختر…",
+    "statutPersonne": "حالة الشخص",
+    "carteUniqueTitre": "بطاقة واحدة لكل شخص",
+    "carteUniqueTexte": "تحقّق من عدم وجود الشخص مسبقًا قبل إضافته.",
+    "ajouterPersonne": "إضافة الشخص",
+    "champObligatoire": "هذا الحقل إلزامي",
+    "erreurCreation": "تعذّر حفظ الشخص",
+    "roles": {
+      "SUSPECT": "مشتبه به",
+      "CRIMINEL": "متهم",
+      "TEMOIN": "شاهد",
+      "PLAIGNANT": "شاكٍ",
+      "VICTIME": "متضرر",
+      "AVOCAT": "محامٍ"
+    }
   },
   "commun": {
     "confirmer": "تأكيد",
