@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BarreNavigation, Bouton } from '@/shared/ui';
 import { PERSONNES_FICTIVES, ROLES, type TypePersonne } from './donneesFictives';
 import './personnes.css';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 const TAILLE_PAGE = 7;
 const TOTAL_MAQUETTE = 9;
 
@@ -232,7 +232,9 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
                 ) : (
                   visibles.map((p) => (
                     <tr key={p.id}>
-                      <td className="pi-or">{p.nom}</td>
+                      <td className="pi-or">
+                      <Link to={`/personnes/${p.id}`}>{p.nom}</Link>
+                      </td>
                       <td className="pi-secondaire">{libelleType[p.type]}</td>
                       <td className="pi-secondaire">{p.role}</td>
                       <td>
@@ -261,7 +263,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
                             type="button"
                             className="pi-btn-icone"
                             aria-label={t('personnesImpliquees.modifier')}
-                            onClick={() => onModifier?.(p.id)}
+                            onClick={() => navigate(`/personnes/${p.id}/modifier`)}
                           >
                             <IconeCrayon />
                           </button>
