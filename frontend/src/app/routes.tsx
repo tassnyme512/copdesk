@@ -13,6 +13,8 @@ import { EmployeFormulaire } from '@/features/personnel/EmployeFormulaire';
 import { PersonnelFr } from '@/features/personnel/Employes';
 import { GestionGrades } from '@/features/personnel/GestionGrades';
 import { PagePersonnes } from '@/features/personnes/PagePersonnes';
+import { PageFichePersonne } from '@/features/personnes/PageFichePersonne';
+import { PageModifierPersonne } from '@/features/personnes/PageModifierPersonne';
 import { PageTableauBord } from '@/features/admin/PageTableauBord';
 import { PageRechercheAvancee } from '@/features/admin/PageRechercheAvancee';
 /** Quelle adresse affiche quelle page. */
@@ -33,6 +35,8 @@ export const routes = createBrowserRouter([
   { path: '/employes', element: <PersonnelFr /> },
   { path: '/grades', element: <GestionGrades /> },
   { path: '/personnes', element: <PagePersonnes /> },
+  { path: '/personnes/:id', element: <PageFichePersonne /> },
+  { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
   { path: '/statistiques', element: <PageTableauBord /> },
   { path: '/recherche', element: <PageRechercheAvancee /> },
 ]);
