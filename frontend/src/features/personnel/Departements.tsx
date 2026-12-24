@@ -6,8 +6,8 @@ import vector5 from "./Vector/vector-5.svg";
 import vector6 from "./Vector/vector-6.svg";
 import vector7 from "./Vector/vector-7.svg";
 import { Bouton } from "@/shared/ui";
-import "./Style.css";
-import { getDepartements, type Departement } from "./departementService";
+import "./Departement.css";
+import { getDepartements, type Departement } from "../../services/departementService";
 
 import React, { useEffect, useState } from "react";
 
@@ -15,6 +15,10 @@ const Departements = (): React.ReactElement => {
   const [scale, setScale] = useState(1);
   const [departements, setDepartements] = useState<Departement[]>([]);
   const [erreur, setErreur] = useState("");
+  const hauteurTableau = Math.min(
+    540,
+    Math.max(130, 85 + departements.length * 58),
+  );
 
   // Charger les départements depuis le backend
   useEffect(() => {
@@ -100,21 +104,24 @@ const Departements = (): React.ReactElement => {
             <span className="text-wrapper-11">Ajouter un département</span>
           </Bouton>
 
-          <div className="tableau-des">
+          <div className="tableau-des" style={{ height: hauteurTableau }}>
             <div className="text-wrapper-12">Département</div>
             <div className="text-wrapper-13">Chef</div>
             <div className="text-wrapper-14">Agents</div>
             <div className="text-wrapper-15">Affaires en cours</div>
             <div className="text-wrapper-16">Action</div>
 
-            {erreur && <p>{erreur}</p>}
+            {erreur && (
+              <p className="departements-erreur" role="alert">
+                {erreur}
+              </p>
+            )}
 
             {departements.map((departement, index) => (
               <div
-                className={
-                  index === 0 ? "navbar" : `navbar-${index + 1}`
-                }
+                className="navbar"
                 key={departement.id}
+                style={{ top: 55 + index * 58 }}
               >
                 <div className="sparateur" />
 

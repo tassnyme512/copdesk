@@ -1,0 +1,292 @@
+.departements-admin .effectifs-actif {
+  text-align: center;
+}
+
+.departements-admin .effectifs-actif::after {
+  background: #d9b13b;
+  border-radius: 2px;
+  bottom: -24px;
+  content: "";
+  height: 3px;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  width: 107px;
+}
+
+.departements-admin .text-wrapper-8 {
+  height: auto;
+  left: 78%;
+  top: 6.33%;
+  white-space: nowrap;
+  width: 12.5%;
+}
+
+.departements-admin .text-wrapper-9 {
+  height: auto;
+  left: 78%;
+  top: 8.45%;
+  white-space: nowrap;
+  width: 12.5%;
+}
+
+.departements-admin .text-wrapper-10 {
+  margin: 0;
+}
+
+.departements-admin .liste-des {
+  top: 160px;
+}
+
+.departements-admin .p {
+  top: 90px;
+}
+
+.departements-admin .departements-admin-button {
+  align-items: center;
+  background: linear-gradient(180deg, #f1cf58, #d9ad2f);
+  border: 0;
+  border-radius: 14px;
+  color: #10131b;
+  display: flex;
+  gap: 8px;
+  font-family: "Barlow Condensed-Bold", Helvetica;
+  font-size: 15px;
+  font-weight: 700;
+  height: 48px;
+  justify-content: center;
+  left: 1104px;
+  padding: 0 12px;
+  position: absolute;
+  top: 11px;
+  width: 216px;
+}
+
+.departements-admin-plus {
+  align-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  display: inline-flex;
+  flex: 0 0 22px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  height: 22px;
+  justify-content: center;
+  line-height: 1;
+  width: 22px;
+}
+
+.departements-admin-tabs {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  left: 0;
+  position: absolute;
+  top: 140px;
+}
+
+.departements-admin-tab {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 28px;
+  padding: 0 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.departements-admin-tab:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #eef2fa;
+}
+
+.departements-admin-tab-active {
+  background: rgba(61, 139, 255, 0.25);
+  color: #79b5ff;
+}
+
+.departements-admin-tab-disabled {
+  cursor: default;
+}
+
+.departements-admin-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
+    rgba(10, 19, 36, 0.38);
+  border: 1px solid #ffffff24;
+  border-radius: 20px;
+  box-sizing: border-box;
+  left: 0;
+  max-height: 500px;
+  min-height: 130px;
+  overflow: auto;
+  padding: 18px 26px 16px;
+  position: absolute;
+  top: 180px;
+  width: 1320px;
+}
+
+.departements-admin-card-header,
+.departements-admin-card-row {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(180px, 1.15fr) minmax(220px, 2fr) minmax(150px, 1.1fr) 90px 110px;
+}
+
+.departements-admin-card-header {
+  border-bottom: 1px solid #ffffff1c;
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 38px;
+}
+
+.departements-admin-card-row {
+  border-bottom: 1px solid #ffffff1c;
+  box-sizing: border-box;
+  color: #eef2fa;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 15px;
+  min-height: 58px;
+}
+
+.departements-admin-card-row span:first-child {
+  padding-left: 8px;
+}
+
+.departements-admin-description {
+  color: #b5c2d8;
+  font-size: 13px;
+  overflow: hidden;
+  padding-right: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.departements-admin-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.departements-admin-row-action {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #b5c2d8;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  padding: 4px;
+  width: 28px;
+}
+
+.departements-admin-row-action:hover {
+  background: rgba(61, 139, 255, 0.14);
+  color: #79b5ff;
+}
+
+.departements-admin-row-action-delete:hover {
+  background: rgba(255, 138, 150, 0.12);
+  color: #ff8a96;
+}
+
+.departements-admin-row-action:focus-visible {
+  outline: 1px solid #79b5ff;
+}
+
+.departements-admin-row-action svg {
+  fill: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 18px;
+}
+
+.departements-admin-message,
+.departements-admin-summary {
+  color: #b5c2d8;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 13px;
+}
+
+.departements-admin-summary {
+  margin: 14px 0 0;
+}
+
+.departements-admin-error {
+  color: #ff8a96;
+}
+
+.departements-admin-modal-backdrop {
+  align-items: center;
+  background: rgba(4, 7, 13, 0.78);
+  display: grid;
+  inset: 0;
+  justify-items: center;
+  position: fixed;
+  z-index: 200;
+}
+
+.departements-admin-modal {
+  background: #10213b;
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+  color: #eef2fa;
+  display: grid;
+  gap: 16px;
+  max-width: 440px;
+  padding: 24px;
+  width: calc(100vw - 32px);
+}
+
+.departements-admin-modal h2 {
+  font-family: "Barlow Condensed-Bold", Helvetica, sans-serif;
+  font-size: 28px;
+  margin: 0;
+}
+
+.departements-admin-field {
+  color: #b5c2d8;
+  display: grid;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica, sans-serif;
+  font-size: 14px;
+  gap: 7px;
+}
+
+.departements-admin-field input,
+.departements-admin-field textarea {
+  background: rgba(4, 11, 24, 0.7);
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #eef2fa;
+  font: inherit;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.departements-admin-field textarea {
+  resize: vertical;
+}
+
+.departements-admin-field input:focus,
+.departements-admin-field textarea:focus {
+  border-color: #79b5ff;
+  outline: 2px solid rgba(121, 181, 255, 0.2);
+}
+
+.departements-admin-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
