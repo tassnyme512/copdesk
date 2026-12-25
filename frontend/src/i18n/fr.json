@@ -122,6 +122,10 @@
         "ENQUETE": "Rapport d’enquête",
         "ARRESTATION": "Arrestation"
       }
+    },
+    "cloture": {
+      "bouton": "Clôturer",
+      "confirmation": "Clôturer l’affaire {{reference}} ? Elle ne pourra plus recevoir de procédure."
     }
   },
   "personnesImpliquees": {

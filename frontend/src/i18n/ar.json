@@ -122,6 +122,10 @@
         "ENQUETE": "تقرير تحقيق",
         "ARRESTATION": "إيقاف"
       }
+    },
+    "cloture": {
+      "bouton": "إغلاق",
+      "confirmation": "هل تريد إغلاق القضية {{reference}}؟ لن يمكن إضافة إجراءات إليها بعد ذلك."
     }
   },
   "personnesImpliquees": {

@@ -36,6 +36,7 @@ public class ProcedureService {
     @Transactional
     public ProcedureResume enregistrer(Long affaireId, NouvelleProcedure demande) {
         Affaire affaire = affaires.trouver(affaireId);
+        affaires.verifierNonCloturee(affaire);
         verifierPersonne(affaireId, demande);
 
         // Le premier rapport d'enquête fait passer l'affaire de « Ouverte » à « En enquête ».

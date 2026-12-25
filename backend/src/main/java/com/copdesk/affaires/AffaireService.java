@@ -78,6 +78,7 @@ public class AffaireService {
     @Transactional
     public AffaireDetail affecter(Long id, Long officierId) {
         Affaire affaire = trouver(id);
+        verifierNonCloturee(affaire);
         Employe employe = employes.findById(officierId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Officier introuvable."));
 
@@ -90,6 +91,30 @@ public class AffaireService {
 
         affaire.getOfficiers().add(officier);
         return versDetail(repository.save(affaire));
+    }
+
+    /** L'officier clôture une affaire « En enquête ». */
+    @Transactional
+    public AffaireDetail cloturer(Long id) {
+        return changerStatut(id, StatutAffaire.EN_ENQUETE, StatutAffaire.CLOTUREE);
+    }
+
+    /** Passe au statut suivant, seulement si l'affaire est au statut attendu : sinon, erreur 409. */
+    private AffaireDetail changerStatut(Long id, StatutAffaire attendu, StatutAffaire suivant) {
+        Affaire affaire = trouver(id);
+        if (affaire.getStatut() != attendu) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Le statut de l'affaire doit être " + attendu + ".");
+        }
+        affaire.setStatut(suivant);
+        return versDetail(repository.save(affaire));
+    }
+
+    /** Une affaire clôturée ou archivée ne peut plus être modifiée. */
+    void verifierNonCloturee(Affaire affaire) {
+        if (affaire.getStatut() == StatutAffaire.CLOTUREE || affaire.getStatut() == StatutAffaire.ARCHIVEE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette affaire est clôturée.");
+        }
     }
 
     /** Une affaire, si l'utilisateur a le droit de la voir : 404 si elle n'existe pas, 403 si elle n'est pas à lui. */

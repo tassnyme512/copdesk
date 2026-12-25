@@ -48,4 +48,10 @@ public class AffaireController {
     public AffaireDetail affecter(@PathVariable Long id, @PathVariable Long officierId) {
         return service.affecter(id, officierId);
     }
+
+    @PostMapping("/{id}/cloture")
+    @PreAuthorize("hasRole('OFFICIER')")
+    public AffaireDetail cloturer(@PathVariable Long id) {
+        return service.cloturer(id);
+    }
 }

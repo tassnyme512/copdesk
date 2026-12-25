@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { PastilleStatut } from '@/shared/ui';
+import { cloturerAffaire } from '@/services/affairesService';
+import { FenetreConfirmation, PastilleStatut } from '@/shared/ui';
 import { Cadre } from './Cadre';
 import { afficherDate } from './dates';
 import { Historique } from './Historique';
@@ -11,9 +13,23 @@ import { useRole } from './useRole';
 export function PageDetailAffaire() {
   const { t } = useTranslation();
   const role = useRole();
-  const { affaire, erreur } = useAffaire();
+  const { affaire, setAffaire, erreur } = useAffaire();
   /** Le texte de réussite laissé par la page précédente, par exemple « Plainte enregistrée ». */
   const message: string | undefined = useLocation().state?.message;
+  const [confirmation, setConfirmation] = useState(false);
+  const [echec, setEchec] = useState(false);
+
+  /** Une affaire clôturée ou archivée ne se modifie plus. */
+  const modifiable = affaire?.statut === 'OUVERTE' || affaire?.statut === 'EN_ENQUETE';
+
+  const cloturer = () => {
+    if (!affaire) return;
+    setConfirmation(false);
+    setEchec(false);
+    cloturerAffaire(affaire.id)
+      .then(setAffaire)
+      .catch(() => setEchec(true));
+  };
 
   return (
     <Cadre
@@ -25,12 +41,12 @@ export function PageDetailAffaire() {
           <Link to="/affaires" className="af-bouton">
             {t('affaires.detail.retour')}
           </Link>
-          {affaire && role === 'CHEF_DEPARTEMENT' && (
+          {affaire && modifiable && role === 'CHEF_DEPARTEMENT' && (
             <Link to={`/affaires/${affaire.id}/affecter`} className="af-bouton af-bouton--or">
               {t('affaires.affecter.bouton')}
             </Link>
           )}
-          {affaire && role === 'OFFICIER' && (
+          {affaire && modifiable && role === 'OFFICIER' && (
             <>
               <Link to={`/affaires/${affaire.id}/plainte`} className="af-bouton">
                 {t('affaires.procedures.PLAINTE.bouton')}
@@ -43,12 +59,22 @@ export function PageDetailAffaire() {
               </Link>
             </>
           )}
+          {affaire?.statut === 'EN_ENQUETE' && role === 'OFFICIER' && (
+            <button type="button" className="af-bouton af-bouton--or" onClick={() => setConfirmation(true)}>
+              {t('affaires.cloture.bouton')}
+            </button>
+          )}
         </>
       }
     >
       {message && (
         <p className="af-succes" role="status">
           {t(message)}
+        </p>
+      )}
+      {echec && (
+        <p className="af-message" role="alert">
+          {t('affaires.formulaire.erreur')}
         </p>
       )}
       {erreur && (
@@ -124,6 +150,13 @@ export function PageDetailAffaire() {
           <Historique affaireId={affaire.id} />
         </div>
       )}
+
+      <FenetreConfirmation
+        ouverte={confirmation}
+        texte={t('affaires.cloture.confirmation', { reference: affaire?.reference })}
+        onConfirmer={cloturer}
+        onAnnuler={() => setConfirmation(false)}
+      />
     </Cadre>
   );
 }
