@@ -30,6 +30,7 @@ export const routes = createBrowserRouter([
   { path: '/affaires/:id', element: <PageDetailAffaire /> },
   { path: '/affaires/:id/affecter', element: <PageAffecterAffaire /> },
   { path: '/affaires/:id/plainte', element: <PageProcedure type="PLAINTE" /> },
+  { path: '/affaires/:id/enquete', element: <PageProcedure type="ENQUETE" /> },
   { path: '/cooperation/recues', element: <PageDemandesRecues /> },
   { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
   { path: '/departements', element: <DepartementAdmin /> },

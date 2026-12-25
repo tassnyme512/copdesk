@@ -30,9 +30,14 @@ export function PageDetailAffaire() {
             </Link>
           )}
           {affaire && role === 'OFFICIER' && (
-            <Link to={`/affaires/${affaire.id}/plainte`} className="af-bouton">
-              {t('affaires.procedures.PLAINTE.bouton')}
-            </Link>
+            <>
+              <Link to={`/affaires/${affaire.id}/plainte`} className="af-bouton">
+                {t('affaires.procedures.PLAINTE.bouton')}
+              </Link>
+              <Link to={`/affaires/${affaire.id}/enquete`} className="af-bouton">
+                {t('affaires.procedures.ENQUETE.bouton')}
+              </Link>
+            </>
           )}
         </>
       }

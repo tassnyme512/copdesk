@@ -45,6 +45,20 @@ class ProcedureServiceTest {
         assertThat(plainte.dateProcedure()).isNotNull();
     }
 
+    @Test
+    void lePremierRapportFaitPasserLAffaireEnEnquete() {
+        service.enregistrer(1L, demande(TypeProcedure.ENQUETE));
+
+        assertThat(affaire.getStatut()).isEqualTo(StatutAffaire.EN_ENQUETE);
+    }
+
+    @Test
+    void unePlainteNeChangePasLeStatut() {
+        service.enregistrer(1L, demande(TypeProcedure.PLAINTE));
+
+        assertThat(affaire.getStatut()).isEqualTo(StatutAffaire.OUVERTE);
+    }
+
     private static NouvelleProcedure demande(TypeProcedure type) {
         return new NouvelleProcedure(type, "Texte");
     }

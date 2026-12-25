@@ -27,8 +27,13 @@ public class ProcedureService {
     @Transactional
     public ProcedureResume enregistrer(Long affaireId, NouvelleProcedure demande) {
         Affaire affaire = affaires.trouver(affaireId);
-        if (demande.type() != TypeProcedure.PLAINTE) {
+        if (demande.type() == TypeProcedure.ARRESTATION) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce type de procédure n'est pas encore géré.");
+        }
+
+        // Le premier rapport d'enquête fait passer l'affaire de « Ouverte » à « En enquête ».
+        if (demande.type() == TypeProcedure.ENQUETE && affaire.getStatut() == StatutAffaire.OUVERTE) {
+            affaire.setStatut(StatutAffaire.EN_ENQUETE); // @Transactional enregistre ce changement
         }
 
         Procedure procedure = new Procedure();

@@ -87,6 +87,14 @@
         "aide": "Décrivez les faits, le lieu et les circonstances…",
         "enregistrer": "Enregistrer la plainte",
         "succes": "Plainte enregistrée"
+      },
+      "ENQUETE": {
+        "bouton": "Rapport d’enquête",
+        "titre": "Mettre à jour l’enquête",
+        "texte": "Rapport",
+        "aide": "Résumez les actes réalisés et les résultats obtenus…",
+        "enregistrer": "Enregistrer le rapport",
+        "succes": "Rapport d’enquête enregistré"
       }
     }
   },
