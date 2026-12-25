@@ -15,6 +15,7 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -70,6 +71,24 @@ public class AffaireService {
         affaire.setCommissariatId(departement.getCommissariatId());
         affaire.setCreateurId(chef.getId());
         affaire.setDepartement(departement);
+        return versDetail(repository.save(affaire));
+    }
+
+    /** Le chef confie une affaire à un officier de son département. */
+    @Transactional
+    public AffaireDetail affecter(Long id, Long officierId) {
+        Affaire affaire = trouver(id);
+        Employe employe = employes.findById(officierId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Officier introuvable."));
+
+        if (!(employe instanceof Officier officier)
+                || officier.getDepartement() == null
+                || !officier.getDepartement().getId().equals(affaire.getDepartement().getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Choisissez un officier de votre département.");
+        }
+
+        affaire.getOfficiers().add(officier);
         return versDetail(repository.save(affaire));
     }
 

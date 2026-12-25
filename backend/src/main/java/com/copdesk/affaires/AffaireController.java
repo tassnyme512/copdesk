@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -40,5 +41,11 @@ public class AffaireController {
     @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
     public AffaireDetail creer(@Valid @RequestBody NouvelleAffaire demande) {
         return service.creer(demande);
+    }
+
+    @PutMapping("/{id}/officiers/{officierId}")
+    @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
+    public AffaireDetail affecter(@PathVariable Long id, @PathVariable Long officierId) {
+        return service.affecter(id, officierId);
     }
 }

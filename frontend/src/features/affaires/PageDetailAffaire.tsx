@@ -18,9 +18,16 @@ export function PageDetailAffaire() {
       titre={t('affaires.detail.titre')}
       sousTitre={affaire && <bdi>{affaire.reference}</bdi>}
       boutons={
-        <Link to="/affaires" className="af-bouton">
-          {t('affaires.detail.retour')}
-        </Link>
+        <>
+          <Link to="/affaires" className="af-bouton">
+            {t('affaires.detail.retour')}
+          </Link>
+          {affaire && role === 'CHEF_DEPARTEMENT' && (
+            <Link to={`/affaires/${affaire.id}/affecter`} className="af-bouton af-bouton--or">
+              {t('affaires.affecter.bouton')}
+            </Link>
+          )}
+        </>
       }
     >
       {erreur && (

@@ -4,6 +4,7 @@ import com.copdesk.affaires.Affaire;
 import com.copdesk.affaires.StatutAffaire;
 import com.copdesk.departements.Departement;
 import java.time.LocalDate;
+import java.util.List;
 
 /** Ce que l'API renvoie pour une ligne de la liste des affaires. */
 public record AffaireResume(
@@ -12,7 +13,8 @@ public record AffaireResume(
         String description,
         LocalDate dateCreation,
         StatutAffaire statut,
-        String departement) {
+        String departement,
+        List<String> officiers) {
 
     public static AffaireResume depuis(Affaire affaire) {
         Departement departement = affaire.getDepartement();
@@ -22,6 +24,7 @@ public record AffaireResume(
                 affaire.getDescription(),
                 affaire.getDateCreation(),
                 affaire.getStatut(),
-                departement == null ? null : departement.getNom());
+                departement == null ? null : departement.getNom(),
+                affaire.getOfficiers().stream().map(o -> o.getPrenom() + " " + o.getNom()).toList());
     }
 }

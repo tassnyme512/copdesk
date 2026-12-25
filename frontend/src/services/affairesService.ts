@@ -1,8 +1,7 @@
 import type { StatutAffaire } from '@/shared/constants/enums';
 import { api } from './api';
 
-/** Mêmes champs que AffaireResume.java. */
-export interface Affaire {
+interface AffaireBase {
   id: number;
   reference: string;
   description: string;
@@ -10,6 +9,12 @@ export interface Affaire {
   dateCreation: string;
   statut: StatutAffaire;
   departement: string | null;
+}
+
+/** Mêmes champs que AffaireResume.java. */
+export interface Affaire extends AffaireBase {
+  /** Prénom et nom des officiers chargés de l'affaire. */
+  officiers: string[];
 }
 
 export const listerAffaires = () => api<Affaire[]>('/affaires');
@@ -22,7 +27,7 @@ export interface OfficierAffaire {
 }
 
 /** Mêmes champs que AffaireDetail.java. */
-export interface AffaireDetail extends Affaire {
+export interface AffaireDetail extends AffaireBase {
   departementId: number | null;
   createur: string;
   officiers: OfficierAffaire[];
@@ -38,3 +43,6 @@ export interface NouvelleAffaire {
 
 export const creerAffaire = (demande: NouvelleAffaire) =>
   api<AffaireDetail>('/affaires', { method: 'POST', body: JSON.stringify(demande) });
+
+export const affecterAffaire = (id: number, officierId: number) =>
+  api<AffaireDetail>(`/affaires/${id}/officiers/${officierId}`, { method: 'PUT' });

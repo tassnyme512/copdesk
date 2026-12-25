@@ -172,7 +172,7 @@ export function PageAffaires() {
         )}
         {!chargement && !erreur && (
           <>
-            <TableauAffaires affaires={visibles} />
+            <TableauAffaires affaires={visibles} avecOfficiers={role === 'CHEF_DEPARTEMENT'} />
 
             <div className="af-pied">
               <p role="status">

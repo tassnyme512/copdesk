@@ -25,6 +25,7 @@
       "statut": "Statut",
       "dateCreation": "Date de création",
       "departement": "Département responsable",
+      "officiers": "Officiers chargés",
       "actions": "Actions"
     },
     "actions": {
@@ -66,6 +67,17 @@
       "aide": "Décrivez les faits, le lieu et les circonstances…",
       "creer": "Créer l’affaire",
       "dejaUtilisee": "Ce numéro de PV existe déjà"
+    },
+    "nonAffectee": "Non affectée",
+    "affecter": {
+      "bouton": "Affecter à un officier",
+      "titre": "Affecter une affaire",
+      "sousTitre": "Choisissez l’officier de votre département chargé du dossier.",
+      "officiers": "Officiers du département",
+      "aucun": "Aucun officier dans ce département",
+      "confier": "Confier",
+      "charge": "Chargé de l’affaire",
+      "erreurListe": "Impossible d’afficher les officiers du département"
     }
   },
   "personnesImpliquees": {
