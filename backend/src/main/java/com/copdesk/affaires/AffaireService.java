@@ -2,11 +2,15 @@ package com.copdesk.affaires;
 
 import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
+import com.copdesk.affaires.dto.NouvelleAffaire;
+import com.copdesk.departements.Departement;
+import com.copdesk.departements.DepartementRepository;
 import com.copdesk.employes.ChefCommissariat;
 import com.copdesk.employes.ChefDepartement;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -21,12 +25,17 @@ public class AffaireService {
 
     private final AffaireRepository repository;
     private final EmployeRepository employes;
+    private final DepartementRepository departements;
     private final UtilisateurConnecte utilisateur;
 
     public AffaireService(
-            AffaireRepository repository, EmployeRepository employes, UtilisateurConnecte utilisateur) {
+            AffaireRepository repository,
+            EmployeRepository employes,
+            DepartementRepository departements,
+            UtilisateurConnecte utilisateur) {
         this.repository = repository;
         this.employes = employes;
+        this.departements = departements;
         this.utilisateur = utilisateur;
     }
 
@@ -39,6 +48,29 @@ public class AffaireService {
 
     public AffaireDetail consulter(Long id) {
         return versDetail(trouver(id));
+    }
+
+    /** Le chef crée une affaire « Ouverte » dans le département qu'il dirige. */
+    public AffaireDetail creer(NouvelleAffaire demande) {
+        Employe chef = utilisateur.employe();
+        Departement departement = departements.findByChefDepartement_Id(chef.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "Vous ne dirigez aucun département."));
+
+        String reference = demande.reference().trim();
+        if (repository.existsByReference(reference)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette référence existe déjà.");
+        }
+
+        Affaire affaire = new Affaire();
+        affaire.setReference(reference);
+        affaire.setDescription(demande.description().trim());
+        affaire.setDateCreation(LocalDate.now());
+        affaire.setStatut(StatutAffaire.OUVERTE);
+        affaire.setCommissariatId(departement.getCommissariatId());
+        affaire.setCreateurId(chef.getId());
+        affaire.setDepartement(departement);
+        return versDetail(repository.save(affaire));
     }
 
     /** Une affaire, si l'utilisateur a le droit de la voir : 404 si elle n'existe pas, 403 si elle n'est pas à lui. */

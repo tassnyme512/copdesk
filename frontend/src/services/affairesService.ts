@@ -29,3 +29,12 @@ export interface AffaireDetail extends Affaire {
 }
 
 export const lireAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}`);
+
+/** Mêmes champs que NouvelleAffaire.java. */
+export interface NouvelleAffaire {
+  reference: string;
+  description: string;
+}
+
+export const creerAffaire = (demande: NouvelleAffaire) =>
+  api<AffaireDetail>('/affaires', { method: 'POST', body: JSON.stringify(demande) });

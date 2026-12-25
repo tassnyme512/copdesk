@@ -81,6 +81,13 @@ export function PageAffaires() {
       role={role}
       titre={t(role === 'CHEF_DEPARTEMENT' ? 'affaires.titreDepartement' : 'affaires.titre')}
       sousTitre={t('affaires.sousTitre')}
+      boutons={
+        role === 'CHEF_DEPARTEMENT' && (
+          <Link to="/affaires/nouvelle" className="af-bouton af-bouton--or">
+            {t('affaires.nouvelle.titre')}
+          </Link>
+        )
+      }
     >
       <div className="af-outils">
         <nav className="af-onglets" aria-label={t('affaires.onglets')}>

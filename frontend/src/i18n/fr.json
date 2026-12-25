@@ -55,6 +55,17 @@
       "erreur": "Impossible d’afficher cette affaire",
       "introuvable": "Cette affaire n’existe pas",
       "interdite": "Vous n’avez pas accès à cette affaire"
+    },
+    "formulaire": {
+      "obligatoire": "Ce champ est obligatoire",
+      "erreur": "L’enregistrement a échoué. Vérifiez vos droits, puis réessayez."
+    },
+    "nouvelle": {
+      "titre": "Nouvelle affaire",
+      "sousTitre": "L’affaire sera ouverte dans votre département",
+      "aide": "Décrivez les faits, le lieu et les circonstances…",
+      "creer": "Créer l’affaire",
+      "dejaUtilisee": "Ce numéro de PV existe déjà"
     }
   },
   "personnesImpliquees": {
