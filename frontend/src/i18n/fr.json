@@ -1,4 +1,29 @@
 {
+  "connexion": {
+    "titre": "Connexion",
+    "sousTitre": "Accès réservé au personnel du commissariat",
+    "login": "Matricule",
+    "exemple": "ex. 20481",
+    "motDePasse": "Mot de passe",
+    "bouton": "Se connecter",
+    "envoi": "Connexion…",
+    "oubli": "Mot de passe oublié ?",
+    "oubliAide": "Contactez l'administrateur : il peut réinitialiser votre mot de passe.",
+    "blocage": "Compte bloqué après 3 tentatives",
+    "champsVides": "Saisissez votre matricule et votre mot de passe.",
+    "erreur": "Matricule ou mot de passe incorrect, ou compte désactivé.",
+    "serveur": "Le serveur ne répond pas. Réessayez dans un instant.",
+    "verification": "Vérification de la connexion…",
+    "langue": "Langue",
+    "ministere": "République tunisienne · Ministère de l’Intérieur",
+    "slogan": "Servir et protéger",
+    "plateforme": "La plateforme officielle de gestion des commissariats",
+    "atout1": "Suivi des affaires et des enquêtes",
+    "atout2": "Gestion du personnel et des grades",
+    "atout3": "Coopération entre commissariats",
+    "devise": "Liberté · Ordre · Justice"
+  },
+
   "accueil": {
     "sousTitre": "Gestion d'un commissariat de police",
     "serveur": {

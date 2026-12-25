@@ -1,4 +1,6 @@
 import { createBrowserRouter } from 'react-router';
+import { PageConnexion } from '@/features/auth/PageConnexion';
+import { RouteProtegee } from '@/shared/auth';
 import { PageAffaires } from '@/features/affaires/PageAffaires';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
@@ -18,27 +20,36 @@ import { PageModifierPersonne } from '@/features/personnes/PageModifierPersonne'
 import { PageNouvellePersonne } from '@/features/personnes/PageNouvellePersonne';
 import { PageTableauBord } from '@/features/admin/PageTableauBord';
 import { PageRechercheAvancee } from '@/features/admin/PageRechercheAvancee';
-/** Quelle adresse affiche quelle page. */
+/**
+ * Quelle adresse affiche quelle page.
+ * Tâche 1.6 : toutes les pages sont dans RouteProtegee, sauf /connexion.
+ */
 export const routes = createBrowserRouter([
-  { path: '/', element: <PageAccueil /> },
-  { path: '/composants', element: <PageComposants /> },
-  { path: '/affaires', element: <PageAffaires /> },
-  { path: '/cooperation/recues', element: <PageDemandesRecues /> },
-  { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
-  { path: '/departements', element: <DepartementAdmin /> },
-  { path: '/departements/:id/modifier', element: <DepartementDetail /> },
-  { path: '/departements/:id', element: <DepartementDetail /> },
-  { path: '/departements/:id/membres', element: <DepartementMembres /> },
-  { path: '/departements/:id/equipe', element: <EquipeDepartement /> },
-  { path: '/employes/nouveau', element: <EmployeFormulaire /> },
-  { path: '/employes/:id/modifier', element: <EmployeFormulaire /> },
-  { path: '/employes/:id', element: <EmployeDetail /> },
-  { path: '/employes', element: <PersonnelFr /> },
-  { path: '/grades', element: <GestionGrades /> },
-  { path: '/personnes', element: <PagePersonnes /> },
-  { path: '/personnes/nouveau', element: <PageNouvellePersonne /> },
-  { path: '/personnes/:id', element: <PageFichePersonne /> },
-  { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
-  { path: '/statistiques', element: <PageTableauBord /> },
-  { path: '/recherche', element: <PageRechercheAvancee /> },
+  { path: '/connexion', element: <PageConnexion /> },
+  {
+    element: <RouteProtegee />,
+    children: [
+      { path: '/', element: <PageAccueil /> },
+      { path: '/composants', element: <PageComposants /> },
+      { path: '/affaires', element: <PageAffaires /> },
+      { path: '/cooperation/recues', element: <PageDemandesRecues /> },
+      { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
+      { path: '/departements', element: <DepartementAdmin /> },
+      { path: '/departements/:id/modifier', element: <DepartementDetail /> },
+      { path: '/departements/:id', element: <DepartementDetail /> },
+      { path: '/departements/:id/membres', element: <DepartementMembres /> },
+      { path: '/departements/:id/equipe', element: <EquipeDepartement /> },
+      { path: '/employes/nouveau', element: <EmployeFormulaire /> },
+      { path: '/employes/:id/modifier', element: <EmployeFormulaire /> },
+      { path: '/employes/:id', element: <EmployeDetail /> },
+      { path: '/employes', element: <PersonnelFr /> },
+      { path: '/grades', element: <GestionGrades /> },
+      { path: '/personnes', element: <PagePersonnes /> },
+      { path: '/personnes/nouveau', element: <PageNouvellePersonne /> },
+      { path: '/personnes/:id', element: <PageFichePersonne /> },
+      { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
+      { path: '/statistiques', element: <PageTableauBord /> },
+      { path: '/recherche', element: <PageRechercheAvancee /> },
+    ],
+  },
 ]);
