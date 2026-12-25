@@ -126,6 +126,11 @@
     "cloture": {
       "bouton": "Clôturer",
       "confirmation": "Clôturer l’affaire {{reference}} ? Elle ne pourra plus recevoir de procédure."
+    },
+    "archivage": {
+      "bouton": "Archiver",
+      "confirmation": "Archiver l’affaire {{reference}} ? Rien n’est supprimé.",
+      "impossible": "Seule une affaire clôturée peut être archivée"
     }
   },
   "personnesImpliquees": {

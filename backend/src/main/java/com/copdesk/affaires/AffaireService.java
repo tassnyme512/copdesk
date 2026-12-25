@@ -99,6 +99,12 @@ public class AffaireService {
         return changerStatut(id, StatutAffaire.EN_ENQUETE, StatutAffaire.CLOTUREE);
     }
 
+    /** L'officier archive une affaire « Clôturée ». Rien n'est supprimé. */
+    @Transactional
+    public AffaireDetail archiver(Long id) {
+        return changerStatut(id, StatutAffaire.CLOTUREE, StatutAffaire.ARCHIVEE);
+    }
+
     /** Passe au statut suivant, seulement si l'affaire est au statut attendu : sinon, erreur 409. */
     private AffaireDetail changerStatut(Long id, StatutAffaire attendu, StatutAffaire suivant) {
         Affaire affaire = trouver(id);

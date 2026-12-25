@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { listerAffaires } from '@/services/affairesService';
+import { archiverAffaire, listerAffaires } from '@/services/affairesService';
 import type { Affaire } from '@/services/affairesService';
 import { STATUTS_AFFAIRE } from '@/shared/constants/enums';
 import type { StatutAffaire } from '@/shared/constants/enums';
+import { FenetreConfirmation } from '@/shared/ui';
 import { Cadre } from './Cadre';
 import { IconeChevron, IconeRecherche } from './Icones';
 import { TableauAffaires } from './TableauAffaires';
@@ -42,6 +43,9 @@ export function PageAffaires() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(false);
 
+  /** L'affaire qui attend une confirmation avant d'être archivée. */
+  const [aArchiver, setAArchiver] = useState<Affaire | null>(null);
+
   const [recherche, setRecherche] = useState('');
   const [statut, setStatut] = useState<StatutAffaire | ''>('');
   const [departement, setDepartement] = useState('');
@@ -54,6 +58,15 @@ export function PageAffaires() {
       .catch(() => setErreur(true))
       .finally(() => setChargement(false));
   }, []);
+
+  const archiver = () => {
+    if (!aArchiver) return;
+    archiverAffaire(aArchiver.id)
+      .then(() => listerAffaires())
+      .then(setAffaires)
+      .catch(() => setErreur(true))
+      .finally(() => setAArchiver(null));
+  };
 
   /** Les départements présents dans la liste, sans doublon ni valeur vide. */
   const departements = [...new Set(affaires.map((a) => a.departement))].filter((d) => d !== null);
@@ -172,7 +185,11 @@ export function PageAffaires() {
         )}
         {!chargement && !erreur && (
           <>
-            <TableauAffaires affaires={visibles} avecOfficiers={role === 'CHEF_DEPARTEMENT'} />
+            <TableauAffaires
+              affaires={visibles}
+              avecOfficiers={role === 'CHEF_DEPARTEMENT'}
+              onArchiver={role === 'OFFICIER' ? setAArchiver : undefined}
+            />
 
             <div className="af-pied">
               <p role="status">
@@ -214,6 +231,13 @@ export function PageAffaires() {
           </>
         )}
       </section>
+
+      <FenetreConfirmation
+        ouverte={aArchiver !== null}
+        texte={t('affaires.archivage.confirmation', { reference: aArchiver?.reference })}
+        onConfirmer={archiver}
+        onAnnuler={() => setAArchiver(null)}
+      />
     </Cadre>
   );
 }

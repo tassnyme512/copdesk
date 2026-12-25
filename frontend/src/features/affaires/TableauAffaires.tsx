@@ -9,16 +9,17 @@ import { IconeArchive, IconeCrayon, IconeOeil, IconePersonnes } from './Icones';
 const ACTIONS = [
   { cle: 'modifier', Icone: IconeCrayon },
   { cle: 'personnes', Icone: IconePersonnes }, // lot 4
-  { cle: 'archiver', Icone: IconeArchive }, // tâche 3.12
 ] as const;
 
 interface TableauAffairesProps {
   affaires: Affaire[];
   /** Le chef voit les officiers à la place du département, qui est toujours le sien. */
   avecOfficiers: boolean;
+  /** Absent si l'utilisateur n'a pas le droit d'archiver. */
+  onArchiver?: (affaire: Affaire) => void;
 }
 
-export function TableauAffaires({ affaires, avecOfficiers }: TableauAffairesProps) {
+export function TableauAffaires({ affaires, avecOfficiers, onArchiver }: TableauAffairesProps) {
   const { t } = useTranslation();
 
   return (
@@ -91,6 +92,18 @@ export function TableauAffaires({ affaires, avecOfficiers }: TableauAffairesProp
                       <Icone />
                     </button>
                   ))}
+                  {onArchiver && (
+                    <button
+                      type="button"
+                      disabled={a.statut !== 'CLOTUREE'}
+                      className="af-action af-action--archiver"
+                      aria-label={`${t('affaires.actions.archiver')} ${a.reference}`}
+                      title={t(a.statut === 'CLOTUREE' ? 'affaires.actions.archiver' : 'affaires.archivage.impossible')}
+                      onClick={() => onArchiver(a)}
+                    >
+                      <IconeArchive />
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

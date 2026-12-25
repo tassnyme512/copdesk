@@ -133,6 +133,20 @@ class AffaireServiceTest {
         assertThatThrownBy(() -> service.verifierNonCloturee(affaire)).hasMessageContaining("409");
     }
 
+    @Test
+    void uneAffaireClotureePeutEtreArchivee() {
+        preparerAffaireDUnOfficier(StatutAffaire.CLOTUREE);
+
+        assertThat(service.archiver(1L).statut()).isEqualTo(StatutAffaire.ARCHIVEE);
+    }
+
+    @Test
+    void uneAffaireOuverteNePeutPasEtreArchivee() {
+        preparerAffaireDUnOfficier(StatutAffaire.OUVERTE);
+
+        assertThatThrownBy(() -> service.archiver(1L)).hasMessageContaining("409");
+    }
+
     private void preparerAffaireDUnOfficier(StatutAffaire statut) {
         connecter(new Officier(), 4L);
         Affaire affaire = affaire(1L);

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { cloturerAffaire } from '@/services/affairesService';
+import { archiverAffaire, cloturerAffaire } from '@/services/affairesService';
 import { FenetreConfirmation, PastilleStatut } from '@/shared/ui';
 import { Cadre } from './Cadre';
 import { afficherDate } from './dates';
@@ -22,11 +22,15 @@ export function PageDetailAffaire() {
   /** Une affaire clôturée ou archivée ne se modifie plus. */
   const modifiable = affaire?.statut === 'OUVERTE' || affaire?.statut === 'EN_ENQUETE';
 
-  const cloturer = () => {
+  /** L'étape suivante de l'affaire : clôturer, puis archiver. */
+  const etape = affaire?.statut === 'CLOTUREE' ? 'archivage' : 'cloture';
+
+  const passerALEtapeSuivante = () => {
     if (!affaire) return;
     setConfirmation(false);
     setEchec(false);
-    cloturerAffaire(affaire.id)
+    const appel = etape === 'archivage' ? archiverAffaire : cloturerAffaire;
+    appel(affaire.id)
       .then(setAffaire)
       .catch(() => setEchec(true));
   };
@@ -59,9 +63,9 @@ export function PageDetailAffaire() {
               </Link>
             </>
           )}
-          {affaire?.statut === 'EN_ENQUETE' && role === 'OFFICIER' && (
+          {(affaire?.statut === 'EN_ENQUETE' || affaire?.statut === 'CLOTUREE') && role === 'OFFICIER' && (
             <button type="button" className="af-bouton af-bouton--or" onClick={() => setConfirmation(true)}>
-              {t('affaires.cloture.bouton')}
+              {t(`affaires.${etape}.bouton`)}
             </button>
           )}
         </>
@@ -153,8 +157,8 @@ export function PageDetailAffaire() {
 
       <FenetreConfirmation
         ouverte={confirmation}
-        texte={t('affaires.cloture.confirmation', { reference: affaire?.reference })}
-        onConfirmer={cloturer}
+        texte={t(`affaires.${etape}.confirmation`, { reference: affaire?.reference })}
+        onConfirmer={passerALEtapeSuivante}
         onAnnuler={() => setConfirmation(false)}
       />
     </Cadre>

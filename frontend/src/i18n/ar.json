@@ -126,6 +126,11 @@
     "cloture": {
       "bouton": "إغلاق",
       "confirmation": "هل تريد إغلاق القضية {{reference}}؟ لن يمكن إضافة إجراءات إليها بعد ذلك."
+    },
+    "archivage": {
+      "bouton": "أرشفة",
+      "confirmation": "هل تريد أرشفة القضية {{reference}}؟ لن يُحذف أي شيء.",
+      "impossible": "لا يمكن أرشفة إلا قضية مغلقة"
     }
   },
   "personnesImpliquees": {

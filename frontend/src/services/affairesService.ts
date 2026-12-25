@@ -82,3 +82,5 @@ export const listerPersonnesAffaire = (affaireId: number) =>
 export const listerProcedures = (affaireId: number) => api<Procedure[]>(`/affaires/${affaireId}/procedures`);
 
 export const cloturerAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}/cloture`, { method: 'POST' });
+
+export const archiverAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}/archivage`, { method: 'POST' });
