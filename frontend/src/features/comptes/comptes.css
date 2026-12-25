@@ -1,0 +1,207 @@
+/* Liste des comptes : mesures et couleurs de la maquette Figma « m3-comptes-fr » (cadre de 1440 px). */
+
+.cp-page {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28px 60px 48px;
+  background:
+    radial-gradient(500px 400px at 350px 250px, rgb(61 139 255 / 18%), transparent 70%),
+    radial-gradient(400px 350px at 1200px 730px, rgb(255 59 78 / 10%), transparent 70%),
+    #04070d;
+  color: var(--texte);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+[dir='rtl'] .cp-page {
+  font-family: 'Tajawal', system-ui, sans-serif;
+}
+
+.cp-lumiere {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: 320px;
+  height: 6px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--danger) 50%, var(--principal) 50%);
+}
+
+[dir='rtl'] .cp-lumiere {
+  transform: translateX(50%);
+}
+
+.cp-conteneur {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.cp-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-block-start: 24px;
+}
+
+.cp-titre {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: uppercase;
+}
+
+.cp-sous-titre {
+  margin: 4px 0 0;
+  color: var(--texte-discret);
+  font-size: 15px;
+}
+
+.cp-bouton-or {
+  margin-block-start: 22px;
+  padding: 14px 30px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f0ce62, #cda32e);
+  color: var(--sur-couleur);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cp-bouton-or:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cp-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 18px;
+}
+
+.cp-filtre {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--texte-discret);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cp-filtre--actifs {
+  background: rgb(107 166 245 / 10%);
+}
+
+.cp-filtre[aria-pressed='true'] {
+  background: rgb(107 166 245 / 20%);
+  color: var(--principal-clair);
+}
+
+.cp-filtre:focus-visible,
+.cp-bouton-or:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.cp-panneau {
+  margin-block-start: 22px;
+  padding: 24px 28px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 22px;
+  background:
+    linear-gradient(157deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 4%) 71%),
+    rgb(10 19 36 / 38%);
+  backdrop-filter: blur(12px);
+}
+
+.cp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.cp-table th {
+  height: 32px;
+  padding: 0;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  color: var(--texte-discret);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+}
+
+/* Largeurs des colonnes de la maquette : 219, 366, 348, 128 px, le reste pour le statut. */
+.cp-table th:nth-child(1) { width: 17.4%; }
+.cp-table th:nth-child(2) { width: 29%; }
+.cp-table th:nth-child(3) { width: 27.5%; }
+.cp-table th:nth-child(4) { width: 10.1%; }
+
+.cp-table td {
+  height: 60px;
+  padding: 0;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+}
+
+.cp-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.cp-matricule {
+  color: var(--alerte);
+  font-weight: 500;
+}
+
+.cp-discret {
+  color: var(--texte-discret);
+}
+
+.cp-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cp-badge--actif {
+  background: rgb(107 166 245 / 20%);
+  color: var(--principal-clair);
+}
+
+.cp-badge--inactif {
+  background: rgb(255 255 255 / 10%);
+  color: var(--texte-discret);
+}
+
+.cp-pied,
+.cp-message {
+  margin: 16px 0 0;
+  color: var(--texte-discret);
+  font-size: 13px;
+}
+
+@media (width < 900px) {
+  .cp-page {
+    padding-inline: 16px;
+  }
+
+  .cp-panneau {
+    overflow-x: auto;
+    padding-inline: 16px;
+  }
+
+  .cp-table {
+    min-width: 640px;
+  }
+}
