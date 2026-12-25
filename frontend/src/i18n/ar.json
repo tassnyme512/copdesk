@@ -43,7 +43,19 @@
       "precedente": "الصفحة السابقة",
       "suivante": "الصفحة التالية"
     },
-    "titreDepartement": "قضايا المصلحة"
+    "titreDepartement": "قضايا المصلحة",
+    "detail": {
+      "titre": "تفاصيل القضية",
+      "retour": "رجوع",
+      "informations": "معلومات عامة",
+      "createur": "أنشأها",
+      "officiers": "الضباط المكلفون ({{n}})",
+      "aucunOfficier": "لا يوجد ضابط مكلف حاليًا",
+      "chargement": "جارٍ تحميل القضية…",
+      "erreur": "تعذّر عرض هذه القضية",
+      "introuvable": "هذه القضية غير موجودة",
+      "interdite": "ليس لديك حق الاطلاع على هذه القضية"
+    }
   },
   "personnesImpliquees": {
     "filAjout": "الرئيسية / القضايا / الأشخاص المعنيون / إضافة",

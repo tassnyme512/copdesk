@@ -1,18 +1,16 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import type { Affaire } from '@/services/affairesService';
 import { PastilleStatut } from '@/shared/ui';
+import { afficherDate } from './dates';
 import { IconeArchive, IconeCrayon, IconeOeil, IconePersonnes } from './Icones';
 
 /** Les écrans derrière ces boutons n'existent pas encore : ils restent désactivés. */
 const ACTIONS = [
-  { cle: 'voir', Icone: IconeOeil }, // tâche 3.4
   { cle: 'modifier', Icone: IconeCrayon },
   { cle: 'personnes', Icone: IconePersonnes }, // lot 4
   { cle: 'archiver', Icone: IconeArchive }, // tâche 3.12
 ] as const;
-
-/** '2026-12-02' devient '02/12/2026'. */
-const afficherDate = (date: string) => date.split('-').reverse().join('/');
 
 interface TableauAffairesProps {
   affaires: Affaire[];
@@ -45,7 +43,9 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
           {affaires.map((a) => (
             <tr key={a.id}>
               <td className="af-reference">
-                <bdi>{a.reference}</bdi>
+                <Link to={`/affaires/${a.id}`}>
+                  <bdi>{a.reference}</bdi>
+                </Link>
               </td>
               <td>
                 <bdi>{a.description}</bdi>
@@ -63,6 +63,14 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
               </td>
               <td>
                 <div className="af-actions">
+                  <Link
+                    to={`/affaires/${a.id}`}
+                    className="af-action"
+                    aria-label={`${t('affaires.actions.voir')} ${a.reference}`}
+                    title={t('affaires.actions.voir')}
+                  >
+                    <IconeOeil />
+                  </Link>
                   {ACTIONS.map(({ cle, Icone }) => (
                     <button
                       key={cle}

@@ -1,0 +1,99 @@
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { PastilleStatut } from '@/shared/ui';
+import { Cadre } from './Cadre';
+import { afficherDate } from './dates';
+import { useAffaire } from './useAffaire';
+import { useRole } from './useRole';
+
+/** Toutes les informations d'une affaire. */
+export function PageDetailAffaire() {
+  const { t } = useTranslation();
+  const role = useRole();
+  const { affaire, erreur } = useAffaire();
+
+  return (
+    <Cadre
+      role={role}
+      titre={t('affaires.detail.titre')}
+      sousTitre={affaire && <bdi>{affaire.reference}</bdi>}
+      boutons={
+        <Link to="/affaires" className="af-bouton">
+          {t('affaires.detail.retour')}
+        </Link>
+      }
+    >
+      {erreur && (
+        <p className="af-message" role="alert">
+          {t(erreur)}
+        </p>
+      )}
+      {!affaire && !erreur && <p className="af-message">{t('affaires.detail.chargement')}</p>}
+
+      {affaire && (
+        <div className="af-colonnes">
+          <section className="af-panneau">
+            <h2>{t('affaires.detail.informations')}</h2>
+            <dl className="af-infos">
+              <div>
+                <dt>{t('affaires.colonnes.reference')}</dt>
+                <dd className="af-reference">
+                  <bdi>{affaire.reference}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{t('affaires.colonnes.statut')}</dt>
+                <dd>
+                  <PastilleStatut statut={affaire.statut} />
+                </dd>
+              </div>
+              <div className="af-large">
+                <dt>{t('affaires.colonnes.description')}</dt>
+                <dd className="af-texte" dir="auto">
+                  {affaire.description}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('affaires.colonnes.dateCreation')}</dt>
+                <dd>
+                  <bdi>{afficherDate(affaire.dateCreation)}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{t('affaires.colonnes.departement')}</dt>
+                <dd>
+                  <bdi>{affaire.departement ?? '—'}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{t('affaires.detail.createur')}</dt>
+                <dd>
+                  <bdi>{affaire.createur}</bdi>
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="af-panneau">
+            <h2>{t('affaires.detail.officiers', { n: affaire.officiers.length })}</h2>
+            {affaire.officiers.length === 0 && <p className="af-discret">{t('affaires.detail.aucunOfficier')}</p>}
+            <ul className="af-liste">
+              {affaire.officiers.map((o) => (
+                <li key={o.id} className="af-carte">
+                  <div>
+                    <strong>
+                      <bdi>{o.nom}</bdi>
+                    </strong>
+                    <small>
+                      <bdi>{o.grade}</bdi>
+                    </small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
+    </Cadre>
+  );
+}

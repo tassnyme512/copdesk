@@ -43,7 +43,19 @@
       "precedente": "Page précédente",
       "suivante": "Page suivante"
     },
-    "titreDepartement": "Affaires du département"
+    "titreDepartement": "Affaires du département",
+    "detail": {
+      "titre": "Détails de l’affaire",
+      "retour": "Retour",
+      "informations": "Informations générales",
+      "createur": "Créée par",
+      "officiers": "Officiers chargés ({{n}})",
+      "aucunOfficier": "Aucun officier pour le moment",
+      "chargement": "Chargement de l’affaire…",
+      "erreur": "Impossible d’afficher cette affaire",
+      "introuvable": "Cette affaire n’existe pas",
+      "interdite": "Vous n’avez pas accès à cette affaire"
+    }
   },
   "personnesImpliquees": {
     "filAjout": "Accueil / Affaires / Personnes impliquées / Ajouter",

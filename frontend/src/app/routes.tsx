@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { PageAffaires } from '@/features/affaires/PageAffaires';
+import { PageDetailAffaire } from '@/features/affaires/PageDetailAffaire';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';
@@ -22,6 +23,7 @@ export const routes = createBrowserRouter([
   { path: '/', element: <PageAccueil /> },
   { path: '/composants', element: <PageComposants /> },
   { path: '/affaires', element: <PageAffaires /> },
+  { path: '/affaires/:id', element: <PageDetailAffaire /> },
   { path: '/cooperation/recues', element: <PageDemandesRecues /> },
   { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
   { path: '/departements', element: <DepartementAdmin /> },

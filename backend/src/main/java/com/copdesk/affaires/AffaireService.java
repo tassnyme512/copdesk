@@ -1,13 +1,17 @@
 package com.copdesk.affaires;
 
+import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.employes.ChefCommissariat;
 import com.copdesk.employes.ChefDepartement;
 import com.copdesk.employes.Employe;
+import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import java.util.List;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AffaireService {
@@ -16,10 +20,13 @@ public class AffaireService {
     private static final Sort RECENTES = Sort.by("dateCreation", "id").descending();
 
     private final AffaireRepository repository;
+    private final EmployeRepository employes;
     private final UtilisateurConnecte utilisateur;
 
-    public AffaireService(AffaireRepository repository, UtilisateurConnecte utilisateur) {
+    public AffaireService(
+            AffaireRepository repository, EmployeRepository employes, UtilisateurConnecte utilisateur) {
         this.repository = repository;
+        this.employes = employes;
         this.utilisateur = utilisateur;
     }
 
@@ -28,6 +35,26 @@ public class AffaireService {
         return affairesDe(utilisateur.employe()).stream()
                 .map(AffaireResume::depuis)
                 .toList();
+    }
+
+    public AffaireDetail consulter(Long id) {
+        return versDetail(trouver(id));
+    }
+
+    /** Une affaire, si l'utilisateur a le droit de la voir : 404 si elle n'existe pas, 403 si elle n'est pas à lui. */
+    Affaire trouver(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Affaire introuvable.");
+        }
+        return affairesDe(utilisateur.employe()).stream()
+                .filter(affaire -> affaire.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "Vous n'avez pas accès à cette affaire."));
+    }
+
+    private AffaireDetail versDetail(Affaire affaire) {
+        return AffaireDetail.depuis(affaire, employes.findById(affaire.getCreateurId()).orElseThrow());
     }
 
     /** La seule règle qui dit qui voit quoi. */

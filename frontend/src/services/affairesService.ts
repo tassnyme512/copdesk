@@ -13,3 +13,19 @@ export interface Affaire {
 }
 
 export const listerAffaires = () => api<Affaire[]>('/affaires');
+
+/** Mêmes champs que OfficierResume.java. */
+export interface OfficierAffaire {
+  id: number;
+  nom: string;
+  grade: string;
+}
+
+/** Mêmes champs que AffaireDetail.java. */
+export interface AffaireDetail extends Affaire {
+  departementId: number | null;
+  createur: string;
+  officiers: OfficierAffaire[];
+}
+
+export const lireAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}`);
