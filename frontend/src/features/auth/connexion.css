@@ -1,0 +1,317 @@
+/* Écran de connexion : mesures relevées sur la maquette Figma « m1-login-fr » (cadre de 1440 × 900). */
+
+.connexion {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28px 60px 48px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--texte);
+}
+
+[dir='rtl'] .connexion {
+  font-family: 'Tajawal', system-ui, sans-serif;
+}
+
+/* Barre lumineuse rouge et bleue, en haut au centre. */
+.connexion__lumiere {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: 320px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--danger) 50%, var(--principal) 50%);
+  box-shadow: 0 0 24px rgb(61 139 255 / 45%);
+}
+
+[dir='rtl'] .connexion__lumiere {
+  transform: translateX(50%);
+}
+
+/* Barre du haut : emblème, nom, choix de la langue. */
+.connexion__barre {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 1320px;
+  height: 96px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding-inline: 28px 160px;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+}
+
+.connexion__embleme {
+  display: block;
+  width: 43px;
+  height: 68px;
+}
+
+.connexion__marque {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.connexion__langues {
+  display: flex;
+  gap: 20px;
+  margin-inline-start: auto;
+}
+
+.connexion__langue {
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--principal-clair);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.connexion__langue[aria-pressed='true'] {
+  color: var(--texte-discret);
+  cursor: default;
+}
+
+.connexion__langue:focus-visible,
+.connexion__oubli:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 4px;
+}
+
+/* Deux colonnes : présentation à gauche, formulaire à droite. */
+.connexion__contenu {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  max-width: 1320px;
+  box-sizing: border-box;
+  margin: 68px auto 0;
+  padding-inline: 60px 160px;
+}
+
+.connexion__presentation {
+  padding-block-start: 138px;
+}
+
+.connexion__trait {
+  display: block;
+  width: 36px;
+  height: 3px;
+  background: var(--alerte);
+}
+
+.connexion__ministere {
+  margin: 14px 0 0;
+  color: var(--alerte);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.connexion__slogan {
+  margin: 12px 0 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.connexion__plateforme {
+  margin: 20px 0 0;
+  color: var(--texte-discret);
+  font-size: 15px;
+}
+
+.connexion__atouts {
+  display: grid;
+  gap: 11px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.connexion__atouts li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-inline-start: 2px;
+}
+
+.connexion__atouts li::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--principal);
+}
+
+.connexion__devise {
+  max-width: 520px;
+  margin: 26px 0 0;
+  padding-block-start: 11px;
+  border-block-start: 1px solid var(--bordure);
+  color: var(--alerte);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Colonne du formulaire. */
+.connexion__titre {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-align: center;
+}
+
+/* En arabe, la maquette met le titre et le slogan en doré. */
+[dir='rtl'] .connexion__titre,
+[dir='rtl'] .connexion__slogan {
+  color: var(--alerte);
+}
+
+.connexion__sous-titre {
+  margin: 8px 0 0;
+  color: var(--texte-discret);
+  font-size: 15px;
+  text-align: center;
+}
+
+.connexion__panneau {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: 31px;
+  padding: 36px 40px 22px;
+  background: rgb(255 255 255 / 7%);
+  border: 1px solid var(--bordure);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 35%);
+}
+
+.connexion__panneau .champ {
+  gap: 8px;
+}
+
+.connexion__panneau .champ + .champ {
+  margin-block-start: 25px;
+}
+
+.connexion__panneau .champ__titre {
+  color: var(--texte-discret);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.connexion__panneau .champ__saisie {
+  height: 52px;
+  box-sizing: border-box;
+  padding-inline: 20px;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  color: var(--texte);
+  font: inherit;
+  font-size: 15px;
+}
+
+.connexion__panneau .champ__saisie::placeholder {
+  color: rgb(181 194 216 / 60%);
+}
+
+.connexion__panneau .champ__erreur:empty {
+  display: none;
+}
+
+.connexion__oubli {
+  align-self: flex-start;
+  margin-block-start: 18px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--principal);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.connexion__aide-oubli {
+  margin: 8px 0 0;
+  color: var(--texte-discret);
+  font-size: 13px;
+}
+
+.connexion__erreur {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 59 78 / 45%);
+  border-radius: 10px;
+  background: rgb(255 59 78 / 12%);
+  color: var(--danger-clair);
+  font-size: 14px;
+}
+
+.connexion__panneau .connexion__bouton {
+  height: 60px;
+  margin-block-start: 28px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f3d76c, #d9b13b);
+  color: var(--sur-couleur);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.connexion__panneau .connexion__bouton:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.connexion__note {
+  margin: 17px 0 0;
+  color: var(--texte-discret);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Petit écran : le formulaire passe en premier, la présentation dessous. */
+@media (width < 1000px) {
+  .connexion {
+    padding-inline: 16px;
+  }
+
+  .connexion__barre {
+    padding-inline: 20px;
+  }
+
+  .connexion__contenu {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    margin-block-start: 40px;
+    padding-inline: 0;
+  }
+
+  .connexion__cote {
+    order: -1;
+    width: min(100%, 440px);
+    justify-self: center;
+  }
+
+  .connexion__presentation {
+    padding-block-start: 0;
+  }
+}
