@@ -276,11 +276,11 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
                           >
                             <IconeOeil />
                           </button>
-                          <button
+                                                    <button
                             type="button"
                             className="pi-btn-icone"
                             aria-label={t('personnesImpliquees.modifier')}
-                            onClick={() => navigate(`/personnes/${p.id}/modifier`)}
+                            onClick={() => (onModifier ? onModifier(p.id) : navigate(`/personnes/${p.id}/modifier`))}
                           >
                             <IconeCrayon />
                           </button>

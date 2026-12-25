@@ -283,7 +283,59 @@
       "statut": "Statut"
     },
     "vide": "Aucune demande pour le moment",
-    "donneesExemple": "Données d'exemple : ces demandes sont écrites à la main dans le code."
+    "commissariatActuel": "Mon commissariat",
+    "commissariatActuelAide": "En attendant la connexion",
+    "chargement": "Chargement des demandes…",
+    "erreur": "Impossible d'afficher les demandes",
+    "erreurAction": "Le serveur a refusé cette action. Rechargez la page et réessayez.",
+    "departements": {
+      "bouton": "Départements",
+      "titre": "Départements impliqués · {{reference}}",
+      "aide": "Cochez un ou plusieurs départements de votre commissariat.",
+      "aucun": "Aucun département dans votre commissariat",
+      "obligatoire": "Choisissez au moins un département",
+      "enregistrer": "Enregistrer",
+      "enregistres": "Départements enregistrés pour la demande {{reference}}.",
+      "affiches": "Départements : {{liste}}"
+    },
+    "onglets": "Type de demandes",
+    "recherche": "Rechercher une référence, une affaire, un motif…",
+    "filtres": {
+      "statut": "Statut : tous",
+      "commissariat": "Commissariat : tous",
+      "tous": "Tous"
+    },
+    "aucunResultat": "Aucune demande ne correspond",
+    "affichage": "Affichage de {{debut}} à {{fin}} sur {{total}} demandes",
+    "pagination": {
+      "titre": "Navigation entre les pages",
+      "precedente": "Page précédente",
+      "suivante": "Page suivante"
+    },
+    "colonneActions": "Réponse",
+    "nouvelle": {
+      "bouton": "Nouvelle demande",
+      "titre": "Nouvelle demande de coopération",
+      "commissariat": "Commissariat à contacter",
+      "affaire": "Affaire concernée",
+      "motif": "Motif de la demande",
+      "choisir": "Choisir…",
+      "envoyer": "Envoyer la demande",
+      "obligatoire": "Ce champ est obligatoire",
+      "envoyee": "Demande {{reference}} envoyée, en attente de réponse."
+    },
+    "reponse": {
+      "accepter": "Accepter",
+      "refuser": "Refuser",
+      "confirmerAcceptation": "Accepter la demande {{reference}} du {{commissariat}} ?",
+      "titreRefus": "Refuser la demande {{reference}}",
+      "motifRefus": "Motif du refus",
+      "motifObligatoire": "Un refus doit être expliqué",
+      "confirmerRefus": "Confirmer le refus",
+      "acceptee": "Demande {{reference}} acceptée.",
+      "refusee": "Demande {{reference}} refusée.",
+      "motifAffiche": "Motif du refus : {{motif}}"
+    }
   },
   "statistiques": {
     "fil": "Commandement / Accueil",

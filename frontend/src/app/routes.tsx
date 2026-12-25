@@ -17,6 +17,7 @@ import { GestionGrades } from '@/features/personnel/GestionGrades';
 import { PagePersonnes } from '@/features/personnes/PagePersonnes';
 import { PageFichePersonne } from '@/features/personnes/PageFichePersonne';
 import { PageModifierPersonne } from '@/features/personnes/PageModifierPersonne';
+import { PageNouvellePersonne } from '@/features/personnes/PageNouvellePersonne';
 import { PageTableauBord } from '@/features/admin/PageTableauBord';
 import { PageRechercheAvancee } from '@/features/admin/PageRechercheAvancee';
 /**
@@ -44,6 +45,7 @@ export const routes = createBrowserRouter([
       { path: '/employes', element: <PersonnelFr /> },
       { path: '/grades', element: <GestionGrades /> },
       { path: '/personnes', element: <PagePersonnes /> },
+      { path: '/personnes/nouveau', element: <PageNouvellePersonne /> },
       { path: '/personnes/:id', element: <PageFichePersonne /> },
       { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
       { path: '/statistiques', element: <PageTableauBord /> },

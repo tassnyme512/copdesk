@@ -284,7 +284,59 @@
       "statut": "الحالة"
     },
     "vide": "لا توجد طلبات حاليًا",
-    "donneesExemple": "بيانات تجريبية: هذه الطلبات مكتوبة يدويًا في الشيفرة."
+    "commissariatActuel": "مركزي",
+    "commissariatActuelAide": "في انتظار تسجيل الدخول",
+    "chargement": "جارٍ تحميل الطلبات…",
+    "erreur": "تعذّر عرض الطلبات",
+    "erreurAction": "رفض الخادم هذا الإجراء. أعد تحميل الصفحة وحاول مرة أخرى.",
+    "departements": {
+      "bouton": "المصالح",
+      "titre": "المصالح المعنية · {{reference}}",
+      "aide": "اختر مصلحة أو أكثر من مركزك.",
+      "aucun": "لا توجد مصالح في مركزك",
+      "obligatoire": "اختر مصلحة واحدة على الأقل",
+      "enregistrer": "حفظ",
+      "enregistres": "تم حفظ المصالح للطلب {{reference}}.",
+      "affiches": "المصالح: {{liste}}"
+    },
+    "onglets": "نوع الطلبات",
+    "recherche": "البحث بالمرجع أو القضية أو السبب…",
+    "filtres": {
+      "statut": "الحالة: الكل",
+      "commissariat": "المركز: الكل",
+      "tous": "الكل"
+    },
+    "aucunResultat": "لا توجد طلبات مطابقة",
+    "affichage": "عرض {{debut}} إلى {{fin}} من أصل {{total}} طلب",
+    "pagination": {
+      "titre": "التنقل بين الصفحات",
+      "precedente": "الصفحة السابقة",
+      "suivante": "الصفحة التالية"
+    },
+    "colonneActions": "الرد",
+    "nouvelle": {
+      "bouton": "طلب جديد",
+      "titre": "طلب تعاون جديد",
+      "commissariat": "المركز المراد مراسلته",
+      "affaire": "القضية المعنية",
+      "motif": "سبب الطلب",
+      "choisir": "اختر…",
+      "envoyer": "إرسال الطلب",
+      "obligatoire": "هذا الحقل إجباري",
+      "envoyee": "تم إرسال الطلب {{reference}}، في انتظار الرد."
+    },
+    "reponse": {
+      "accepter": "قبول",
+      "refuser": "رفض",
+      "confirmerAcceptation": "قبول الطلب {{reference}} الوارد من {{commissariat}}؟",
+      "titreRefus": "رفض الطلب {{reference}}",
+      "motifRefus": "سبب الرفض",
+      "motifObligatoire": "يجب تعليل الرفض",
+      "confirmerRefus": "تأكيد الرفض",
+      "acceptee": "تم قبول الطلب {{reference}}.",
+      "refusee": "تم رفض الطلب {{reference}}.",
+      "motifAffiche": "سبب الرفض: {{motif}}"
+    }
   },
   "statistiques": {
     "fil": "القيادة / الرئيسية",
