@@ -6,10 +6,10 @@ import { listerAffaires } from '@/services/affairesService';
 import type { Affaire } from '@/services/affairesService';
 import { STATUTS_AFFAIRE } from '@/shared/constants/enums';
 import type { StatutAffaire } from '@/shared/constants/enums';
-import { BarreNavigation } from '@/shared/ui';
+import { Cadre } from './Cadre';
 import { IconeChevron, IconeRecherche } from './Icones';
 import { TableauAffaires } from './TableauAffaires';
-import './affaires.css';
+import { useRole } from './useRole';
 
 const TAILLE_PAGE = 7;
 
@@ -32,9 +32,10 @@ function Filtre({ className, libelle, valeur, onChange, children }: FiltreProps)
   );
 }
 
-/** Mes affaires : la liste des affaires de la base. */
+/** Les affaires que l'utilisateur connecté a le droit de voir : le backend fait le tri. */
 export function PageAffaires() {
   const { t, i18n } = useTranslation();
+  const role = useRole();
   const langue = i18n.resolvedLanguage === 'ar' ? 'ar' : 'fr';
 
   const [affaires, setAffaires] = useState<Affaire[]>([]);
@@ -76,143 +77,136 @@ export function PageAffaires() {
   const visibles = filtrees.slice(debut, debut + TAILLE_PAGE);
 
   return (
-    <div className="af-page">
-      <div className="af-barre-lumineuse" aria-hidden="true" />
-      <div className="af-conteneur">
-        {/* TEMPORAIRE : le rôle viendra de la connexion (lot 1) */}
-        <BarreNavigation role="OFFICIER" onDeconnexion={() => undefined} />
+    <Cadre
+      role={role}
+      titre={t(role === 'CHEF_DEPARTEMENT' ? 'affaires.titreDepartement' : 'affaires.titre')}
+      sousTitre={t('affaires.sousTitre')}
+    >
+      <div className="af-outils">
+        <nav className="af-onglets" aria-label={t('affaires.onglets')}>
+          <Link to="/affaires" className="af-onglet" aria-current="page">
+            {t('affaires.ongletAffaires', { n: affaires.length })}
+          </Link>
+          <Link to="/personnes" className="af-onglet">
+            {t('affaires.ongletPersonnes')}
+          </Link>
+        </nav>
 
-        <main>
-          <h1 className="af-titre">{t('affaires.titre')}</h1>
-          <p className="af-sous-titre">{t('affaires.sousTitre')}</p>
+        <div className="af-saisie af-recherche">
+          <IconeRecherche />
+          <input
+            type="search"
+            placeholder={t('affaires.recherche')}
+            aria-label={t('affaires.recherche')}
+            value={recherche}
+            onChange={(e) => filtrer(() => setRecherche(e.target.value))}
+          />
+        </div>
 
-          <div className="af-outils">
-            <nav className="af-onglets" aria-label={t('affaires.onglets')}>
-              <Link to="/affaires" className="af-onglet" aria-current="page">
-                {t('affaires.ongletAffaires', { n: affaires.length })}
-              </Link>
-              <Link to="/personnes" className="af-onglet">
-                {t('affaires.ongletPersonnes')}
-              </Link>
-            </nav>
+        <Filtre
+          className="af-filtre--statut"
+          libelle={t('affaires.colonnes.statut')}
+          valeur={statut}
+          onChange={(v) => filtrer(() => setStatut(v as StatutAffaire | ''))}
+        >
+          <option value="">{t('affaires.filtres.statut')}</option>
+          {STATUTS_AFFAIRE.map((s) => (
+            <option key={s} value={s}>
+              {t(`statuts.${s}`)}
+            </option>
+          ))}
+        </Filtre>
 
-            <div className="af-saisie af-recherche">
-              <IconeRecherche />
-              <input
-                type="search"
-                placeholder={t('affaires.recherche')}
-                aria-label={t('affaires.recherche')}
-                value={recherche}
-                onChange={(e) => filtrer(() => setRecherche(e.target.value))}
-              />
-            </div>
-
-            <Filtre
-              className="af-filtre--statut"
-              libelle={t('affaires.colonnes.statut')}
-              valeur={statut}
-              onChange={(v) => filtrer(() => setStatut(v as StatutAffaire | ''))}
-            >
-              <option value="">{t('affaires.filtres.statut')}</option>
-              {STATUTS_AFFAIRE.map((s) => (
-                <option key={s} value={s}>
-                  {t(`statuts.${s}`)}
-                </option>
-              ))}
-            </Filtre>
-
-            <Filtre
-              className="af-filtre--departement"
-              libelle={t('affaires.colonnes.departement')}
-              valeur={departement}
-              onChange={(v) => filtrer(() => setDepartement(v))}
-            >
-              <option value="">{t('affaires.filtres.departement')}</option>
-              {departements.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </Filtre>
-          </div>
-
-          <div className="af-puces" role="group" aria-label={t('affaires.colonnes.statut')}>
-            <button
-              type="button"
-              className="af-puce"
-              aria-pressed={statut === ''}
-              onClick={() => filtrer(() => setStatut(''))}
-            >
-              {t('affaires.filtres.tous')} {affaires.length}
-            </button>
-            {STATUTS_AFFAIRE.map((s) => (
-              <button
-                key={s}
-                type="button"
-                className="af-puce"
-                aria-pressed={statut === s}
-                onClick={() => filtrer(() => setStatut(s))}
-              >
-                {/* « pastille--… » donne au point la même couleur que PastilleStatut */}
-                <span className={`af-point pastille--${s}`} aria-hidden="true" />
-                {t(`statuts.${s}`)} {affaires.filter((a) => a.statut === s).length}
-              </button>
-            ))}
-          </div>
-
-          <section className="af-panneau" aria-label={t('affaires.titre')}>
-            {chargement && <p className="af-message">{t('affaires.chargement')}</p>}
-            {erreur && (
-              <p className="af-message" role="alert">
-                {t('affaires.erreur')}
-              </p>
-            )}
-            {!chargement && !erreur && (
-              <>
-                <TableauAffaires affaires={visibles} />
-
-                <div className="af-pied">
-                  <p role="status">
-                    {t('affaires.affichage', {
-                      debut: filtrees.length === 0 ? 0 : debut + 1,
-                      fin: debut + visibles.length,
-                      total: filtrees.length,
-                    })}
-                  </p>
-                  <nav className="af-pagination" aria-label={t('affaires.pagination.titre')}>
-                    <button
-                      type="button"
-                      aria-label={t('affaires.pagination.precedente')}
-                      disabled={page === 1}
-                      onClick={() => setPage(page - 1)}
-                    >
-                      {langue === 'ar' ? '›' : '‹'}
-                    </button>
-                    {Array.from({ length: nbPages }, (_, i) => i + 1).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-current={n === page ? 'page' : undefined}
-                        onClick={() => setPage(n)}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      aria-label={t('affaires.pagination.suivante')}
-                      disabled={page === nbPages}
-                      onClick={() => setPage(page + 1)}
-                    >
-                      {langue === 'ar' ? '‹' : '›'}
-                    </button>
-                  </nav>
-                </div>
-              </>
-            )}
-          </section>
-        </main>
+        <Filtre
+          className="af-filtre--departement"
+          libelle={t('affaires.colonnes.departement')}
+          valeur={departement}
+          onChange={(v) => filtrer(() => setDepartement(v))}
+        >
+          <option value="">{t('affaires.filtres.departement')}</option>
+          {departements.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </Filtre>
       </div>
-    </div>
+
+      <div className="af-puces" role="group" aria-label={t('affaires.colonnes.statut')}>
+        <button
+          type="button"
+          className="af-puce"
+          aria-pressed={statut === ''}
+          onClick={() => filtrer(() => setStatut(''))}
+        >
+          {t('affaires.filtres.tous')} {affaires.length}
+        </button>
+        {STATUTS_AFFAIRE.map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="af-puce"
+            aria-pressed={statut === s}
+            onClick={() => filtrer(() => setStatut(s))}
+          >
+            {/* « pastille--… » donne au point la même couleur que PastilleStatut */}
+            <span className={`af-point pastille--${s}`} aria-hidden="true" />
+            {t(`statuts.${s}`)} {affaires.filter((a) => a.statut === s).length}
+          </button>
+        ))}
+      </div>
+
+      <section className="af-panneau" aria-label={t('affaires.titre')}>
+        {chargement && <p className="af-message">{t('affaires.chargement')}</p>}
+        {erreur && (
+          <p className="af-message" role="alert">
+            {t('affaires.erreur')}
+          </p>
+        )}
+        {!chargement && !erreur && (
+          <>
+            <TableauAffaires affaires={visibles} />
+
+            <div className="af-pied">
+              <p role="status">
+                {t('affaires.affichage', {
+                  debut: filtrees.length === 0 ? 0 : debut + 1,
+                  fin: debut + visibles.length,
+                  total: filtrees.length,
+                })}
+              </p>
+              <nav className="af-pagination" aria-label={t('affaires.pagination.titre')}>
+                <button
+                  type="button"
+                  aria-label={t('affaires.pagination.precedente')}
+                  disabled={page === 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  {langue === 'ar' ? '›' : '‹'}
+                </button>
+                {Array.from({ length: nbPages }, (_, i) => i + 1).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-current={n === page ? 'page' : undefined}
+                    onClick={() => setPage(n)}
+                  >
+                    {n}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  aria-label={t('affaires.pagination.suivante')}
+                  disabled={page === nbPages}
+                  onClick={() => setPage(page + 1)}
+                >
+                  {langue === 'ar' ? '‹' : '›'}
+                </button>
+              </nav>
+            </div>
+          </>
+        )}
+      </section>
+    </Cadre>
   );
 }

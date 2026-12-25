@@ -1,6 +1,7 @@
 package com.copdesk.affaires;
 
 import com.copdesk.departements.Departement;
+import com.copdesk.employes.Officier;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,9 +11,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -52,4 +57,12 @@ public class Affaire {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "departement_id")
     private Departement departement;
+
+    /** Les officiers chargés de l'affaire : une ligne de « affaire_officier » par officier. */
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "affaire_officier",
+            joinColumns = @JoinColumn(name = "affaire_id"),
+            inverseJoinColumns = @JoinColumn(name = "officier_id"))
+    private Set<Officier> officiers = new LinkedHashSet<>();
 }
