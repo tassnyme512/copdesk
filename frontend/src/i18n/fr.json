@@ -83,6 +83,7 @@
       "PLAINTE": {
         "bouton": "Plainte",
         "titre": "Enregistrer une plainte",
+        "personne": "Plaignant (facultatif)",
         "texte": "Description de la plainte",
         "aide": "Décrivez les faits, le lieu et les circonstances…",
         "enregistrer": "Enregistrer la plainte",
@@ -91,11 +92,24 @@
       "ENQUETE": {
         "bouton": "Rapport d’enquête",
         "titre": "Mettre à jour l’enquête",
+        "personne": "Personne concernée (facultatif)",
         "texte": "Rapport",
         "aide": "Résumez les actes réalisés et les résultats obtenus…",
         "enregistrer": "Enregistrer le rapport",
         "succes": "Rapport d’enquête enregistré"
-      }
+      },
+      "ARRESTATION": {
+        "bouton": "Arrestation",
+        "titre": "Enregistrer une arrestation",
+        "personne": "Suspect",
+        "texte": "Motif et circonstances",
+        "aide": "Décrivez le motif, le lieu et les circonstances…",
+        "enregistrer": "Enregistrer l’arrestation",
+        "succes": "Arrestation enregistrée"
+      },
+      "choisir": "Choisir un suspect…",
+      "aucune": "Aucune personne",
+      "aucunSuspect": "Aucun suspect n’est lié à cette affaire. Ajoutez-le d’abord aux personnes impliquées."
     }
   },
   "personnesImpliquees": {

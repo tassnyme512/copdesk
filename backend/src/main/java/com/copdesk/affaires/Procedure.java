@@ -1,6 +1,7 @@
 package com.copdesk.affaires;
 
 import com.copdesk.employes.Officier;
+import com.copdesk.personnes.Personne;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -44,4 +45,9 @@ public class Procedure {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "officier_id", nullable = false)
     private Officier officier;
+
+    /** Le suspect arrêté ou le plaignant, par exemple ; peut être vide. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "personne_id")
+    private Personne personne;
 }

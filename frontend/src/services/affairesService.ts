@@ -1,4 +1,4 @@
-import type { StatutAffaire, TypeProcedure } from '@/shared/constants/enums';
+import type { StatutAffaire, TypePersonne, TypeProcedure } from '@/shared/constants/enums';
 import { api } from './api';
 
 interface AffaireBase {
@@ -51,6 +51,7 @@ export const affecterAffaire = (id: number, officierId: number) =>
 export interface NouvelleProcedure {
   type: TypeProcedure;
   description: string;
+  personneId: number | null;
 }
 
 /** Mêmes champs que ProcedureResume.java. */
@@ -61,7 +62,19 @@ export interface Procedure {
   /** Format « 2026-12-02T09:15:00 ». */
   dateProcedure: string;
   officier: string;
+  personne: string | null;
 }
 
 export const enregistrerProcedure = (affaireId: number, demande: NouvelleProcedure) =>
   api<Procedure>(`/affaires/${affaireId}/procedures`, { method: 'POST', body: JSON.stringify(demande) });
+
+/** Mêmes champs que PersonneAffaire.java. */
+export interface PersonneAffaire {
+  id: number;
+  nom: string;
+  prenom: string;
+  role: TypePersonne;
+}
+
+export const listerPersonnesAffaire = (affaireId: number) =>
+  api<PersonneAffaire[]>(`/affaires/${affaireId}/procedures/personnes`);

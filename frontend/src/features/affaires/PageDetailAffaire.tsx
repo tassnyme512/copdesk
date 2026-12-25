@@ -37,6 +37,9 @@ export function PageDetailAffaire() {
               <Link to={`/affaires/${affaire.id}/enquete`} className="af-bouton">
                 {t('affaires.procedures.ENQUETE.bouton')}
               </Link>
+              <Link to={`/affaires/${affaire.id}/arrestation`} className="af-bouton">
+                {t('affaires.procedures.ARRESTATION.bouton')}
+              </Link>
             </>
           )}
         </>
