@@ -1,4 +1,29 @@
 {
+  "comptes": {
+    "titre": "Comptes",
+    "sousTitre": "Gestion des comptes et des rôles d’accès",
+    "nouveau": "Nouveau compte",
+    "bientot": "Disponible avec la tâche 1.9",
+    "filtrer": "Filtrer les comptes",
+    "filtres": {
+      "tous": "Tous",
+      "actifs": "Actifs",
+      "inactifs": "Inactifs"
+    },
+    "colonnes": {
+      "matricule": "Matricule",
+      "employe": "Employé",
+      "role": "Rôle",
+      "langue": "Langue",
+      "statut": "Statut"
+    },
+    "actif": "Actif",
+    "inactif": "Inactif",
+    "chargement": "Chargement des comptes…",
+    "erreur": "Impossible de charger les comptes. Réessayez plus tard.",
+    "vide": "Aucun compte dans cette catégorie.",
+    "affichage": "Affichage de {{nombre}} sur {{total}} comptes"
+  },
   "connexion": {
     "titre": "Connexion",
     "sousTitre": "Accès réservé au personnel du commissariat",

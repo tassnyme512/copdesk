@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { PageConnexion } from '@/features/auth/PageConnexion';
+import { PageComptes } from '@/features/comptes/PageComptes';
 import { RouteProtegee } from '@/shared/auth';
 import { PageAffaires } from '@/features/affaires/PageAffaires';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
@@ -48,6 +49,7 @@ export const routes = createBrowserRouter([
       { path: '/personnes/nouveau', element: <PageNouvellePersonne /> },
       { path: '/personnes/:id', element: <PageFichePersonne /> },
       { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
+      { path: '/comptes', element: <PageComptes /> },
       { path: '/statistiques', element: <PageTableauBord /> },
       { path: '/recherche', element: <PageRechercheAvancee /> },
     ],
