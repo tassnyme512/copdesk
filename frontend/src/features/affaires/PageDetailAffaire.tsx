@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { PastilleStatut } from '@/shared/ui';
 import { Cadre } from './Cadre';
 import { afficherDate } from './dates';
@@ -11,6 +11,8 @@ export function PageDetailAffaire() {
   const { t } = useTranslation();
   const role = useRole();
   const { affaire, erreur } = useAffaire();
+  /** Le texte de réussite laissé par la page précédente, par exemple « Plainte enregistrée ». */
+  const message: string | undefined = useLocation().state?.message;
 
   return (
     <Cadre
@@ -27,9 +29,19 @@ export function PageDetailAffaire() {
               {t('affaires.affecter.bouton')}
             </Link>
           )}
+          {affaire && role === 'OFFICIER' && (
+            <Link to={`/affaires/${affaire.id}/plainte`} className="af-bouton">
+              {t('affaires.procedures.PLAINTE.bouton')}
+            </Link>
+          )}
         </>
       }
     >
+      {message && (
+        <p className="af-succes" role="status">
+          {t(message)}
+        </p>
+      )}
       {erreur && (
         <p className="af-message" role="alert">
           {t(erreur)}

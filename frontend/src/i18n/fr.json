@@ -78,6 +78,16 @@
       "confier": "Confier",
       "charge": "Chargé de l’affaire",
       "erreurListe": "Impossible d’afficher les officiers du département"
+    },
+    "procedures": {
+      "PLAINTE": {
+        "bouton": "Plainte",
+        "titre": "Enregistrer une plainte",
+        "texte": "Description de la plainte",
+        "aide": "Décrivez les faits, le lieu et les circonstances…",
+        "enregistrer": "Enregistrer la plainte",
+        "succes": "Plainte enregistrée"
+      }
     }
   },
   "personnesImpliquees": {

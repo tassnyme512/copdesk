@@ -3,6 +3,7 @@ import { PageAffaires } from '@/features/affaires/PageAffaires';
 import { PageAffecterAffaire } from '@/features/affaires/PageAffecterAffaire';
 import { PageDetailAffaire } from '@/features/affaires/PageDetailAffaire';
 import { PageNouvelleAffaire } from '@/features/affaires/PageNouvelleAffaire';
+import { PageProcedure } from '@/features/affaires/PageProcedure';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';
@@ -28,6 +29,7 @@ export const routes = createBrowserRouter([
   { path: '/affaires/nouvelle', element: <PageNouvelleAffaire /> },
   { path: '/affaires/:id', element: <PageDetailAffaire /> },
   { path: '/affaires/:id/affecter', element: <PageAffecterAffaire /> },
+  { path: '/affaires/:id/plainte', element: <PageProcedure type="PLAINTE" /> },
   { path: '/cooperation/recues', element: <PageDemandesRecues /> },
   { path: '/cooperation/envoyees', element: <PageDemandesEnvoyees /> },
   { path: '/departements', element: <DepartementAdmin /> },

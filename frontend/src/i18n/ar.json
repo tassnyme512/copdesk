@@ -78,6 +78,16 @@
       "confier": "إسناد",
       "charge": "مكلف بالقضية",
       "erreurListe": "تعذّر عرض ضباط المصلحة"
+    },
+    "procedures": {
+      "PLAINTE": {
+        "bouton": "شكوى",
+        "titre": "تسجيل شكوى",
+        "texte": "وصف الشكوى",
+        "aide": "صف الوقائع والمكان والظروف…",
+        "enregistrer": "تسجيل الشكوى",
+        "succes": "تم تسجيل الشكوى"
+      }
     }
   },
   "personnesImpliquees": {
