@@ -25,6 +25,11 @@ public class ProcedureController {
         this.service = service;
     }
 
+    @GetMapping
+    public List<ProcedureResume> historique(@PathVariable Long affaireId) {
+        return service.historique(affaireId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('OFFICIER')")

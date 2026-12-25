@@ -78,3 +78,5 @@ export interface PersonneAffaire {
 
 export const listerPersonnesAffaire = (affaireId: number) =>
   api<PersonneAffaire[]>(`/affaires/${affaireId}/procedures/personnes`);
+
+export const listerProcedures = (affaireId: number) => api<Procedure[]>(`/affaires/${affaireId}/procedures`);

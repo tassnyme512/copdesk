@@ -8,6 +8,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface ProcedureRepository extends JpaRepository<Procedure, Long> {
 
+    /** L'historique d'une affaire, dans l'ordre des dates. */
+    List<Procedure> findByAffaireIdOrderByDateProcedureAscIdAsc(Long affaireId);
+
     /** Les personnes impliquées dans une affaire. En SQL, car l'entité Implication est dans le lot 4. */
     @Query(value = """
             SELECT p.id AS id, p.nom AS nom, p.prenom AS prenom, i.role AS role

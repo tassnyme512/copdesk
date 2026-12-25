@@ -110,6 +110,18 @@
       "choisir": "اختر مشتبهًا به…",
       "aucune": "بدون شخص",
       "aucunSuspect": "لا يوجد مشتبه به مرتبط بهذه القضية. أضفه أولًا إلى الأشخاص المعنيين."
+    },
+    "historique": {
+      "titre": "السجل",
+      "vide": "لا توجد إجراءات حاليًا",
+      "erreur": "تعذّر عرض السجل",
+      "officier": "حرّره",
+      "personne": "الشخص المعني:",
+      "types": {
+        "PLAINTE": "شكوى",
+        "ENQUETE": "تقرير تحقيق",
+        "ARRESTATION": "إيقاف"
+      }
     }
   },
   "personnesImpliquees": {

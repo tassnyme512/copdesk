@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { PastilleStatut } from '@/shared/ui';
 import { Cadre } from './Cadre';
 import { afficherDate } from './dates';
+import { Historique } from './Historique';
 import { useAffaire } from './useAffaire';
 import { useRole } from './useRole';
 
@@ -119,6 +120,8 @@ export function PageDetailAffaire() {
               ))}
             </ul>
           </section>
+
+          <Historique affaireId={affaire.id} />
         </div>
       )}
     </Cadre>

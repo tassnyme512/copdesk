@@ -110,6 +110,18 @@
       "choisir": "Choisir un suspect…",
       "aucune": "Aucune personne",
       "aucunSuspect": "Aucun suspect n’est lié à cette affaire. Ajoutez-le d’abord aux personnes impliquées."
+    },
+    "historique": {
+      "titre": "Historique",
+      "vide": "Aucune procédure pour le moment",
+      "erreur": "Impossible d’afficher l’historique",
+      "officier": "Rédigé par",
+      "personne": "Personne concernée :",
+      "types": {
+        "PLAINTE": "Plainte",
+        "ENQUETE": "Rapport d’enquête",
+        "ARRESTATION": "Arrestation"
+      }
     }
   },
   "personnesImpliquees": {
