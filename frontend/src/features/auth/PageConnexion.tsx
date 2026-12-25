@@ -38,7 +38,9 @@ export function PageConnexion() {
       const u = await connecter(login.trim(), motDePasse);
       // Tâche 1.6 : retourne à la page demandée, sinon à l'accueil du rôle.
       const depuis = (lieu.state as { depuis?: string } | null)?.depuis;
-      navigate(depuis && depuis !== '/connexion' ? depuis : ACCUEILS[u.role], { replace: true });
+      // « / » est la page technique de la tâche 0.1 : dans ce cas, on va à l'accueil du rôle.
+      const pageDemandee = depuis && depuis !== '/' && depuis !== '/connexion';
+      navigate(pageDemandee ? depuis : ACCUEILS[u.role], { replace: true });
     } catch (err) {
       setErreur(t(err instanceof ErreurApi && err.statut === 401 ? 'connexion.erreur' : 'connexion.serveur'));
       setMotDePasse('');
