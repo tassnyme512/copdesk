@@ -1,5 +1,7 @@
 package com.copdesk.auth;
 
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
 import com.copdesk.comptes.CompteRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -22,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class SessionController {
 
     private final CompteRepository comptes;
+    private final AuditService audit;
 
-    public SessionController(CompteRepository comptes) {
+    public SessionController(CompteRepository comptes, AuditService audit) {
         this.comptes = comptes;
+        this.audit = audit;
     }
 
     /** GET /api/auth/moi : le nom et le rôle de la personne connectée. */
@@ -40,6 +44,7 @@ public class SessionController {
     @PostMapping("/deconnexion")
     public ResponseEntity<Void> deconnexion(
             HttpServletRequest requete, HttpServletResponse reponse, Authentication connexion) {
+        audit.enregistrer(ActionAudit.DECONNEXION, "Déconnexion");
         new SecurityContextLogoutHandler().logout(requete, reponse, connexion);
         return ResponseEntity.noContent().build();
     }

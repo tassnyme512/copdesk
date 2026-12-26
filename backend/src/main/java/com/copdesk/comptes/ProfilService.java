@@ -1,5 +1,7 @@
 package com.copdesk.comptes;
 
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,10 +14,12 @@ public class ProfilService {
 
     private final CompteRepository comptes;
     private final PasswordEncoder encodeur;
+    private final AuditService audit;
 
-    public ProfilService(CompteRepository comptes, PasswordEncoder encodeur) {
+    public ProfilService(CompteRepository comptes, PasswordEncoder encodeur, AuditService audit) {
         this.comptes = comptes;
         this.encodeur = encodeur;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -31,11 +35,13 @@ public class ProfilService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mot de passe actuel incorrect");
         }
         compte.setMotDePasseHash(encodeur.encode(demande.nouveau()));
+        audit.enregistrer(ActionAudit.MOT_DE_PASSE_MODIFIE, "Mot de passe changé depuis « Mon profil »");
     }
 
     @Transactional
     public void changerLangue(String login, String langue) {
         compte(login).setLangue(langue);
+        audit.enregistrer(ActionAudit.LANGUE_MODIFIEE, "Langue de l'interface : " + langue.toUpperCase());
     }
 
     private Compte compte(String login) {
