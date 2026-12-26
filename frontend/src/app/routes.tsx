@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter } from 'react-router';
 import { PageAudit } from '@/features/audit/PageAudit';
 import { PageConnexion } from '@/features/auth/PageConnexion';
 import { PageComptes } from '@/features/comptes/PageComptes';
@@ -25,6 +25,7 @@ import { PageModifierPersonne } from '@/features/personnes/PageModifierPersonne'
 import { PageNouvellePersonne } from '@/features/personnes/PageNouvellePersonne';
 import { PageTableauBord } from '@/features/admin/PageTableauBord';
 import { PageRechercheAvancee } from '@/features/admin/PageRechercheAvancee';
+import { GardeRole } from '@/features/admin/GardeRole';
 /**
  * Quelle adresse affiche quelle page.
  * Tâche 1.6 : toutes les pages sont dans RouteProtegee, sauf /connexion.
@@ -58,8 +59,9 @@ export const routes = createBrowserRouter([
       { path: '/comptes/:id', element: <PageModifierCompte /> },
       { path: '/profil', element: <PageProfil /> },
       { path: '/audit', element: <PageAudit /> },
-      { path: '/statistiques', element: <PageTableauBord /> },
-      { path: '/recherche', element: <PageRechercheAvancee /> },
+      { path: '/statistiques', element: <GardeRole roles={['ADMINISTRATEUR']}><PageTableauBord /></GardeRole> },
+      { path: '/recherche-avancee', element: <GardeRole roles={['ADMINISTRATEUR']}><PageRechercheAvancee /></GardeRole> },
+      { path: '/recherche', element: <Navigate to="/personnes" replace /> },
     ],
   },
 ]);
