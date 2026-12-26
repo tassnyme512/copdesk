@@ -225,7 +225,8 @@
       "titre": "Navigation entre les pages",
       "precedente": "Page précédente",
       "suivante": "Page suivante"
-    }
+    },
+    "titreDepartement": "Affaires du département"
   },
   "personnesImpliquees": {
     "filAjout": "Accueil / Affaires / Personnes impliquées / Ajouter",

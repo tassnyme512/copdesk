@@ -79,6 +79,20 @@
   color: var(--texte-discret);
 }
 
+.af-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.af-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 /* ---------- Onglets, recherche et filtres ---------- */
 .af-outils {
   display: flex;
