@@ -2,19 +2,24 @@ package com.copdesk.cooperation;
 
 import com.copdesk.affaires.Affaire;
 import com.copdesk.affaires.AffaireRepository;
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
 import com.copdesk.commissariats.Commissariat;
 import com.copdesk.commissariats.CommissariatRepository;
+import com.copdesk.comptes.CompteRepository;
 import com.copdesk.cooperation.dto.Choix;
 import com.copdesk.cooperation.dto.DemandeResume;
 import com.copdesk.cooperation.dto.NouvelleDemandeRequest;
 import com.copdesk.cooperation.dto.ReponseRequest;
 import com.copdesk.departements.Departement;
 import com.copdesk.departements.DepartementRepository;
+import com.copdesk.employes.Employe;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,8 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Demandes de coopération (tâches 5.7 à 5.10).
  *
- * <p>Le commissariat de l'utilisateur arrive en paramètre tant que la connexion (1.6) n'existe pas.
- * Ensuite, il faudra le lire dans le compte connecté et retirer ce paramètre.
+ * <p>Chaque méthode reçoit le login de la personne connectée. Elle n'agit que pour le commissariat
+ * dont cette personne est le chef.
  */
 @Service
 public class CooperationService {
@@ -34,46 +39,65 @@ public class CooperationService {
     private final CommissariatRepository commissariats;
     private final AffaireRepository affaires;
     private final DepartementRepository departements;
+    private final CompteRepository comptes;
+    private final AuditService audit;
 
     public CooperationService(
             DemandeCooperationRepository repository,
             CommissariatRepository commissariats,
             AffaireRepository affaires,
-            DepartementRepository departements) {
+            DepartementRepository departements,
+            CompteRepository comptes,
+            AuditService audit) {
         this.repository = repository;
         this.commissariats = commissariats;
         this.affaires = affaires;
         this.departements = departements;
+        this.comptes = comptes;
+        this.audit = audit;
     }
 
-    /** 5.7 : les demandes envoyées et reçues par un commissariat. */
+    /** 5.7 : les demandes envoyées et reçues par son commissariat. */
     @Transactional(readOnly = true)
-    public List<DemandeResume> lister(Long commissariatId) {
-        trouverCommissariat(commissariatId);
+    public List<DemandeResume> lister(String login) {
+        Long commissariatId = commissariatDuChef(login);
         return repository.trouverPourCommissariat(commissariatId).stream()
                 .map(d -> DemandeResume.depuis(d, commissariatId))
                 .toList();
     }
 
+    /** Les commissariats à qui il peut écrire : tous, sauf le sien. */
     @Transactional(readOnly = true)
-    public List<Choix> commissariats() {
+    public List<Choix> autresCommissariats(String login) {
+        Long commissariatId = commissariatDuChef(login);
         return commissariats.findAll(Sort.by("nom")).stream()
+                .filter(c -> !Objects.equals(c.getId(), commissariatId))
                 .map(c -> new Choix(c.getId(), c.getNom()))
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Choix> affairesDuCommissariat(Long commissariatId) {
-        trouverCommissariat(commissariatId);
-        return repository.affairesDuCommissariat(commissariatId).stream()
+    public List<Choix> affaires(String login) {
+        return repository.affairesDuCommissariat(commissariatDuChef(login)).stream()
                 .map(a -> new Choix(a.getId(), a.getReference()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Choix> departements(String login) {
+        Long commissariatId = commissariatDuChef(login);
+        return departements.findAll(Sort.by("nom")).stream()
+                .filter(d -> Objects.equals(d.getCommissariatId(), commissariatId))
+                .map(d -> new Choix(d.getId(), d.getNom()))
                 .toList();
     }
 
     /** 5.8 : la demande part avec le statut « En attente ». */
     @Transactional
-    public DemandeResume envoyer(Long commissariatId, NouvelleDemandeRequest requete) {
-        Commissariat emetteur = trouverCommissariat(commissariatId);
+    public DemandeResume envoyer(String login, NouvelleDemandeRequest requete) {
+        Employe chef = employeConnecte(login);
+        Long commissariatId = commissariatDuChef(login);
+        Commissariat emetteur = commissariats.findById(commissariatId).orElseThrow();
         if (Objects.equals(requete.commissariatDestinataireId(), commissariatId)) {
             throw erreur(HttpStatus.BAD_REQUEST, "Un commissariat ne peut pas s'envoyer une demande.");
         }
@@ -82,8 +106,6 @@ public class CooperationService {
         Affaire affaire = affaires.findById(requete.affaireId())
                 .filter(a -> Objects.equals(a.getCommissariatId(), commissariatId))
                 .orElseThrow(() -> erreur(HttpStatus.BAD_REQUEST, "Cette affaire n'appartient pas à votre commissariat."));
-        Long initiateurId = repository.chefDuCommissariat(commissariatId)
-                .orElseThrow(() -> erreur(HttpStatus.CONFLICT, "Ce commissariat n'a pas de chef pour signer la demande."));
 
         DemandeCooperation demande = new DemandeCooperation();
         demande.setDateDemande(LocalDate.now());
@@ -92,13 +114,17 @@ public class CooperationService {
         demande.setCommissariatEmetteur(emetteur);
         demande.setCommissariatDestinataire(destinataire);
         demande.setAffaire(affaire);
-        demande.setInitiateurId(initiateurId);
-        return DemandeResume.depuis(repository.save(demande), commissariatId);
+        demande.setInitiateurId(chef.getId());
+        DemandeCooperation enregistree = repository.save(demande);
+        audit.enregistrer(ActionAudit.DEMANDE_ENVOYEE,
+                "Demande " + enregistree.getReference() + " envoyée au " + destinataire.getNom());
+        return DemandeResume.depuis(enregistree, commissariatId);
     }
 
     /** 5.9 : accepter, ou refuser avec un motif. */
     @Transactional
-    public DemandeResume repondre(Long commissariatId, Long demandeId, ReponseRequest reponse) {
+    public DemandeResume repondre(String login, Long demandeId, ReponseRequest reponse) {
+        Long commissariatId = commissariatDuChef(login);
         DemandeCooperation demande = trouverDemande(demandeId);
         appliquer(() -> {
             if (reponse.accepter()) {
@@ -107,12 +133,16 @@ public class CooperationService {
                 demande.refuser(commissariatId, reponse.motifRefus(), LocalDate.now());
             }
         });
+        audit.enregistrer(
+                reponse.accepter() ? ActionAudit.DEMANDE_ACCEPTEE : ActionAudit.DEMANDE_REFUSEE,
+                "Demande " + demande.getReference() + " du " + demande.getCommissariatEmetteur().getNom());
         return DemandeResume.depuis(demande, commissariatId);
     }
 
     /** 5.10 : les départements impliqués, après l'acceptation. */
     @Transactional
-    public DemandeResume choisirDepartements(Long commissariatId, Long demandeId, List<Long> departementIds) {
+    public DemandeResume choisirDepartements(String login, Long demandeId, List<Long> departementIds) {
+        Long commissariatId = commissariatDuChef(login);
         DemandeCooperation demande = trouverDemande(demandeId);
         Set<Departement> choisis = new LinkedHashSet<>(departements.findAllById(departementIds));
         if (choisis.size() != new LinkedHashSet<>(departementIds).size()) {
@@ -121,12 +151,21 @@ public class CooperationService {
         appliquer(() -> {
             demande.choisirDepartements(commissariatId, choisis);
         });
+        audit.enregistrer(ActionAudit.DEPARTEMENTS_CHOISIS, "Demande " + demande.getReference() + " : "
+                + choisis.stream().map(Departement::getNom).sorted().collect(Collectors.joining(", ")));
         return DemandeResume.depuis(demande, commissariatId);
     }
 
-    private Commissariat trouverCommissariat(Long commissariatId) {
-        return commissariats.findById(commissariatId)
-                .orElseThrow(() -> erreur(HttpStatus.NOT_FOUND, "Commissariat introuvable."));
+    private Employe employeConnecte(String login) {
+        return comptes.findByLogin(login)
+                .orElseThrow(() -> erreur(HttpStatus.FORBIDDEN, "Compte introuvable."))
+                .getEmploye();
+    }
+
+    /** Le commissariat dont la personne connectée est le chef. */
+    private Long commissariatDuChef(String login) {
+        return repository.commissariatDuChef(employeConnecte(login).getId())
+                .orElseThrow(() -> erreur(HttpStatus.FORBIDDEN, "Vous n'êtes chef d'aucun commissariat."));
     }
 
     private DemandeCooperation trouverDemande(Long demandeId) {

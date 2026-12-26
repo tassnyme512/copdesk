@@ -91,7 +91,11 @@
       "COMPTE_CREE": "إنشاء حساب",
       "ROLE_MODIFIE": "تغيير الدور",
       "COMPTE_ACTIVE": "تفعيل حساب",
-      "COMPTE_DESACTIVE": "تعطيل حساب"
+      "COMPTE_DESACTIVE": "تعطيل حساب",
+      "DEMANDE_ENVOYEE": "إرسال طلب تعاون",
+      "DEMANDE_ACCEPTEE": "قبول طلب تعاون",
+      "DEMANDE_REFUSEE": "رفض طلب تعاون",
+      "DEPARTEMENTS_CHOISIS": "اختيار المصالح المعنية"
     }
   },
   "profil": {
@@ -442,8 +446,6 @@
       "statut": "الحالة"
     },
     "vide": "لا توجد طلبات حاليًا",
-    "commissariatActuel": "مركزي",
-    "commissariatActuelAide": "في انتظار تسجيل الدخول",
     "chargement": "جارٍ تحميل الطلبات…",
     "erreur": "تعذّر عرض الطلبات",
     "erreurAction": "رفض الخادم هذا الإجراء. أعد تحميل الصفحة وحاول مرة أخرى.",

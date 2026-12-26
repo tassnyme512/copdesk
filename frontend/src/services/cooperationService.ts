@@ -20,7 +20,7 @@ export interface Demande {
   departements: string[];
 }
 
-/** Une option de liste : un commissariat ou une affaire (Choix.java). */
+/** Une option de liste : un commissariat, une affaire ou un département (Choix.java). */
 export interface Choix {
   id: number;
   libelle: string;
@@ -32,35 +32,25 @@ export interface NouvelleDemande {
   motif: string;
 }
 
-export interface DepartementDuCommissariat {
-  id: number;
-  nom: string;
-  commissariatId: number;
-}
-
-/*
- * commissariatId = le commissariat de l'utilisateur. Il disparaîtra des appels
- * quand la connexion (1.6) permettra au serveur de le connaître seul.
- */
-const avec = (commissariatId: number) => `commissariatId=${commissariatId}`;
 const json = (methode: string, corps: unknown): RequestInit => ({ method: methode, body: JSON.stringify(corps) });
 
-export const listerDemandes = (commissariatId: number) =>
-  api<Demande[]>(`/cooperations?${avec(commissariatId)}`);
+/* Le serveur sait quel chef est connecté : il ne renvoie que ce qui concerne son commissariat. */
 
-export const listerCommissariats = () => api<Choix[]>('/cooperations/commissariats');
+export const listerDemandes = () => api<Demande[]>('/cooperations');
 
-export const listerAffairesDuCommissariat = (commissariatId: number) =>
-  api<Choix[]>(`/cooperations/affaires?${avec(commissariatId)}`);
+/** Les commissariats à contacter : tous, sauf le sien. */
+export const listerAutresCommissariats = () => api<Choix[]>('/cooperations/commissariats');
 
-export const envoyerDemande = (commissariatId: number, demande: NouvelleDemande) =>
-  api<Demande>(`/cooperations?${avec(commissariatId)}`, json('POST', demande));
+/** Les affaires de son commissariat. */
+export const listerAffairesDuCommissariat = () => api<Choix[]>('/cooperations/affaires');
 
-export const repondreDemande = (commissariatId: number, id: number, accepter: boolean, motifRefus?: string) =>
-  api<Demande>(`/cooperations/${id}/reponse?${avec(commissariatId)}`, json('PUT', { accepter, motifRefus }));
+/** Les départements de son commissariat. */
+export const listerDepartementsDuCommissariat = () => api<Choix[]>('/cooperations/departements');
 
-export const choisirDepartements = (commissariatId: number, id: number, departementIds: number[]) =>
-  api<Demande>(`/cooperations/${id}/departements?${avec(commissariatId)}`, json('PUT', { departementIds }));
+export const envoyerDemande = (demande: NouvelleDemande) => api<Demande>('/cooperations', json('POST', demande));
 
-export const listerDepartementsDuCommissariat = async (commissariatId: number) =>
-  (await api<DepartementDuCommissariat[]>('/departements')).filter((d) => d.commissariatId === commissariatId);
+export const repondreDemande = (id: number, accepter: boolean, motifRefus?: string) =>
+  api<Demande>(`/cooperations/${id}/reponse`, json('PUT', { accepter, motifRefus }));
+
+export const choisirDepartements = (id: number, departementIds: number[]) =>
+  api<Demande>(`/cooperations/${id}/departements`, json('PUT', { departementIds }));

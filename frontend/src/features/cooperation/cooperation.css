@@ -16,25 +16,9 @@
   color: var(--texte-discret);
 }
 
-.cooperation__entete-outils {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.cooperation__entete-outils .bouton {
+.cooperation__entete .bouton {
   height: 48px;
   border-radius: 12px;
-}
-
-/* Liste « Mon commissariat » (provisoire, en attendant la connexion) */
-.cooperation__choix-commissariat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  color: var(--texte-discret);
 }
 
 /* ---------- Onglets, recherche et filtres ---------- */

@@ -1,16 +1,21 @@
 import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/shared/auth';
 import type { RoleCompte } from '@/shared/constants/enums';
 import logo from './logo.png';
 import { MENUS } from './menus';
 import './ui.css';
 
 interface BarreNavigationProps {
-  role: RoleCompte;
-  /** Nom de l'utilisateur connecté (tâche 1.6). Sans lui, la barre affiche seulement le rôle. */
+  /** Pour la page /composants seulement : montrer le menu d'un autre rôle. */
+  roleEssai?: RoleCompte;
+  /**
+   * Plus utiles : la barre lit elle-même la personne connectée et la déconnecte.
+   * Gardées pour que les écrans écrits avant la connexion fonctionnent sans changement.
+   */
+  role?: RoleCompte;
   nom?: string;
-  /** Appelé par le bouton « Déconnexion » (POST /api/auth/deconnexion, tâche 1.4). */
-  onDeconnexion: () => void;
+  onDeconnexion?: () => void;
 }
 
 const LANGUES = [
@@ -25,8 +30,22 @@ function initiales(nom: string) {
 }
 
 /** Barre du haut, comme sur la maquette : logo, menu selon le rôle, FR / AR, utilisateur et déconnexion. */
-export function BarreNavigation({ role, nom, onDeconnexion }: BarreNavigationProps) {
+export function BarreNavigation({ roleEssai }: BarreNavigationProps) {
   const { t, i18n } = useTranslation();
+  const { utilisateur, deconnecter } = useAuth();
+
+  if (!utilisateur) return null;
+  const role = roleEssai ?? utilisateur.role;
+  const nom = `${utilisateur.prenom} ${utilisateur.nom}`;
+
+  const seDeconnecter = async () => {
+    try {
+      await deconnecter();
+    } finally {
+      // Rechargement complet : la personne suivante ne retrouve ni la page ni les données de la précédente.
+      window.location.replace('/connexion');
+    }
+  };
 
   return (
     <header className="barre">
@@ -66,11 +85,11 @@ export function BarreNavigation({ role, nom, onDeconnexion }: BarreNavigationPro
 
         <div className="barre__utilisateur">
           <span className="barre__identite">
-            {nom && <span className="barre__nom">{nom}</span>}
+            <span className="barre__nom">{nom}</span>
             <span className="barre__role">{t(`roles.${role}`)}</span>
           </span>
           <span className="barre__avatar" aria-hidden="true">
-            {initiales(nom ?? t(`roles.${role}`))}
+            {initiales(nom)}
           </span>
         </div>
 
@@ -79,7 +98,7 @@ export function BarreNavigation({ role, nom, onDeconnexion }: BarreNavigationPro
           className="barre__deconnexion"
           title={t('commun.deconnexion')}
           aria-label={t('commun.deconnexion')}
-          onClick={onDeconnexion}
+          onClick={() => void seDeconnecter()}
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" strokeLinecap="round" strokeLinejoin="round" />

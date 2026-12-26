@@ -91,7 +91,11 @@
       "COMPTE_CREE": "Compte créé",
       "ROLE_MODIFIE": "Rôle modifié",
       "COMPTE_ACTIVE": "Compte activé",
-      "COMPTE_DESACTIVE": "Compte désactivé"
+      "COMPTE_DESACTIVE": "Compte désactivé",
+      "DEMANDE_ENVOYEE": "Demande de coopération envoyée",
+      "DEMANDE_ACCEPTEE": "Demande de coopération acceptée",
+      "DEMANDE_REFUSEE": "Demande de coopération refusée",
+      "DEPARTEMENTS_CHOISIS": "Départements impliqués choisis"
     }
   },
   "profil": {
@@ -441,8 +445,6 @@
       "statut": "Statut"
     },
     "vide": "Aucune demande pour le moment",
-    "commissariatActuel": "Mon commissariat",
-    "commissariatActuelAide": "En attendant la connexion",
     "chargement": "Chargement des demandes…",
     "erreur": "Impossible d'afficher les demandes",
     "erreurAction": "Le serveur a refusé cette action. Rechargez la page et réessayez.",

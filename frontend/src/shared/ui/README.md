@@ -8,7 +8,7 @@ Composants communs à tous les écrans. Import : `import { Bouton, Champ } from 
 | `Champ` | `titre`, `erreur` et tous les attributs d'un `<input>` |
 | `PastilleStatut` | `statut` = un statut d'affaire ou de demande ; texte en français ou en arabe |
 | `FenetreConfirmation` | `ouverte`, `texte`, `onConfirmer`, `onAnnuler`, `danger` |
-| `BarreNavigation` | `role`, `onDeconnexion` et `nom` (facultatif) ; le menu change selon le rôle (voir `menus.ts`) |
-| `CadrePage` | `role`, `onDeconnexion`, `nom` (facultatif) et le contenu : fond, barre lumineuse, marges et barre de navigation |
+| `BarreNavigation` | `<BarreNavigation />` suffit : elle lit la personne connectée (nom, rôle, menu de `menus.ts`) et la déconnecte |
+| `CadrePage` | Fond, barre lumineuse, marges et barre de navigation autour du contenu : `<CadrePage>…</CadrePage>` |
 
 Page d'essai de tous les composants : http://localhost:3000/composants

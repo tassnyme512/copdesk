@@ -2,13 +2,13 @@ import { useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bouton } from '@/shared/ui';
-import type { DepartementDuCommissariat } from '@/services/cooperationService';
+import type { Choix } from '@/services/cooperationService';
 import './cooperation.css';
 
 interface FenetreDepartementsProps {
   reference: string;
   /** Les départements de son commissariat. */
-  departements: DepartementDuCommissariat[];
+  departements: Choix[];
   /** Noms des départements déjà choisis, cochés à l'ouverture. */
   dejaChoisis: string[];
   onValider: (departementIds: number[]) => void;
@@ -26,7 +26,7 @@ export function FenetreDepartements({
   const { t } = useTranslation();
   const id = useId();
   const [coches, setCoches] = useState<Set<number>>(
-    () => new Set(departements.filter((d) => dejaChoisis.includes(d.nom)).map((d) => d.id)),
+    () => new Set(departements.filter((d) => dejaChoisis.includes(d.libelle)).map((d) => d.id)),
   );
   const [erreur, setErreur] = useState('');
 
@@ -84,7 +84,7 @@ export function FenetreDepartements({
                 onChange={() => basculer(d.id)}
                 autoFocus={i === 0}
               />
-              {d.nom}
+              {d.libelle}
             </label>
           ))}
         </fieldset>

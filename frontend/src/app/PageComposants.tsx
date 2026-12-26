@@ -13,7 +13,7 @@ export function PageComposants() {
   const [valeur, setValeur] = useState('');
 
   return (
-    <CadrePage role={role} onDeconnexion={() => undefined}>
+    <CadrePage roleEssai={role}>
       <div style={{ display: 'grid', gap: '2rem', maxWidth: '48rem' }}>
         <h1>{t('composants.titre')}</h1>
 

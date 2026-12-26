@@ -17,6 +17,12 @@ public final class ActionAudit {
     public static final String COMPTE_ACTIVE = "COMPTE_ACTIVE";
     public static final String COMPTE_DESACTIVE = "COMPTE_DESACTIVE";
 
+    // Lot 5 : coopération
+    public static final String DEMANDE_ENVOYEE = "DEMANDE_ENVOYEE";
+    public static final String DEMANDE_ACCEPTEE = "DEMANDE_ACCEPTEE";
+    public static final String DEMANDE_REFUSEE = "DEMANDE_REFUSEE";
+    public static final String DEPARTEMENTS_CHOISIS = "DEPARTEMENTS_CHOISIS";
+
     private ActionAudit() {
     }
 }
