@@ -1,4 +1,56 @@
 {
+  "audit": {
+    "titre": "سجلّ التدقيق",
+    "sousTitre": "تتبّع العمليات على المنصّة",
+    "exporter": "تصدير",
+    "rechercher": "البحث عن مستخدم…",
+    "filtreAction": "تصفية حسب العملية",
+    "toutesActions": "العملية: الكل",
+    "actionPrefixe": "العملية:",
+    "filtrePeriode": "تصفية حسب الفترة",
+    "periodes": {
+      "1": "الفترة: 24 ساعة",
+      "7": "الفترة: 7 أيام",
+      "30": "الفترة: 30 يومًا",
+      "tout": "الفترة: الكل"
+    },
+    "activite": "النشاط الأخير",
+    "colonnes": {
+      "date": "التاريخ والساعة",
+      "utilisateur": "المستخدم",
+      "action": "العملية",
+      "details": "التفاصيل",
+      "resultat": "النتيجة"
+    },
+    "colonnesCsv": {
+      "date": "التاريخ والساعة",
+      "utilisateur": "المستخدم",
+      "action": "العملية",
+      "details": "التفاصيل",
+      "resultat": "النتيجة",
+      "ip": "عنوان IP"
+    },
+    "resultats": {
+      "reussie": "ناجحة",
+      "echec": "مرفوضة"
+    },
+    "inconnu": "مجهول",
+    "chargement": "جارٍ تحميل السجلّ…",
+    "erreur": "تعذّر تحميل السجلّ. أعد المحاولة لاحقًا.",
+    "vide": "لا توجد عمليات لهذه التصفية.",
+    "affichage": "عرض {{nombre}} عملية من أصل {{total}} في السجلّ",
+    "actions": {
+      "CONNEXION": "تسجيل الدخول",
+      "CONNEXION_REFUSEE": "دخول مرفوض",
+      "DECONNEXION": "تسجيل الخروج",
+      "MOT_DE_PASSE_MODIFIE": "تغيير كلمة المرور",
+      "LANGUE_MODIFIEE": "تغيير اللغة",
+      "COMPTE_CREE": "إنشاء حساب",
+      "ROLE_MODIFIE": "تغيير الدور",
+      "COMPTE_ACTIVE": "تفعيل حساب",
+      "COMPTE_DESACTIVE": "تعطيل حساب"
+    }
+  },
   "profil": {
     "titre": "ملفي الشخصي",
     "sousTitre": "معلوماتك وأمان حسابك",

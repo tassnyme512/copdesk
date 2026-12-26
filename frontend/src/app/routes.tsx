@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { PageAudit } from '@/features/audit/PageAudit';
 import { PageConnexion } from '@/features/auth/PageConnexion';
 import { PageComptes } from '@/features/comptes/PageComptes';
 import { PageProfil } from '@/features/comptes/PageProfil';
@@ -52,6 +53,7 @@ export const routes = createBrowserRouter([
       { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
       { path: '/comptes', element: <PageComptes /> },
       { path: '/profil', element: <PageProfil /> },
+      { path: '/audit', element: <PageAudit /> },
       { path: '/statistiques', element: <PageTableauBord /> },
       { path: '/recherche', element: <PageRechercheAvancee /> },
     ],
