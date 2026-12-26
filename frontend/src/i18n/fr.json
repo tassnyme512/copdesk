@@ -1,4 +1,56 @@
 {
+  "audit": {
+    "titre": "Journal d’audit",
+    "sousTitre": "Traçabilité des actions sur la plateforme",
+    "exporter": "Exporter",
+    "rechercher": "Rechercher un utilisateur…",
+    "filtreAction": "Filtrer par action",
+    "toutesActions": "Action : toutes",
+    "actionPrefixe": "Action :",
+    "filtrePeriode": "Filtrer par période",
+    "periodes": {
+      "1": "Période : 24 heures",
+      "7": "Période : 7 jours",
+      "30": "Période : 30 jours",
+      "tout": "Période : tout"
+    },
+    "activite": "Activité récente",
+    "colonnes": {
+      "date": "Date et heure",
+      "utilisateur": "Utilisateur",
+      "action": "Action",
+      "details": "Détails",
+      "resultat": "Résultat"
+    },
+    "colonnesCsv": {
+      "date": "Date et heure",
+      "utilisateur": "Utilisateur",
+      "action": "Action",
+      "details": "Détails",
+      "resultat": "Résultat",
+      "ip": "Adresse IP"
+    },
+    "resultats": {
+      "reussie": "Réussie",
+      "echec": "Refusée"
+    },
+    "inconnu": "Inconnu",
+    "chargement": "Chargement du journal…",
+    "erreur": "Impossible de charger le journal. Réessayez plus tard.",
+    "vide": "Aucune action pour ces filtres.",
+    "affichage": "{{nombre}} action(s) affichée(s) sur {{total}} dans le journal",
+    "actions": {
+      "CONNEXION": "Connexion",
+      "CONNEXION_REFUSEE": "Connexion refusée",
+      "DECONNEXION": "Déconnexion",
+      "MOT_DE_PASSE_MODIFIE": "Mot de passe modifié",
+      "LANGUE_MODIFIEE": "Langue modifiée",
+      "COMPTE_CREE": "Compte créé",
+      "ROLE_MODIFIE": "Rôle modifié",
+      "COMPTE_ACTIVE": "Compte activé",
+      "COMPTE_DESACTIVE": "Compte désactivé"
+    }
+  },
   "profil": {
     "titre": "Mon profil",
     "sousTitre": "Vos informations et la sécurité de votre compte",
