@@ -172,6 +172,22 @@ public List<AffaireResume> mesAffaires(Authentication connexion) {
 
 **Côté frontend**, `useAuth()` (dans `@/shared/auth`) donne `utilisateur.role` pour cacher un bouton ou un menu. Mais cacher un bouton ne protège rien : la vraie protection est toujours le `@PreAuthorize` du backend.
 
+### Enregistrer une action dans le journal d'audit
+
+Chaque action qui modifie des données est inscrite dans `audit_log`. Dans un Service, une seule ligne suffit, juste après l'action :
+
+```java
+audit.enregistrer(ActionAudit.AFFAIRE_CREEE, "Affaire " + affaire.getReference() + " créée");
+```
+
+- `audit` est un `AuditService` (dossier `audit/`), reçu par le constructeur comme les Repository.
+- L'auteur (la personne connectée), la date et l'adresse IP sont ajoutés tout seuls.
+- Le code de l'action se range dans `audit/ActionAudit.java` : en MAJUSCULES, au passé (`AFFAIRE_CREEE`, `DEMANDE_ACCEPTEE`). Ajoute les tiens dans la partie de ton lot.
+- Les détails sont une phrase lisible par l'administrateur. Jamais de mot de passe.
+- L'appel se fait dans la même transaction que l'action (`@Transactional`) : si l'action échoue, la ligne d'audit est annulée avec elle.
+
+Le lot 1 enregistre déjà : connexion, connexion refusée, déconnexion, mot de passe et langue modifiés.
+
 ## Répartition possible à cinq
 
 À faire **ensemble d'abord** : les premières tables et la connexion (`auth/`). Ensuite, chacun prend un lot, backend et frontend compris.

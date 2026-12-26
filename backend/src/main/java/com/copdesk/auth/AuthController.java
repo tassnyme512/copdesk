@@ -1,5 +1,7 @@
 package com.copdesk.auth;
 
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
 import com.copdesk.comptes.CompteRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,11 +35,13 @@ public class AuthController {
 
     private final AuthenticationManager authentification;
     private final CompteRepository comptes;
+    private final AuditService audit;
     private final SecurityContextRepository sessions = new HttpSessionSecurityContextRepository();
 
-    public AuthController(AuthenticationManager authentification, CompteRepository comptes) {
+    public AuthController(AuthenticationManager authentification, CompteRepository comptes, AuditService audit) {
         this.authentification = authentification;
         this.comptes = comptes;
+        this.audit = audit;
     }
 
     /**
@@ -63,6 +67,7 @@ public class AuthController {
         } catch (AuthenticationException e) {
             // Mauvais mot de passe, login inconnu ou compte désactivé : même réponse,
             // pour ne pas dire à un intrus quels logins existent.
+            audit.enregistrer(ActionAudit.CONNEXION_REFUSEE, "Tentative avec le login « " + abrege(demande.login()) + " »");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
@@ -75,10 +80,16 @@ public class AuthController {
         contexte.setAuthentication(resultat);
         SecurityContextHolder.setContext(contexte);
         sessions.saveContext(contexte, requete, reponse);
+        audit.enregistrer(ActionAudit.CONNEXION, "Connexion réussie");
 
         return comptes.findByLogin(resultat.getName())
                 .map(UtilisateurConnecte::depuis)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+    }
+
+    /** Un login tapé par un inconnu peut être très long : on n'en garde que 50 caractères. */
+    private static String abrege(String texte) {
+        return texte.length() <= 50 ? texte : texte.substring(0, 50) + "…";
     }
 }
