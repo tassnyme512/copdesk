@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { PageAudit } from '@/features/audit/PageAudit';
 import { PageConnexion } from '@/features/auth/PageConnexion';
 import { PageComptes } from '@/features/comptes/PageComptes';
+import { PageNouveauCompte } from '@/features/comptes/PageNouveauCompte';
 import { PageProfil } from '@/features/comptes/PageProfil';
 import { RouteProtegee } from '@/shared/auth';
 import { PageAffaires } from '@/features/affaires/PageAffaires';
@@ -52,6 +53,7 @@ export const routes = createBrowserRouter([
       { path: '/personnes/:id', element: <PageFichePersonne /> },
       { path: '/personnes/:id/modifier', element: <PageModifierPersonne /> },
       { path: '/comptes', element: <PageComptes /> },
+      { path: '/comptes/nouveau', element: <PageNouveauCompte /> },
       { path: '/profil', element: <PageProfil /> },
       { path: '/audit', element: <PageAudit /> },
       { path: '/statistiques', element: <PageTableauBord /> },

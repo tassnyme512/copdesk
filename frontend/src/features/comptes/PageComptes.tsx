@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { listerComptes } from '@/services/compteService';
 import type { CompteResume } from '@/services/compteService';
@@ -14,6 +14,8 @@ export function PageComptes() {
   const { t } = useTranslation();
   const { utilisateur, deconnecter } = useAuth();
   const navigate = useNavigate();
+  // Message envoyé par « Nouveau compte » après une création réussie (tâche 1.9).
+  const succes = (useLocation().state as { message?: string } | null)?.message;
   const [comptes, setComptes] = useState<CompteResume[] | null>(null);
   const [erreur, setErreur] = useState(false);
   const [filtre, setFiltre] = useState<Filtre>('tous');
@@ -56,11 +58,16 @@ export function PageComptes() {
             <h1 className="cp-titre">{t('comptes.titre')}</h1>
             <p className="cp-sous-titre">{t('comptes.sousTitre')}</p>
           </div>
-          {/* Le formulaire arrive avec la tâche 1.9. */}
-          <button type="button" className="cp-bouton-or" disabled title={t('comptes.bientot')}>
+          <button type="button" className="cp-bouton-or" onClick={() => navigate('/comptes/nouveau')}>
             {t('comptes.nouveau')}
           </button>
         </div>
+
+        {succes && (
+          <p className="cp-succes" role="status">
+            {succes}
+          </p>
+        )}
 
         <div className="cp-filtres" role="group" aria-label={t('comptes.filtrer')}>
           {(['tous', 'actifs', 'inactifs'] as const).map((f) => (
