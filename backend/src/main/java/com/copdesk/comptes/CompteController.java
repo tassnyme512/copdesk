@@ -4,9 +4,12 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -51,5 +54,18 @@ public class CompteController {
     @ResponseStatus(HttpStatus.CREATED)
     public CompteResume creer(@Valid @RequestBody NouveauCompte demande) {
         return service.creer(demande);
+    }
+
+    /** GET /api/comptes/{id} : un compte, pour l'écran « Modifier le compte » (tâche 1.10). */
+    @GetMapping("/{id}")
+    public CompteResume lire(@PathVariable Long id) {
+        return service.lire(id);
+    }
+
+    /** PUT /api/comptes/{id} : change le rôle, la langue et le statut (tâche 1.10). */
+    @PutMapping("/{id}")
+    public CompteResume modifier(
+            @PathVariable Long id, @Valid @RequestBody ModificationCompte demande, Authentication connexion) {
+        return service.modifier(id, demande, connexion.getName());
     }
 }

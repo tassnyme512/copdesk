@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { listerComptes } from '@/services/compteService';
 import type { CompteResume } from '@/services/compteService';
@@ -108,8 +108,13 @@ export function PageComptes() {
                 </thead>
                 <tbody>
                   {visibles.map((c) => (
-                    <tr key={c.id}>
-                      <td className="cp-matricule">{c.matricule}</td>
+                    <tr key={c.id} onClick={() => navigate(`/comptes/${c.id}`)}>
+                      <td className="cp-matricule">
+                        {/* Tâche 1.10 : un clic sur la ligne ouvre « Modifier le compte ». */}
+                        <Link className="cp-lien" to={`/comptes/${c.id}`} onClick={(e) => e.stopPropagation()}>
+                          {c.matricule}
+                        </Link>
+                      </td>
                       <td>
                         {c.prenom} {c.nom}
                       </td>
