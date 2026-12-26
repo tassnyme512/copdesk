@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter } from 'react-router';
 import { PageAudit } from '@/features/audit/PageAudit';
 import { PageConnexion } from '@/features/auth/PageConnexion';
 import { PageComptes } from '@/features/comptes/PageComptes';
@@ -59,7 +59,8 @@ export const routes = createBrowserRouter([
       { path: '/profil', element: <PageProfil /> },
       { path: '/audit', element: <PageAudit /> },
       { path: '/statistiques', element: <PageTableauBord /> },
-      { path: '/recherche', element: <PageRechercheAvancee /> },
+      { path: '/recherche-avancee', element: <PageRechercheAvancee /> },
+      { path: '/recherche', element: <Navigate to="/personnes" replace /> },
     ],
   },
 ]);
