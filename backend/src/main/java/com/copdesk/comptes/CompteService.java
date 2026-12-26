@@ -62,4 +62,43 @@ public class CompteService {
                 + employe.getPrenom() + " " + employe.getNom() + " (" + demande.role() + ")");
         return CompteResume.depuis(compte);
     }
+
+    @Transactional(readOnly = true)
+    public CompteResume lire(Long id) {
+        return CompteResume.depuis(compte(id));
+    }
+
+    /**
+     * Tâche 1.10 : change le rôle, la langue et le statut d'un compte.
+     * Un compte désactivé ne peut plus se connecter (voir CompteDetailsService).
+     * L'administrateur ne peut ni se désactiver ni retirer son propre rôle : erreur 409,
+     * sinon il pourrait se bloquer dehors.
+     */
+    @Transactional
+    public CompteResume modifier(Long id, ModificationCompte demande, String loginConnecte) {
+        Compte compte = compte(id);
+        boolean soiMeme = compte.getLogin().equals(loginConnecte);
+        if (soiMeme && (!demande.actif() || demande.role() != RoleCompte.ADMINISTRATEUR)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "PROPRE_COMPTE");
+        }
+
+        String qui = "« " + compte.getLogin() + " »";
+        if (compte.getRole() != demande.role()) {
+            audit.enregistrer(ActionAudit.ROLE_MODIFIE,
+                    "Compte " + qui + " : " + compte.getRole() + " → " + demande.role());
+            compte.setRole(demande.role());
+        }
+        if (compte.isActif() != demande.actif()) {
+            audit.enregistrer(demande.actif() ? ActionAudit.COMPTE_ACTIVE : ActionAudit.COMPTE_DESACTIVE,
+                    "Compte " + qui + (demande.actif() ? " réactivé" : " désactivé"));
+            compte.setActif(demande.actif());
+        }
+        compte.setLangue(demande.langue());
+        return CompteResume.depuis(compte);
+    }
+
+    private Compte compte(Long id) {
+        return comptes.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compte introuvable"));
+    }
 }

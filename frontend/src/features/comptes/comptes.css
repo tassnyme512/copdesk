@@ -348,3 +348,52 @@
   color: var(--principal-clair);
   font-size: 14px;
 }
+
+/* Tâche 1.10 : boutons Enregistrer / Annuler côte à côte (maquette « m3-modifier-compte-fr »). */
+.nc-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-block-start: 6px;
+}
+
+.nc-actions .nc-bouton {
+  margin: 0;
+}
+
+.nc-bouton-secondaire {
+  height: 52px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--texte);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nc-choix:disabled {
+  opacity: 0.55;
+}
+
+.cp-table tbody tr {
+  cursor: pointer;
+}
+
+.cp-table tbody tr:hover td {
+  background: rgb(255 255 255 / 4%);
+}
+
+.cp-lien {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+.cp-lien:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 4px;
+}
