@@ -1,4 +1,42 @@
 {
+  "profil": {
+    "titre": "Mon profil",
+    "sousTitre": "Vos informations et la sécurité de votre compte",
+    "deconnexion": "Se déconnecter",
+    "enregistrer": "Enregistrer",
+    "envoi": "Enregistrement…",
+    "chargement": "Chargement du profil…",
+    "statut": "Statut",
+    "actif": "Actif",
+    "inactif": "Inactif",
+    "membreDepuis": "Membre depuis",
+    "role": "Rôle",
+    "langue": "Langue de l’interface",
+    "informations": "Informations personnelles",
+    "securite": "Sécurité",
+    "champs": {
+      "nom": "Nom complet",
+      "matricule": "Matricule",
+      "grade": "Grade",
+      "commissariat": "Commissariat",
+      "email": "E-mail",
+      "telephone": "Téléphone",
+      "actuel": "Mot de passe actuel",
+      "nouveau": "Nouveau mot de passe",
+      "confirmation": "Confirmation"
+    },
+    "aideMotDePasse": "Pour changer de mot de passe, remplissez les trois champs (8 caractères au moins), puis cliquez sur Enregistrer.",
+    "enregistre": "Modifications enregistrées.",
+    "rien": "Aucune modification à enregistrer.",
+    "erreurs": {
+      "vides": "Remplissez les trois champs du mot de passe.",
+      "court": "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+      "confirmation": "La confirmation ne correspond pas au nouveau mot de passe.",
+      "actuel": "Le mot de passe actuel est incorrect.",
+      "serveur": "L’enregistrement a échoué. Réessayez dans un instant.",
+      "chargement": "Impossible de charger votre profil. Réessayez plus tard."
+    }
+  },
   "comptes": {
     "titre": "Comptes",
     "sousTitre": "Gestion des comptes et des rôles d’accès",
