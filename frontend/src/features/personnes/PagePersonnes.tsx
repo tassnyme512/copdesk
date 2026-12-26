@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BarreNavigation, Bouton } from '@/shared/ui';
-import { PERSONNES_FICTIVES, ROLES, type TypeIdentite } from './donneesFictives';
-import { FormulairePersonne } from './FormulairePersonne';
-import './personnes.css';
 import { Link, useNavigate } from 'react-router';
+import { BarreNavigation, Bouton } from '@/shared/ui';
+import { rechercherPersonnes, type Personne as PersonneApi } from '@/services/personnesService';
+import { PERSONNES_FICTIVES, ROLES } from './donneesFictives';
+import './personnes.css';
+
+type Ligne = (typeof PERSONNES_FICTIVES)[number];
+
 const TAILLE_PAGE = 7;
 const TOTAL_MAQUETTE = 9;
 
@@ -48,13 +51,27 @@ function IconeChevron({ sens }: { sens: 'droite' | 'gauche' }) {
   );
 }
 
+/** Adapte une personne de la base à la forme de la liste. */
+function depuisApi(p: PersonneApi): Ligne {
+  return {
+    id: p.id,
+    nom: `${p.prenom} ${p.nom}`.trim(),
+    type: 'physique',
+    role: '—',
+    telephone: p.telephone ?? '—',
+    email: p.email ?? '—',
+    affaires: '—',
+    actif: p.actif !== false,
+  };
+}
+
 export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPagePersonnes = {}) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const langue = i18n.resolvedLanguage === 'fr' ? 'fr' : 'ar';
   const sens = langue === 'ar' ? 'rtl' : 'ltr';
 
-  const libelleType: Record<TypeIdentite, string> = {
+  const libelleType: Record<Ligne['type'], string> = {
     physique: t('personnesImpliquees.typePhysique'),
     morale: t('personnesImpliquees.typeMorale'),
   };
@@ -65,25 +82,43 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
   const [statut, setStatut] = useState('tous');
   const [page, setPage] = useState(1);
   const [onglet, setOnglet] = useState<'affaires' | 'personnes'>('personnes');
-  const [ajout, setAjout] = useState(false);
+  // Personnes de la base, ou null si l'API ne répond pas (non connecté)
+  const [distant, setDistant] = useState<Ligne[] | null>(null);
+
+  useEffect(() => {
+    let annule = false;
+    rechercherPersonnes(recherche)
+      .then((resultats) => {
+        if (!annule) setDistant(resultats.map(depuisApi));
+      })
+      .catch(() => {
+        if (!annule) setDistant(null);
+      });
+    return () => {
+      annule = true;
+    };
+  }, [recherche]);
+
+  const source: Ligne[] = distant ?? PERSONNES_FICTIVES;
 
   const filtrees = useMemo(() => {
     const q = recherche.trim();
-    return PERSONNES_FICTIVES.filter(
+    return source.filter(
       (p) =>
         (q === '' || p.nom.includes(q)) &&
         (type === 'tous' || p.type === type) &&
         (role === 'tous' || p.role === role) &&
         (statut === 'tous' || (statut === 'actif') === p.actif),
     );
-  }, [recherche, type, role, statut]);
+  }, [source, recherche, type, role, statut]);
 
   const nbPages = Math.max(1, Math.ceil(filtrees.length / TAILLE_PAGE));
   const pageCourante = Math.min(page, nbPages);
   const visibles = filtrees.slice((pageCourante - 1) * TAILLE_PAGE, pageCourante * TAILLE_PAGE);
 
+  const nbPersonnes = distant ? distant.length : TOTAL_MAQUETTE;
   const filtreActif = recherche.trim() !== '' || type !== 'tous' || role !== 'tous' || statut !== 'tous';
-  const total = filtreActif ? filtrees.length : TOTAL_MAQUETTE;
+  const total = filtreActif ? filtrees.length : nbPersonnes;
   const debut = visibles.length > 0 ? (pageCourante - 1) * TAILLE_PAGE + 1 : 0;
   const fin = (pageCourante - 1) * TAILLE_PAGE + visibles.length;
 
@@ -94,15 +129,6 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
     setStatut('tous');
     setPage(1);
   };
-
-  if (ajout) {
-    return (
-      <FormulairePersonne
-        onRetour={() => setAjout(false)}
-        onEnregistree={() => setAjout(false)}
-      />
-    );
-  }
 
   return (
     <div className="pi-page" lang={langue} dir={sens}>
@@ -121,14 +147,11 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
           <div className="pi-action">
             <Bouton
               className="pi-bouton-principal"
-              onClick={() => {
-                onAjouter?.();
-                setAjout(true);
-              }}
+              onClick={() => (onAjouter ? onAjouter() : navigate('/personnes/nouveau'))}
             >
               {t('personnesImpliquees.ajouter')}
             </Bouton>
-            <p className="pi-compteur">{t('personnesImpliquees.compteur', { total: TOTAL_MAQUETTE })}</p>
+            <p className="pi-compteur">{t('personnesImpliquees.compteur', { total: nbPersonnes })}</p>
           </div>
         </div>
 
@@ -139,7 +162,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
               role="tab"
               className="pi-onglet"
               aria-selected={onglet === 'affaires'}
-              onClick={() => setOnglet('affaires')}
+              onClick={() => navigate('/affaires')}
             >
               {t('personnesImpliquees.ongletAffaires', { n: 12 })}
             </button>
@@ -150,7 +173,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
               aria-selected={onglet === 'personnes'}
               onClick={() => setOnglet('personnes')}
             >
-              {t('personnesImpliquees.ongletPersonnes', { n: 9 })}
+              {t('personnesImpliquees.ongletPersonnes', { n: nbPersonnes })}
             </button>
           </div>
           <p className="pi-note">{t('personnesImpliquees.note')}</p>
@@ -250,7 +273,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
                   visibles.map((p) => (
                     <tr key={p.id}>
                       <td className="pi-or">
-                      <Link to={`/personnes/${p.id}`}>{p.nom}</Link>
+                        <Link to={`/personnes/${p.id}`}>{p.nom}</Link>
                       </td>
                       <td className="pi-secondaire">{libelleType[p.type]}</td>
                       <td className="pi-secondaire">{p.role}</td>
@@ -276,7 +299,7 @@ export function PagePersonnes({ onAjouter, onConsulter, onModifier }: PropsPageP
                           >
                             <IconeOeil />
                           </button>
-                                                    <button
+                          <button
                             type="button"
                             className="pi-btn-icone"
                             aria-label={t('personnesImpliquees.modifier')}
