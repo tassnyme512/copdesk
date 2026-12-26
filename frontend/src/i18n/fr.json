@@ -1,4 +1,31 @@
 {
+  "nouveauCompte": {
+    "titre": "Nouveau compte",
+    "aide": "Seuls les employés sans compte sont proposés",
+    "employe": "Employé",
+    "choisir": "Choisir un employé",
+    "chargement": "Chargement des employés…",
+    "aucun": "Tous les employés ont déjà un compte.",
+    "login": "Matricule",
+    "role": "Rôle",
+    "langue": "Langue",
+    "langues": {
+      "fr": "Français",
+      "ar": "Arabe"
+    },
+    "motDePasse": "Mot de passe temporaire",
+    "bouton": "Créer le compte",
+    "envoi": "Création…",
+    "annuler": "Annuler",
+    "cree": "Compte « {{login}} » créé. La personne peut maintenant se connecter.",
+    "erreurs": {
+      "vides": "Choisissez un employé, puis remplissez le matricule et le mot de passe.",
+      "court": "Le mot de passe doit contenir au moins 8 caractères.",
+      "doublon": "Ce matricule est déjà utilisé, ou cet employé a déjà un compte.",
+      "serveur": "La création a échoué. Réessayez dans un instant.",
+      "chargement": "Impossible de charger les employés. Réessayez plus tard."
+    }
+  },
   "audit": {
     "titre": "Journal d’audit",
     "sousTitre": "Traçabilité des actions sur la plateforme",

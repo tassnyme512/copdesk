@@ -1,10 +1,15 @@
 package com.copdesk.comptes;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -20,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CompteController {
 
     private final CompteRepository comptes;
+    private final CompteService service;
 
-    public CompteController(CompteRepository comptes) {
+    public CompteController(CompteRepository comptes, CompteService service) {
         this.comptes = comptes;
+        this.service = service;
     }
 
     /** GET /api/comptes : tous les comptes, triés par login, sans mot de passe. */
@@ -31,5 +38,18 @@ public class CompteController {
         return comptes.findAll(Sort.by("login")).stream()
                 .map(CompteResume::depuis)
                 .toList();
+    }
+
+    /** GET /api/comptes/employes-sans-compte : les employés proposés dans « Nouveau compte » (tâche 1.9). */
+    @GetMapping("/employes-sans-compte")
+    public List<EmployeSansCompte> employesSansCompte() {
+        return service.employesSansCompte();
+    }
+
+    /** POST /api/comptes : crée un compte (tâche 1.9). Réponse 201 avec le compte créé. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CompteResume creer(@Valid @RequestBody NouveauCompte demande) {
+        return service.creer(demande);
     }
 }
