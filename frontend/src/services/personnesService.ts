@@ -11,10 +11,12 @@ export interface SaisiePersonne {
   nationalite: string;
   email: string;
   observations: string;
+  /** Faux pour une personne archivée (reprise de la PR #41). */
+  actif: boolean;
 }
 
 export type Personne = { id: number } & {
-  [C in keyof SaisiePersonne]: C extends 'nom' | 'prenom' | 'type' ? SaisiePersonne[C] : string | null;
+  [C in keyof SaisiePersonne]: C extends 'nom' | 'prenom' | 'type' | 'actif' ? SaisiePersonne[C] : string | null;
 };
 
 export const listerPersonnes = () => api<Personne[]>('/personnes');

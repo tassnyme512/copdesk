@@ -9,13 +9,26 @@ export function PagePersonnes() {
   const { t } = useTranslation();
   const { donnees, erreur } = useChargement(listerPersonnes);
   const [recherche, setRecherche] = useState('');
+  const [statut, setStatut] = useState<'tous' | 'actif' | 'archivee'>('tous');
   const texte = recherche.trim().toLowerCase();
-  const visibles = (donnees ?? []).filter((p) => `${p.prenom} ${p.nom} ${p.cin ?? ''}`.toLowerCase().includes(texte));
+  const visibles = (donnees ?? []).filter(
+    (p) =>
+      `${p.prenom} ${p.nom} ${p.cin ?? ''}`.toLowerCase().includes(texte) &&
+      (statut === 'tous' || (statut === 'actif') === p.actif),
+  );
 
   return (
     <Ecran titre={t('app.personnes')} erreur={erreur}>
       <div className="rangee">
         <ChampRecherche texte={t('app.indicePersonne')} valeur={recherche} onChange={setRecherche} />
+        <label className="saisie">
+          {t('app.statutPersonne')}
+          <select value={statut} onChange={(e) => setStatut(e.target.value as typeof statut)}>
+            <option value="tous">{t('app.toutesPersonnes')}</option>
+            <option value="actif">{t('app.personneActive')}</option>
+            <option value="archivee">{t('app.personneArchivee')}</option>
+          </select>
+        </label>
         <Link className="bouton bouton--principal" to="/personnes/nouveau">{t('app.nouvellePersonne')}</Link>
       </div>
       <section className="carte">
@@ -26,6 +39,7 @@ export function PagePersonnes() {
               <th>{t('app.cin')}</th>
               <th>{t('app.telephone')}</th>
               <th>{t('app.email')}</th>
+              <th>{t('app.statutPersonne')}</th>
             </tr>
           </thead>
           <tbody>
@@ -35,6 +49,11 @@ export function PagePersonnes() {
                 <td><bdi>{p.cin ?? '—'}</bdi></td>
                 <td><bdi dir="ltr">{p.telephone ?? '—'}</bdi></td>
                 <td><bdi>{p.email ?? '—'}</bdi></td>
+                <td>
+                  <span className={p.actif ? 'pastille pastille--OUVERTE' : 'pastille'}>
+                    {t(p.actif ? 'app.personneActive' : 'app.personneArchivee')}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>

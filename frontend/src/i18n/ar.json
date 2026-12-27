@@ -482,6 +482,10 @@
     }
   },
   "app": {
+    "statutPersonne": "الحالة",
+    "personneActive": "نشط",
+    "personneArchivee": "مؤرشف",
+    "toutesPersonnes": "الكل",
     "affaire": "القضية",
     "nouvelleAffaire": "موضوع القضية الجديدة",
     "creer": "إنشاء",

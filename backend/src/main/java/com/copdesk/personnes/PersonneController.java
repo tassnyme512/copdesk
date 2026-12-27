@@ -93,6 +93,6 @@ public class PersonneController {
 
     public record PersonneRequest(String nom, String prenom, String cin, String telephone, String adresse,
                                   String type, LocalDate dateNaissance, String nationalite,
-                                  String email, String observations) {
+                                  String email, String observations, Boolean actif) {
     }
 }

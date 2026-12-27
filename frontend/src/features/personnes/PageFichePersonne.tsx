@@ -18,6 +18,10 @@ export function PageFichePersonne() {
         <>
           <section className="carte">
             <dl className="grille">
+              <div>
+                <dt>{t('app.statutPersonne')}</dt>
+                <dd>{t(p.actif ? 'app.personneActive' : 'app.personneArchivee')}</dd>
+              </div>
               {CHAMPS.map((c) => (
                 <div key={c}>
                   <dt>{t(`app.${c}`)}</dt>

@@ -56,6 +56,9 @@ public class PersonneService {
 
     public Personne completer(Personne personne, PersonneController.PersonneRequest r) {
         personne.completer(r.type(), r.dateNaissance(), texte(r.nationalite()), texte(r.email()), texte(r.observations()));
+        if (r.actif() != null) {
+            personne.changerActif(r.actif());
+        }
         return repository.save(personne);
     }
 

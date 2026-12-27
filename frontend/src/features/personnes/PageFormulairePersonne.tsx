@@ -9,7 +9,7 @@ import { useChargement } from '@/shared/useChargement';
 
 const VIDE: SaisiePersonne = {
   type: 'PHYSIQUE', nom: '', prenom: '', cin: '', dateNaissance: null, nationalite: '',
-  telephone: '', email: '', adresse: '', observations: '',
+  telephone: '', email: '', adresse: '', observations: '', actif: true,
 };
 
 const CHAMPS = [
@@ -80,6 +80,15 @@ function Formulaire({ personne }: { personne: Personne | null }) {
               />
             </label>
           ))}
+          {personne && (
+            <label className="saisie">
+              {t('app.statutPersonne')}
+              <select value={saisie.actif ? 'actif' : 'archivee'} onChange={(e) => setSaisie({ ...saisie, actif: e.target.value === 'actif' })}>
+                <option value="actif">{t('app.personneActive')}</option>
+                <option value="archivee">{t('app.personneArchivee')}</option>
+              </select>
+            </label>
+          )}
         </div>
         <div className="rangee">
           <Bouton type="submit" disabled={envoi}>{t('app.enregistrer')}</Bouton>
