@@ -11,6 +11,8 @@ const ACTIONS = [
   { cle: 'personnes', Icone: IconePersonnes }, // lot 4
   { cle: 'archiver', Icone: IconeArchive }, // tâche 3.12
 ] as const;
+import { Link } from 'react-router';
+import { IconeOeil } from './Icones';
 
 interface TableauAffairesProps {
   affaires: Affaire[];
@@ -64,8 +66,8 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
               <td>
                 <div className="af-actions">
                   <Link
+                    className="af-action af-action--voir"
                     to={`/affaires/${a.id}`}
-                    className="af-action"
                     aria-label={`${t('affaires.actions.voir')} ${a.reference}`}
                     title={t('affaires.actions.voir')}
                   >

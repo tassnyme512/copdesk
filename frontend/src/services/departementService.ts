@@ -1,3 +1,4 @@
+import { fetchSecurise } from "./api";
 export interface Departement {
   id: number;
   nom: string;
@@ -58,13 +59,13 @@ async function verifierReponse(response: Response, messageParDefaut: string) {
 }
 
 export async function getDepartements(): Promise<Departement[]> {
-  const response = await fetch(API_URL);
+  const response = await fetchSecurise(API_URL);
   await verifierReponse(response, "Impossible de charger les départements.");
   return response.json();
 }
 
 export async function getDepartement(id: number): Promise<Departement> {
-  const response = await fetch(`${API_URL}/${id}`);
+  const response = await fetchSecurise(`${API_URL}/${id}`);
   await verifierReponse(response, "Impossible de charger le département.");
   return response.json();
 }
@@ -72,7 +73,7 @@ export async function getDepartement(id: number): Promise<Departement> {
 export async function getOfficiersDepartement(
   id: number,
 ): Promise<OfficierDepartement[]> {
-  const response = await fetch(`${API_URL}/${id}/officiers`);
+  const response = await fetchSecurise(`${API_URL}/${id}/officiers`);
   await verifierReponse(
     response,
     "Impossible de charger l’équipe du département.",
@@ -83,7 +84,7 @@ export async function getOfficiersDepartement(
 export async function creerDepartement(
   departement: DepartementInput,
 ): Promise<Departement> {
-  const response = await fetch(API_URL, {
+  const response = await fetchSecurise(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(departement),
@@ -96,7 +97,7 @@ export async function modifierDepartement(
   id: number,
   departement: DepartementInput,
 ): Promise<Departement> {
-  const response = await fetch(`${API_URL}/${id}`, {
+  const response = await fetchSecurise(`${API_URL}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(departement),
@@ -106,7 +107,7 @@ export async function modifierDepartement(
 }
 
 export async function supprimerDepartement(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  const response = await fetchSecurise(`${API_URL}/${id}`, { method: "DELETE" });
   await verifierReponse(response, "Impossible de supprimer le département.");
 }
 
@@ -114,7 +115,7 @@ export async function designerChefDepartement(
   id: number,
   designation: DesignationChefInput,
 ): Promise<Departement> {
-  const response = await fetch(`${API_URL}/${id}/chef`, {
+  const response = await fetchSecurise(`${API_URL}/${id}/chef`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(designation),

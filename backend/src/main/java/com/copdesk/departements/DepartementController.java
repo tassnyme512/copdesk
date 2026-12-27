@@ -1,6 +1,10 @@
 
 package com.copdesk.departements;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import com.copdesk.auth.Acces;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +18,10 @@ public class DepartementController {
 
     private final DepartementService service;
 
-    public DepartementController(DepartementService service) {
+    private final Acces acces;
+
+    public DepartementController(DepartementService service, Acces acces) {
+        this.acces = acces;
         this.service = service;
     }
 
@@ -30,12 +37,22 @@ public class DepartementController {
         return service.getDepartementById(id);
     }
 
+    /** L'équipe du département de la personne connectée. */
+    @GetMapping("/mon-equipe")
+    @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
+    public List<Officier> monEquipe(Authentication connexion) {
+        var departement = acces.compte(connexion.getName()).getEmploye().getDepartement();
+        return departement == null ? List.of() : service.getOfficiers(departement.getId());
+    }
+
+    @PreAuthorize("hasAnyRole('ADMINISTRATEUR', 'CHEF_COMMISSARIAT')")
     @GetMapping("/{id}/officiers")
     public List<Officier> getOfficiers(@PathVariable Long id) {
         return service.getOfficiers(id);
     }
 
     // POST : ajouter un département
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
     @PostMapping
     public ResponseEntity<Departement> createDepartement(
             @RequestBody Departement departement) {
@@ -48,6 +65,7 @@ public class DepartementController {
     }
 
     // PUT : modifier un département
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
     @PutMapping("/{id}")
     public Departement updateDepartement(
             @PathVariable Long id,
@@ -56,6 +74,7 @@ public class DepartementController {
         return service.updateDepartement(id, departement);
     }
 
+    @PreAuthorize("hasAnyRole('ADMINISTRATEUR', 'CHEF_COMMISSARIAT')")
     @PutMapping("/{id}/chef")
     public Departement designerChef(
             @PathVariable Long id,
@@ -64,6 +83,7 @@ public class DepartementController {
     }
 
     // DELETE : supprimer un département
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDepartement(
             @PathVariable Long id) {

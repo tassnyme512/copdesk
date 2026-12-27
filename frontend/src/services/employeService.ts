@@ -1,3 +1,4 @@
+import { fetchSecurise } from "./api";
 export type EmployeType =
   | "OFFICIER"
   | "ADMINISTRATEUR"
@@ -105,13 +106,13 @@ async function verifierReponse(
 }
 
 export async function getEmployes(): Promise<Employe[]> {
-  const response = await fetch(API_URL);
+  const response = await fetchSecurise(API_URL);
   await verifierReponse(response, "Impossible de charger les employés.");
   return response.json();
 }
 
 export async function getEmploye(id: number): Promise<Employe> {
-  const response = await fetch(`${API_URL}/${id}`);
+  const response = await fetchSecurise(`${API_URL}/${id}`);
   await verifierReponse(response, "Impossible de charger cet employé.");
   return response.json();
 }
@@ -119,7 +120,7 @@ export async function getEmploye(id: number): Promise<Employe> {
 export async function creerEmploye(
   employe: EmployeInput,
 ): Promise<Employe> {
-  const response = await fetch(API_URL, {
+  const response = await fetchSecurise(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(employe),
@@ -132,7 +133,7 @@ export async function modifierEmploye(
   id: number,
   employe: EmployeInput,
 ): Promise<Employe> {
-  const response = await fetch(`${API_URL}/${id}`, {
+  const response = await fetchSecurise(`${API_URL}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(employe),
@@ -142,6 +143,6 @@ export async function modifierEmploye(
 }
 
 export async function supprimerEmploye(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  const response = await fetchSecurise(`${API_URL}/${id}`, { method: "DELETE" });
   await verifierReponse(response, "Impossible de supprimer l'employé.");
 }
