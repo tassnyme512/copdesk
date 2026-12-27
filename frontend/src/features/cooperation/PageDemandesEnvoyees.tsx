@@ -1,17 +1,67 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TableauDemandes } from './TableauDemandes';
-import { DEMANDES_ENVOYEES } from './donneesExemple';
+import { Bouton } from '@/shared/ui';
+import { envoyerDemande, listerAffairesDuCommissariat, listerCommissariats } from '@/services/cooperationService';
+import type { Choix, NouvelleDemande } from '@/services/cooperationService';
+import { FormulaireDemande } from './FormulaireDemande';
+import { ListeDemandes } from './ListeDemandes';
+import { useDemandes } from './useDemandes';
+import './cooperation.css';
 
-/** Demandes envoyées aux autres commissariats (données d'exemple, tâche 5.6). */
+/** Demandes envoyées aux autres commissariats (5.7), avec le formulaire d'envoi (5.8). */
 export function PageDemandesEnvoyees() {
   const { t } = useTranslation();
+  const { demandes, chargement, erreur, ajouter } = useDemandes('ENVOYEE');
+  const [commissariats, setCommissariats] = useState<Choix[]>([]);
+  const [affaires, setAffaires] = useState<Choix[]>([]);
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    listerAffairesDuCommissariat().then(setAffaires).catch(() => setAffaires([]));
+    listerCommissariats().then(setCommissariats).catch(() => setCommissariats([]));
+  }, []);
+
+  const envoyer = async (nouvelle: NouvelleDemande) => {
+    const demande = await envoyerDemande(nouvelle);
+    ajouter(demande);
+    setMessage(t('cooperation.nouvelle.envoyee', { reference: demande.reference }));
+    setFormulaireOuvert(false);
+  };
 
   return (
-    <main style={{ padding: '2rem' }}>
-      <h1>{t('cooperation.envoyees.titre')}</h1>
-      <p>{t('cooperation.envoyees.sousTitre')}</p>
-      <TableauDemandes demandes={DEMANDES_ENVOYEES} />
-      <p style={{ color: 'var(--texte-discret)' }}>{t('cooperation.donneesExemple')}</p>
-    </main>
+    <ListeDemandes
+      page="envoyees"
+      demandes={demandes}
+      chargement={chargement}
+      erreur={erreur}
+      bouton={
+        !formulaireOuvert && (
+          <Bouton
+            onClick={() => {
+              setMessage('');
+              setFormulaireOuvert(true);
+            }}
+          >
+            {t('cooperation.nouvelle.bouton')}
+          </Bouton>
+        )
+      }
+    >
+      {formulaireOuvert && (
+        <FormulaireDemande
+          commissariats={commissariats}
+          affaires={affaires}
+          onEnvoyer={envoyer}
+          onAnnuler={() => setFormulaireOuvert(false)}
+        />
+      )}
+
+      {message && (
+        <p className="cooperation__message" role="status">
+          {message}
+        </p>
+      )}
+    </ListeDemandes>
   );
 }
