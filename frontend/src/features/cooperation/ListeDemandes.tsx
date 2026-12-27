@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Choix, Demande } from '@/services/cooperationService';
+import type { Demande } from '@/services/cooperationService';
 import { STATUTS_DEMANDE } from '@/shared/constants/enums';
 import type { StatutDemande } from '@/shared/constants/enums';
 import { CadrePage } from '@/shared/ui';
-import { ChoixCommissariat } from './ChoixCommissariat';
 import { IconeChevron, IconeRecherche } from './Icones';
 import { OngletsCooperation } from './OngletsCooperation';
 import { TableauDemandes } from './TableauDemandes';
@@ -18,9 +17,6 @@ interface ListeDemandesProps {
   demandes: Demande[];
   chargement: boolean;
   erreur: boolean;
-  commissariatId: number | null;
-  onChangerCommissariat: (id: number) => void;
-  onCommissariats?: (commissariats: Choix[]) => void;
   /** Bouton à droite du titre, affiché quand la liste est chargée. */
   bouton?: ReactNode;
   /** Boutons de chaque ligne du tableau. */
@@ -35,9 +31,6 @@ export function ListeDemandes({
   demandes,
   chargement,
   erreur,
-  commissariatId,
-  onChangerCommissariat,
-  onCommissariats,
   bouton,
   actions,
   children,
@@ -48,7 +41,6 @@ export function ListeDemandes({
   const [statut, setStatut] = useState<StatutDemande | ''>('');
   const [commissariat, setCommissariat] = useState('');
   const [numero, setNumero] = useState(1);
-  const [serveurAbsent, setServeurAbsent] = useState(false);
 
   /** Changer un filtre ramène toujours à la première page. */
   const filtrer = (changer: () => void) => {
@@ -56,8 +48,8 @@ export function ListeDemandes({
     setNumero(1);
   };
 
-  const enErreur = erreur || serveurAbsent;
-  const enChargement = !enErreur && (chargement || commissariatId === null);
+  const enErreur = erreur;
+  const enChargement = !enErreur && chargement;
 
   const commissariats = [...new Set(demandes.map((d) => d.commissariat))];
   const texte = recherche.trim().toLowerCase();
@@ -74,23 +66,13 @@ export function ListeDemandes({
   const visibles = filtrees.slice(debut, debut + TAILLE_PAGE);
 
   return (
-    // Provisoire : le rôle et la déconnexion viendront de la connexion (lot 1)
-    <CadrePage role="CHEF_COMMISSARIAT" onDeconnexion={() => undefined}>
+    <CadrePage>
       <header className="cooperation__entete">
         <div>
           <h1>{t(`cooperation.${page}.titre`)}</h1>
           <p>{t(`cooperation.${page}.sousTitre`)}</p>
         </div>
         <div className="cooperation__entete-outils">
-          <ChoixCommissariat
-            commissariatId={commissariatId}
-            onChanger={(id) => {
-              filtrer(() => setCommissariat(''));
-              onChangerCommissariat(id);
-            }}
-            onCharge={onCommissariats}
-            onErreur={() => setServeurAbsent(true)}
-          />
           {!enErreur && !enChargement && bouton}
         </div>
       </header>

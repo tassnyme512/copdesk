@@ -56,6 +56,7 @@ export function TableauDemandes({ demandes, actions }: TableauDemandesProps) {
               <td className="cooperation__date">{d.dateDemande}</td>
               <td>
                 <PastilleStatut statut={d.statut} />
+                {d.dateReponse && <span className="cooperation__departements">{d.dateReponse}</span>}
               </td>
               {actions && <td>{actions(d)}</td>}
             </tr>

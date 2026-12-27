@@ -5,8 +5,8 @@ import type { RoleCompte } from '@/shared/constants/enums';
  * Si un lot fait un vrai écran d'accueil pour un rôle, il change seulement cette ligne.
  */
 export const ACCUEILS: Record<RoleCompte, string> = {
-  ADMINISTRATEUR: '/statistiques',
-  CHEF_COMMISSARIAT: '/cooperation/recues',
-  CHEF_DEPARTEMENT: '/affaires',
-  OFFICIER: '/affaires',
+  ADMINISTRATEUR: '/accueil',
+  CHEF_COMMISSARIAT: '/accueil',
+  CHEF_DEPARTEMENT: '/accueil',
+  OFFICIER: '/accueil',
 };

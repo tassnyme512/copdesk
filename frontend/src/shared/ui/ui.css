@@ -427,3 +427,35 @@
     width: calc(100% - 32px);
   }
 }
+
+/* Menu long (administrateur) : entrées plus serrées pour rester sur une ligne. */
+@media (min-width: 1100px) {
+  .barre .barre__menu { flex-wrap: nowrap; gap: 0; }
+  .barre .barre__lien { padding-inline: 9px; font-size: 14px; white-space: nowrap; }
+}
+
+/* Le fond, la barre et la largeur viennent de CadrePage ; mêmes titres et boutons partout. */
+:root .cp-page, :root .au-page, :root .pf-page, :root .af-page { min-height: 0; padding: 0; margin: 0; background: none; overflow: visible; }
+:root .cp-conteneur, :root .au-conteneur, :root .pf-conteneur, :root .af-conteneur { width: 100%; max-width: none; margin: 0; padding: 0; }
+:root .cp-titre, :root .au-titre, :root .pf-titre, :root .af-titre { margin: 24px 0 4px; font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif; font-size: 58px; font-weight: 700; line-height: 70px; letter-spacing: normal; text-transform: uppercase; }
+:root :is(.cp-bouton-or, .au-bouton-or, .pf-bouton) { height: auto; padding: 10px 18px; border: 0; border-radius: var(--rayon); font-size: 14px; font-weight: 600; line-height: 20px; text-transform: none; box-shadow: none; }
+:root :is(.cp-bouton-or, .au-bouton-or, .pf-bouton:not(.pf-bouton--rouge)) { background: var(--principal); color: #fff; }
+
+/* Maquette : l'action principale est dorée. */
+:root :is(.bouton--principal, .cp-bouton-or, .au-bouton-or, .pf-bouton:not(.pf-bouton--rouge), .connexion__panneau .connexion__bouton) { background: linear-gradient(90deg, #f3d76c, #d9b13b); color: var(--sur-couleur); }
+
+/* ---------- Un seul style de champ de saisie, clair et translucide comme les cartes ---------- */
+.saisie :is(input, select, textarea),
+.cooperation__saisie :is(input, select),
+.cooperation__formulaire textarea,
+.champ__saisie {
+  min-height: 42px;
+  background-color: rgb(255 255 255 / 8%);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  color: var(--texte);
+  color-scheme: dark;
+}
+.saisie :is(input, select, textarea):focus { outline: none; border-color: var(--principal); box-shadow: var(--focus); }
+.saisie select option, .champ__saisie option { background: var(--surface); color: var(--texte); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--texte); transition: background-color 9999s; }

@@ -6,8 +6,7 @@ import { ErreurApi } from '@/services/api';
 import { creerCompte, listerEmployesSansCompte } from '@/services/compteService';
 import type { EmployeSansCompte } from '@/services/compteService';
 import type { RoleCompte } from '@/shared/constants/enums';
-import { useAuth } from '@/shared/auth';
-import { BarreNavigation, Champ } from '@/shared/ui';
+import { CadrePage, Champ } from '@/shared/ui';
 import './comptes.css';
 
 const ROLES: RoleCompte[] = ['OFFICIER', 'CHEF_DEPARTEMENT', 'CHEF_COMMISSARIAT', 'ADMINISTRATEUR'];
@@ -15,7 +14,6 @@ const ROLES: RoleCompte[] = ['OFFICIER', 'CHEF_DEPARTEMENT', 'CHEF_COMMISSARIAT'
 /** Tâche 1.9 : créer un compte, d'après la maquette Figma « m3-nouveau-compte-fr ». */
 export function PageNouveauCompte() {
   const { t } = useTranslation();
-  const { utilisateur, deconnecter } = useAuth();
   const navigate = useNavigate();
   const [employes, setEmployes] = useState<EmployeSansCompte[] | null>(null);
   const [employeId, setEmployeId] = useState('');
@@ -59,22 +57,10 @@ export function PageNouveauCompte() {
     }
   }
 
-  async function seDeconnecter() {
-    await deconnecter();
-    navigate('/connexion', { replace: true });
-  }
-
   return (
+    <CadrePage>
     <div className="cp-page">
-      <span className="cp-lumiere" aria-hidden="true" />
       <div className="cp-conteneur">
-        {utilisateur && (
-          <BarreNavigation
-            role={utilisateur.role}
-            nom={`${utilisateur.prenom} ${utilisateur.nom}`}
-            onDeconnexion={() => void seDeconnecter()}
-          />
-        )}
 
         <div className="cp-entete">
           <div>
@@ -163,5 +149,6 @@ export function PageNouveauCompte() {
         </form>
       </div>
     </div>
+    </CadrePage>
   );
 }

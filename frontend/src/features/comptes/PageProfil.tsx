@@ -6,7 +6,7 @@ import { ErreurApi } from '@/services/api';
 import { changerLangue, changerMotDePasse, lireProfil } from '@/services/profilService';
 import type { Profil } from '@/services/profilService';
 import { useAuth } from '@/shared/auth';
-import { BarreNavigation, Champ } from '@/shared/ui';
+import { CadrePage, Champ } from '@/shared/ui';
 import './profil.css';
 
 type Message = { type: 'succes' | 'erreur'; texte: string } | null;
@@ -18,7 +18,7 @@ function initiales(prenom: string, nom: string) {
 /** Tâche 1.11 : « Mon profil », d'après la maquette Figma « m1-profil-fr ». */
 export function PageProfil() {
   const { t, i18n } = useTranslation();
-  const { utilisateur, deconnecter } = useAuth();
+  const { deconnecter } = useAuth();
   const navigate = useNavigate();
   const [profil, setProfil] = useState<Profil | null>(null);
   const [erreurChargement, setErreurChargement] = useState(false);
@@ -83,16 +83,9 @@ export function PageProfil() {
     : vide;
 
   return (
+    <CadrePage>
     <div className="pf-page">
-      <span className="pf-lumiere" aria-hidden="true" />
       <div className="pf-conteneur">
-        {utilisateur && (
-          <BarreNavigation
-            role={utilisateur.role}
-            nom={`${utilisateur.prenom} ${utilisateur.nom}`}
-            onDeconnexion={() => void seDeconnecter()}
-          />
-        )}
 
         {erreurChargement && (
           <p className="pf-message pf-message--erreur" role="alert">
@@ -205,5 +198,6 @@ export function PageProfil() {
         )}
       </div>
     </div>
+    </CadrePage>
   );
 }

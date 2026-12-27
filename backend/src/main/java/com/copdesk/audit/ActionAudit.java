@@ -17,6 +17,22 @@ public final class ActionAudit {
     public static final String COMPTE_ACTIVE = "COMPTE_ACTIVE";
     public static final String COMPTE_DESACTIVE = "COMPTE_DESACTIVE";
 
+    // Modules métier
+    public static final String COMMISSARIAT_MODIFIE = "COMMISSARIAT_MODIFIE";
+    public static final String EMPLOYE_CREE = "EMPLOYE_CREE";
+    public static final String EMPLOYE_MODIFIE = "EMPLOYE_MODIFIE";
+    public static final String EMPLOYE_SUPPRIME = "EMPLOYE_SUPPRIME";
+    public static final String PERSONNE_CREEE = "PERSONNE_CREEE";
+    public static final String PERSONNE_MODIFIEE = "PERSONNE_MODIFIEE";
+    public static final String PERSONNE_LIEE = "PERSONNE_LIEE";
+    public static final String AFFAIRE_CREEE = "AFFAIRE_CREEE";
+    public static final String AFFAIRE_AFFECTEE = "AFFAIRE_AFFECTEE";
+    public static final String AFFAIRE_CLOTUREE = "AFFAIRE_CLOTUREE";
+    public static final String AFFAIRE_ARCHIVEE = "AFFAIRE_ARCHIVEE";
+    public static final String PROCEDURE_AJOUTEE = "PROCEDURE_AJOUTEE";
+    public static final String DEMANDE_ENVOYEE = "DEMANDE_ENVOYEE";
+    public static final String DEMANDE_TRAITEE = "DEMANDE_TRAITEE";
+
     private ActionAudit() {
     }
 }

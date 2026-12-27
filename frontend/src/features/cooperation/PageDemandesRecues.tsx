@@ -10,15 +10,13 @@ import type { Demande, DepartementDuCommissariat } from '@/services/cooperationS
 import { FenetreDepartements } from './FenetreDepartements';
 import { FenetreRefus } from './FenetreRefus';
 import { ListeDemandes } from './ListeDemandes';
-import { useCommissariatActuel } from './useCommissariatActuel';
 import { useDemandes } from './useDemandes';
 import './cooperation.css';
 
 /** Demandes reçues des autres commissariats : réponse (5.9) et départements impliqués (5.10). */
 export function PageDemandesRecues() {
   const { t } = useTranslation();
-  const { commissariatId, changer } = useCommissariatActuel();
-  const { demandes, chargement, erreur, remplacer } = useDemandes(commissariatId, 'RECUE');
+  const { demandes, chargement, erreur, remplacer } = useDemandes('RECUE');
   const [aAccepter, setAAccepter] = useState<Demande | null>(null);
   const [aRefuser, setARefuser] = useState<Demande | null>(null);
   const [pourDepartements, setPourDepartements] = useState<Demande | null>(null);
@@ -41,9 +39,8 @@ export function PageDemandesRecues() {
   };
 
   const ouvrirDepartements = async (demande: Demande) => {
-    if (commissariatId === null) return;
     try {
-      setDepartements(await listerDepartementsDuCommissariat(commissariatId));
+      setDepartements(await listerDepartementsDuCommissariat());
       setPourDepartements(demande);
     } catch {
       setMessage({ texte: t('cooperation.erreurAction'), erreur: true });
@@ -56,11 +53,6 @@ export function PageDemandesRecues() {
       demandes={demandes}
       chargement={chargement}
       erreur={erreur}
-      commissariatId={commissariatId}
-      onChangerCommissariat={(id) => {
-        setMessage(null);
-        changer(id);
-      }}
       actions={(d) => (
         <div className="cooperation__actions">
           {d.statut === 'EN_ATTENTE' && (
@@ -96,22 +88,22 @@ export function PageDemandesRecues() {
             : ''
         }
         onConfirmer={() => {
-          if (!aAccepter || commissariatId === null) return;
+          if (!aAccepter) return;
           setAAccepter(null);
-          void executer(repondreDemande(commissariatId, aAccepter.id, true), (d) =>
+          void executer(repondreDemande(aAccepter.id, true), (d) =>
             t('cooperation.reponse.acceptee', { reference: d.reference }),
           );
         }}
         onAnnuler={fermerAcceptation}
       />
 
-      {aRefuser && commissariatId !== null && (
+      {aRefuser && (
         <FenetreRefus
           key={aRefuser.id}
           reference={aRefuser.reference}
           onRefuser={(motif) => {
             setARefuser(null);
-            void executer(repondreDemande(commissariatId, aRefuser.id, false, motif), (d) =>
+            void executer(repondreDemande(aRefuser.id, false, motif), (d) =>
               t('cooperation.reponse.refusee', { reference: d.reference }),
             );
           }}
@@ -119,7 +111,7 @@ export function PageDemandesRecues() {
         />
       )}
 
-      {pourDepartements && commissariatId !== null && (
+      {pourDepartements && (
         <FenetreDepartements
           key={pourDepartements.id}
           reference={pourDepartements.reference}
@@ -127,7 +119,7 @@ export function PageDemandesRecues() {
           dejaChoisis={pourDepartements.departements}
           onValider={(ids) => {
             setPourDepartements(null);
-            void executer(choisirDepartements(commissariatId, pourDepartements.id, ids), (d) =>
+            void executer(choisirDepartements(pourDepartements.id, ids), (d) =>
               t('cooperation.departements.enregistres', { reference: d.reference }),
             );
           }}

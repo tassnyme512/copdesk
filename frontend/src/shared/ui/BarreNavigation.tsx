@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import type { RoleCompte } from '@/shared/constants/enums';
 import logo from './logo.png';
 import { MENUS } from './menus';
+import { useAuth } from '@/shared/auth';
 import './ui.css';
 
 interface BarreNavigationProps {
-  role: RoleCompte;
+  role?: RoleCompte;
   /** Nom de l'utilisateur connecté (tâche 1.6). Sans lui, la barre affiche seulement le rôle. */
   nom?: string;
   /** Appelé par le bouton « Déconnexion » (POST /api/auth/deconnexion, tâche 1.4). */
-  onDeconnexion: () => void;
+  onDeconnexion?: () => void;
 }
 
 const LANGUES = [
@@ -25,7 +26,11 @@ function initiales(nom: string) {
 }
 
 /** Barre du haut, comme sur la maquette : logo, menu selon le rôle, FR / AR, utilisateur et déconnexion. */
-export function BarreNavigation({ role, nom, onDeconnexion }: BarreNavigationProps) {
+export function BarreNavigation(props: BarreNavigationProps) {
+  const { utilisateur, deconnecter } = useAuth();
+  const role = utilisateur?.role ?? props.role ?? 'OFFICIER';
+  const nom = utilisateur ? `${utilisateur.prenom} ${utilisateur.nom}` : props.nom;
+  const onDeconnexion = () => void deconnecter();
   const { t, i18n } = useTranslation();
 
   return (

@@ -315,3 +315,31 @@
     padding-block-start: 0;
   }
 }
+
+/* Même charte que les écrans internes : fond, largeur, titres et bouton. */
+:root .connexion {
+  --verre: rgb(255 255 255 / 6%);
+  --panneau:
+    linear-gradient(180deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 4%)), rgb(10 19 36 / 38%);
+
+  min-height: 100vh;
+  padding-block-end: 24px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 43% 45% at 20% 25%, rgb(61 139 255 / 36%), transparent),
+    radial-gradient(ellipse 40% 42% at 85% 80%, rgb(255 59 78 / 22%), transparent), var(--fond);
+}
+:root .connexion__lumiere { border-radius: 3px; box-shadow: none; }
+:root .connexion { padding: 20px 60px 24px; }
+:root .connexion__barre { height: auto; min-height: 80px; margin-block-start: 0; padding: 6px 28px; background: var(--panneau); }
+:root .connexion__embleme { width: 34px; height: auto; }
+:root .connexion__contenu { margin-block-start: 32px; }
+:root .connexion__presentation { padding-block-start: 90px; }
+:root .connexion__titre { text-transform: uppercase; line-height: 70px; }
+:root .connexion__panneau .connexion__bouton { height: auto; padding: 12px 18px; border-radius: var(--rayon); background: var(--principal); color: #fff; font: inherit; font-size: 14px; font-weight: 600; text-transform: none; }
+@media (width < 1000px) {
+  :root .connexion { padding-inline: 16px; }
+  :root .connexion__presentation { padding-block-start: 0; }
+}
+:root .connexion__langue { color: var(--texte-discret); }
+:root .connexion__langue[aria-pressed='true'] { color: var(--principal-clair); text-decoration: underline; text-underline-offset: 6px; }

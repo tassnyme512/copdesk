@@ -19,6 +19,24 @@ public interface ImplicationRepository extends JpaRepository<Implication, Long> 
             """, nativeQuery = true)
     List<AffaireLieeLigne> trouverAffairesDe(@Param("personneId") Long personneId);
 
+    @Query(value = """
+            SELECT p.id AS id, p.prenom || ' ' || p.nom AS nom, i.role AS role,
+                   i.date_implication AS date, i.remarque AS remarque
+            FROM implication i
+            JOIN personne p ON p.id = i.personne_id
+            WHERE i.affaire_id = :affaireId
+            ORDER BY p.nom
+            """, nativeQuery = true)
+    List<PersonneLieeLigne> trouverPersonnesDe(@Param("affaireId") Long affaireId);
+
+    interface PersonneLieeLigne {
+        Long getId();
+        String getNom();
+        String getRole();
+        java.time.LocalDate getDate();
+        String getRemarque();
+    }
+
     interface AffaireLieeLigne {
         String getReference();
         String getDescription();
