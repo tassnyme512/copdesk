@@ -55,6 +55,14 @@ public class ProcedureService {
         return ProcedureResume.depuis(repository.save(procedure));
     }
 
+    /** Toutes les procédures d'une affaire, de la plus ancienne à la plus récente. */
+    public List<ProcedureResume> historique(Long affaireId) {
+        Affaire affaire = affaires.trouver(affaireId);
+        return repository.findByAffaireIdOrderByDateProcedureAscIdAsc(affaire.getId()).stream()
+                .map(ProcedureResume::depuis)
+                .toList();
+    }
+
     /** Les personnes que l'officier peut choisir dans le formulaire. */
     public List<PersonneAffaire> personnes(Long affaireId) {
         return repository.personnesDe(affaires.trouver(affaireId).getId());
