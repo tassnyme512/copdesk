@@ -101,4 +101,11 @@ public class AffaireController {
     public AffaireDetail consulter(@PathVariable Long id) {
         return service.consulter(id);
     }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
+    public AffaireDetail creer(@Valid @RequestBody NouvelleAffaire demande) {
+        return service.creer(demande);
+    }
 }

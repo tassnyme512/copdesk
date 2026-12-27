@@ -15,6 +15,8 @@ public interface AffaireRepository extends JpaRepository<Affaire, Long> {
     /** Les affaires du département dirigé par ce chef. */
     List<Affaire> findByDepartement_ChefDepartement_Id(Long chefId, Sort tri);
 
+    boolean existsByReference(String reference);
+
     /** Les affaires du commissariat dirigé par ce chef. En SQL, car Commissariat n'a pas de champ « chef ». */
     @Query(value = """
             SELECT a.* FROM affaire a

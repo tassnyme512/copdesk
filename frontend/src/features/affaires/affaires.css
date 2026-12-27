@@ -429,6 +429,18 @@
   cursor: pointer;
 }
 
+.af-bouton--or {
+  border-color: transparent;
+  background: linear-gradient(180deg, #f0cf62, #cfa42f);
+  color: var(--sur-couleur);
+}
+
+.af-bouton--principal {
+  border-color: transparent;
+  background: var(--principal);
+  color: var(--sur-couleur);
+}
+
 .af-bouton:lang(ar) {
   font-family: 'Tajawal', sans-serif;
   font-size: 18px;
@@ -437,6 +449,42 @@
 .af-bouton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ---------- Formulaires ---------- */
+.af-formulaire {
+  display: grid;
+  gap: 14px;
+  max-width: 800px;
+  margin-block-start: 20px;
+}
+
+.af-formulaire .champ__titre {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.af-formulaire :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.af-formulaire textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.af-formulaire option {
+  background: var(--surface);
+}
+
+.af-formulaire .af-bouton--principal {
+  flex: 1;
+}
+
+.af-erreur {
+  margin: 0;
+  color: var(--danger-clair);
 }
 
 /* ---------- Détail d'une affaire ---------- */
