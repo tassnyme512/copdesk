@@ -92,7 +92,22 @@
       "ROLE_MODIFIE": "تغيير الدور",
       "COMPTE_ACTIVE": "تفعيل حساب",
       "COMPTE_DESACTIVE": "تعطيل حساب",
-      "COMMISSARIAT_MODIFIE": "تعديل المركز"
+      "COMMISSARIAT_MODIFIE": "تعديل المركز",
+      "EMPLOYE_CREE": "إضافة موظف",
+      "EMPLOYE_MODIFIE": "تعديل موظف",
+      "EMPLOYE_SUPPRIME": "حذف موظف",
+      "PERSONNE_CREEE": "إضافة شخص",
+      "PERSONNE_MODIFIEE": "تعديل شخص",
+      "PERSONNE_LIEE": "ربط شخص بقضية",
+      "AFFAIRE_CREEE": "إنشاء قضية",
+      "AFFAIRE_AFFECTEE": "إسناد قضية",
+      "AFFAIRE_CLOTUREE": "إغلاق قضية",
+      "AFFAIRE_ARCHIVEE": "أرشفة قضية",
+      "PROCEDURE_AJOUTEE": "إضافة إجراء",
+      "DEMANDE_ENVOYEE": "إرسال طلب تعاون",
+      "DEMANDE_ACCEPTEE": "قبول طلب تعاون",
+      "DEMANDE_REFUSEE": "رفض طلب تعاون",
+      "DEPARTEMENTS_CHOISIS": "اختيار المصالح المعنية"
     }
   },
   "profil": {
