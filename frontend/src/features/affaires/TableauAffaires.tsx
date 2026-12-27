@@ -2,6 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { Affaire } from '@/services/affairesService';
 import { PastilleStatut } from '@/shared/ui';
+import { afficherDate } from './dates';
+import { IconeArchive, IconeCrayon, IconeOeil, IconePersonnes } from './Icones';
+
+/** Les écrans derrière ces boutons n'existent pas encore : ils restent désactivés. */
+const ACTIONS = [
+  { cle: 'modifier', Icone: IconeCrayon },
+  { cle: 'personnes', Icone: IconePersonnes }, // lot 4
+  { cle: 'archiver', Icone: IconeArchive }, // tâche 3.12
+] as const;
 import { Link } from 'react-router';
 import { IconeOeil } from './Icones';
 
@@ -64,6 +73,18 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
                   >
                     <IconeOeil />
                   </Link>
+                  {ACTIONS.map(({ cle, Icone }) => (
+                    <button
+                      key={cle}
+                      type="button"
+                      disabled
+                      className={`af-action af-action--${cle}`}
+                      aria-label={`${t(`affaires.actions.${cle}`)} ${a.reference}`}
+                      title={t('affaires.actions.bientot', { action: t(`affaires.actions.${cle}`) })}
+                    >
+                      <Icone />
+                    </button>
+                  ))}
                 </div>
               </td>
             </tr>
