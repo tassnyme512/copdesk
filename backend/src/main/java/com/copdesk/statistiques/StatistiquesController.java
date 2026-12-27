@@ -1,12 +1,14 @@
 package com.copdesk.statistiques;
 
-import java.util.Map;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/statistiques")
+@PreAuthorize("hasRole('ADMINISTRATEUR')")
 public class StatistiquesController {
 
     private final StatistiquesService service;
@@ -16,7 +18,7 @@ public class StatistiquesController {
     }
 
     @GetMapping
-    public Map<String, Long> consulter() {
+    public StatistiquesService.Statistiques consulter() {
         return service.consulter();
     }
 }

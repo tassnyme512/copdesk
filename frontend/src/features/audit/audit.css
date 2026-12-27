@@ -1,0 +1,225 @@
+/* Journal d'audit : mesures et couleurs de la maquette Figma « m1-audit-fr » (cadre de 1440 px). */
+
+.au-page {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28px 60px 48px;
+  background:
+    radial-gradient(500px 400px at 350px 250px, rgb(61 139 255 / 18%), transparent 70%),
+    radial-gradient(400px 350px at 1200px 730px, rgb(255 59 78 / 10%), transparent 70%),
+    #04070d;
+  color: var(--texte);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+[dir='rtl'] .au-page {
+  font-family: 'Tajawal', system-ui, sans-serif;
+}
+
+.au-lumiere {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: 320px;
+  height: 6px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--danger) 50%, var(--principal) 50%);
+}
+
+[dir='rtl'] .au-lumiere {
+  transform: translateX(50%);
+}
+
+.au-conteneur {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.au-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-block-start: 18px;
+}
+
+.au-titre {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: uppercase;
+}
+
+.au-sous-titre {
+  margin: 8px 0 0;
+  color: var(--texte-discret);
+  font-size: 15px;
+}
+
+.au-bouton-or {
+  width: 200px;
+  height: 52px;
+  margin-block-start: 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f0ce62, #cda32e);
+  color: var(--sur-couleur);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.au-bouton-or:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.au-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-block-start: 12px;
+}
+
+.au-champ {
+  width: 260px;
+  height: 52px;
+  box-sizing: border-box;
+  padding-inline: 20px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 6%);
+  color: var(--texte);
+  font: inherit;
+  font-size: 15px;
+}
+
+.au-champ--recherche {
+  width: 480px;
+}
+
+.au-champ::placeholder {
+  color: var(--texte-discret);
+}
+
+.au-champ option {
+  background: #0a1324;
+  color: var(--texte);
+}
+
+.au-champ:focus-visible,
+.au-bouton-or:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.au-panneau {
+  margin-block-start: 10px;
+  padding: 22px 28px 24px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 22px;
+  background:
+    linear-gradient(157deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 4%) 71%),
+    rgb(10 19 36 / 38%);
+  backdrop-filter: blur(12px);
+}
+
+.au-panneau__titre {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.au-table {
+  width: 100%;
+  margin-block-start: 22px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.au-table th {
+  height: 32px;
+  padding: 0 12px 0 0;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  color: var(--texte-discret);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: start;
+}
+
+/* Colonnes de la maquette : 192, 210, 250, 320 px, le reste pour le résultat. */
+.au-table th:nth-child(1) { width: 15%; }
+.au-table th:nth-child(2) { width: 17%; }
+.au-table th:nth-child(3) { width: 20%; }
+.au-table th:nth-child(4) { width: 33%; }
+
+.au-table td {
+  height: 46px;
+  padding: 0 12px 0 0;
+  border-block-end: 1px solid rgb(255 255 255 / 6%);
+}
+
+.au-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.au-date {
+  white-space: nowrap;
+}
+
+.au-details,
+.au-discret {
+  color: var(--texte-discret);
+}
+
+.au-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.au-badge--reussie {
+  background: rgb(107 166 245 / 20%);
+  color: var(--principal-clair);
+}
+
+.au-badge--echec {
+  background: rgb(255 59 78 / 18%);
+  color: #ff8a96;
+}
+
+.au-pied,
+.au-message {
+  margin: 16px 0 0;
+  color: var(--texte-discret);
+  font-size: 13px;
+}
+
+@media (width < 1000px) {
+  .au-page {
+    padding-inline: 16px;
+  }
+
+  .au-champ,
+  .au-champ--recherche {
+    width: 100%;
+  }
+
+  .au-panneau {
+    overflow-x: auto;
+  }
+
+  .au-table {
+    min-width: 760px;
+  }
+}
