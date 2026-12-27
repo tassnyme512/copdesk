@@ -258,7 +258,8 @@
       "titre": "Navigation entre les pages",
       "precedente": "Page précédente",
       "suivante": "Page suivante"
-    }
+    },
+    "titreDepartement": "Affaires du département"
   },
   "commun": {
     "confirmer": "Confirmer",

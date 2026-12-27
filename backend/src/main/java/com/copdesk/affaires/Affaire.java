@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.copdesk.departements.Departement;
+import com.copdesk.employes.Officier;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -17,9 +18,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -66,6 +71,7 @@ public class Affaire {
             name = "affaire_officier",
             joinColumns = @JoinColumn(name = "affaire_id"),
             inverseJoinColumns = @JoinColumn(name = "officier_id"))
+    private Set<Officier> officiers = new LinkedHashSet<>();
     private Set<Employe> officiers = new LinkedHashSet<>();
 
     public boolean estConfieeA(Long employeId) {
