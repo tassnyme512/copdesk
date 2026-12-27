@@ -1,23 +1,18 @@
 package com.copdesk.affaires;
 
-import com.copdesk.employes.Officier;
-import com.copdesk.personnes.Personne;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Une plainte, un rapport d'enquête ou une arrestation. « procedure » est un mot réservé en SQL. */
+/** Plainte, arrestation ou enquête rédigée par un officier. */
 @Entity
 @Table(name = "procedure_affaire")
 @Getter
@@ -29,10 +24,10 @@ public class Procedure {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private TypeProcedure type;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 4000)
     private String description;
 
     @Column(name = "date_procedure", nullable = false)
@@ -41,13 +36,10 @@ public class Procedure {
     @Column(name = "affaire_id", nullable = false)
     private Long affaireId;
 
-    /** L'officier qui a rédigé la procédure. */
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "officier_id", nullable = false)
-    private Officier officier;
+    @Column(name = "officier_id", nullable = false)
+    private Long officierId;
 
-    /** Le suspect arrêté ou le plaignant, par exemple ; peut être vide. */
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "personne_id")
-    private Personne personne;
+    /** La personne visée par l'acte (suspect arrêté, plaignant...), facultative. */
+    @Column(name = "personne_id")
+    private Long personneId;
 }

@@ -1,5 +1,10 @@
 package com.copdesk.personnes;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
+import java.time.LocalDate;
+
 import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -15,11 +20,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/personnes")
+@PreAuthorize("hasAnyRole('OFFICIER', 'CHEF_DEPARTEMENT')")
 public class PersonneController {
 
     private final PersonneService service;
 
-    public PersonneController(PersonneService service) {
+    private final AuditService audit;
+
+    public PersonneController(PersonneService service, AuditService audit) {
+        this.audit = audit;
         this.service = service;
     }
 
@@ -49,6 +58,8 @@ public class PersonneController {
         }
         Personne personne = service.creer(
                 requete.nom(), requete.prenom(), requete.cin(), requete.telephone(), requete.adresse());
+        personne = service.completer(personne, requete);
+        audit.enregistrer(ActionAudit.PERSONNE_CREEE, "Personne " + personne.getId() + " enregistrée");
         return ResponseEntity.status(HttpStatus.CREATED).body(personne);
     }
 
@@ -66,7 +77,8 @@ public class PersonneController {
         if (personne.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(personne.get());
+        audit.enregistrer(ActionAudit.PERSONNE_MODIFIEE, "Personne " + id + " modifiée");
+        return ResponseEntity.ok(service.completer(personne.get(), requete));
     }
 
     private String valider(PersonneRequest requete) {
@@ -79,6 +91,8 @@ public class PersonneController {
         return null;
     }
 
-    public record PersonneRequest(String nom, String prenom, String cin, String telephone, String adresse) {
+    public record PersonneRequest(String nom, String prenom, String cin, String telephone, String adresse,
+                                  String type, LocalDate dateNaissance, String nationalite,
+                                  String email, String observations) {
     }
 }
