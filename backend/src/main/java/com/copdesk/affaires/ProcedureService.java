@@ -1,9 +1,13 @@
 package com.copdesk.affaires;
 
 import com.copdesk.affaires.dto.NouvelleProcedure;
+import com.copdesk.affaires.dto.PersonneAffaire;
 import com.copdesk.affaires.dto.ProcedureResume;
 import com.copdesk.employes.Officier;
+import com.copdesk.personnes.PersonneRepository;
+import com.copdesk.personnes.TypePersonne;
 import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +17,17 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProcedureService {
 
     private final ProcedureRepository repository;
+    private final PersonneRepository personnes;
     private final AffaireService affaires;
     private final UtilisateurConnecte utilisateur;
 
     public ProcedureService(
-            ProcedureRepository repository, AffaireService affaires, UtilisateurConnecte utilisateur) {
+            ProcedureRepository repository,
+            PersonneRepository personnes,
+            AffaireService affaires,
+            UtilisateurConnecte utilisateur) {
         this.repository = repository;
+        this.personnes = personnes;
         this.affaires = affaires;
         this.utilisateur = utilisateur;
     }
@@ -27,9 +36,7 @@ public class ProcedureService {
     @Transactional
     public ProcedureResume enregistrer(Long affaireId, NouvelleProcedure demande) {
         Affaire affaire = affaires.trouver(affaireId);
-        if (demande.type() == TypeProcedure.ARRESTATION) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce type de procédure n'est pas encore géré.");
-        }
+        verifierPersonne(affaireId, demande);
 
         // Le premier rapport d'enquête fait passer l'affaire de « Ouverte » à « En enquête ».
         if (demande.type() == TypeProcedure.ENQUETE && affaire.getStatut() == StatutAffaire.OUVERTE) {
@@ -42,6 +49,30 @@ public class ProcedureService {
         procedure.setDateProcedure(LocalDateTime.now());
         procedure.setAffaireId(affaire.getId());
         procedure.setOfficier((Officier) utilisateur.employe()); // le Controller n'accepte que les officiers
+        if (demande.personneId() != null) {
+            procedure.setPersonne(personnes.findById(demande.personneId()).orElseThrow());
+        }
         return ProcedureResume.depuis(repository.save(procedure));
+    }
+
+    /** Les personnes que l'officier peut choisir dans le formulaire. */
+    public List<PersonneAffaire> personnes(Long affaireId) {
+        return repository.personnesDe(affaires.trouver(affaireId).getId());
+    }
+
+    /** La personne choisie doit être liée à l'affaire et, pour une arrestation, y être suspecte. */
+    private void verifierPersonne(Long affaireId, NouvelleProcedure demande) {
+        boolean arrestation = demande.type() == TypeProcedure.ARRESTATION;
+        if (demande.personneId() == null && !arrestation) {
+            return;
+        }
+        boolean valide = repository.personnesDe(affaireId).stream()
+                .filter(personne -> !arrestation || personne.getRole().equals(TypePersonne.SUSPECT.name()))
+                .anyMatch(personne -> personne.getId().equals(demande.personneId()));
+        if (!valide) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, arrestation
+                    ? "Choisissez un suspect de l'affaire."
+                    : "Choisissez une personne de l'affaire.");
+        }
     }
 }

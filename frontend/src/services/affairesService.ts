@@ -1,4 +1,4 @@
-import type { StatutAffaire, TypeProcedure } from '@/shared/constants/enums';
+import type { StatutAffaire, TypePersonne, TypeProcedure } from '@/shared/constants/enums';
 import { api } from './api';
 
 interface AffaireBase {
