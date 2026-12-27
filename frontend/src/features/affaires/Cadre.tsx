@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import type { RoleCompte } from '@/shared/constants/enums';
-import { BarreNavigation } from '@/shared/ui';
+import { CadrePage } from '@/shared/ui';
+import '@/shared/ui/ecrans.css';
 import './affaires.css';
 
 interface CadreProps {
-  role: RoleCompte | null;
   titre: string;
   sousTitre: ReactNode;
   /** Les boutons à côté du titre. */
@@ -12,25 +11,20 @@ interface CadreProps {
   children: ReactNode;
 }
 
-/** Le fond, la barre du haut et le titre, communs à tous les écrans des affaires. */
-export function Cadre({ role, titre, sousTitre, boutons, children }: CadreProps) {
+/** Le cadre commun (lot 5) avec le titre et les boutons des écrans des affaires. */
+export function Cadre({ titre, sousTitre, boutons, children }: CadreProps) {
   return (
-    <div className="af-page">
-      <div className="af-barre-lumineuse" aria-hidden="true" />
-      <div className="af-conteneur">
-        <BarreNavigation role={role ?? 'OFFICIER'} onDeconnexion={() => undefined} />
-
-        <main>
-          <div className="af-entete">
-            <div>
-              <h1 className="af-titre">{titre}</h1>
-              <p className="af-sous-titre">{sousTitre}</p>
-            </div>
-            {boutons && <div className="af-boutons">{boutons}</div>}
+    <CadrePage>
+      <div className="af-page">
+        <div className="af-entete">
+          <div>
+            <h1 className="af-titre">{titre}</h1>
+            <p className="af-sous-titre">{sousTitre}</p>
           </div>
-          {children}
-        </main>
+          {boutons && <div className="af-boutons">{boutons}</div>}
+        </div>
+        {children}
       </div>
-    </div>
+    </CadrePage>
   );
 }

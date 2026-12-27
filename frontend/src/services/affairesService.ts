@@ -11,35 +11,91 @@ interface AffaireBase {
   departement: string | null;
 }
 
-export interface Membre {
+/** Mêmes champs que AffaireResume.java. */
+export interface Affaire extends AffaireBase {
+  /** Prénom et nom des officiers chargés de l'affaire. */
+  officiers: string[];
+}
+
+export const listerAffaires = () => api<Affaire[]>('/affaires');
+
+/** Mêmes champs que OfficierResume.java. */
+export interface OfficierAffaire {
   id: number;
   nom: string;
-  role: string;
+  grade: string;
+}
+
+/** Une personne liée à l'affaire, avec son rôle. « nom » contient le prénom et le nom. */
+export interface PersonneAffaire {
+  id: number;
+  nom: string;
+  role: TypePersonne;
+  date: string;
+  remarque: string | null;
 }
 
 /** Mêmes champs que AffaireDetail.java. */
-export interface DetailAffaire {
-  affaire: Affaire;
-  officiers: Membre[];
-  equipe: Membre[];
-  procedures: { id: number; type: TypeProcedure; description: string; date: string; officier: string | null; personne: string | null }[];
-  personnes: (Membre & { date: string; remarque: string | null })[];
+export interface AffaireDetail extends AffaireBase {
+  createur: string;
+  officiers: OfficierAffaire[];
+  personnes: PersonneAffaire[];
+  /** Ce que la personne connectée a le droit de faire : le serveur décide. */
   peutAffecter: boolean;
   peutTraiter: boolean;
   peutArchiver: boolean;
 }
 
-const json = (method: string, corps?: unknown): RequestInit => ({ method, body: corps ? JSON.stringify(corps) : undefined });
+export const lireAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}`);
 
-export const listerAffaires = () => api<Affaire[]>('/affaires');
-export const lireAffaire = (id: number) => api<DetailAffaire>(`/affaires/${id}`);
-export const creerAffaire = (description: string) => api<Affaire>('/affaires', json('POST', { description }));
-export const affecterOfficiers = (id: number, officierIds: number[]) =>
-  api<void>(`/affaires/${id}/officiers`, json('PUT', { officierIds }));
-export const ajouterProcedure = (id: number, type: TypeProcedure, description: string, personneId: number | null) =>
-  api<void>(`/affaires/${id}/procedures`, json('POST', { type, description, personneId }));
-export const cloturerAffaire = (id: number) => api<void>(`/affaires/${id}/cloture`, json('PUT'));
-export const archiverAffaire = (id: number) => api<void>(`/affaires/${id}/archive`, json('PUT'));
-export const lierPersonne = (affaireId: number, personneId: number, role: string, remarque: string) =>
-  api<number>(`/affaires/${affaireId}/personnes`, json('POST', { personneId, role, remarque }));
-export const suivreOfficiers = () => api<{ officierId: number; officier: string; affaires: Affaire[] }[]>('/affaires/suivi');
+/** Mêmes champs que NouvelleAffaire.java. */
+export interface NouvelleAffaire {
+  reference: string;
+  description: string;
+}
+
+export const creerAffaire = (demande: NouvelleAffaire) =>
+  api<AffaireDetail>('/affaires', { method: 'POST', body: JSON.stringify(demande) });
+
+export const affecterAffaire = (id: number, officierId: number) =>
+  api<AffaireDetail>(`/affaires/${id}/officiers/${officierId}`, { method: 'PUT' });
+
+export const retirerOfficier = (id: number, officierId: number) =>
+  api<AffaireDetail>(`/affaires/${id}/officiers/${officierId}`, { method: 'DELETE' });
+
+/** Mêmes champs que NouvelleProcedure.java. */
+export interface NouvelleProcedure {
+  type: TypeProcedure;
+  description: string;
+  personneId: number | null;
+}
+
+/** Mêmes champs que ProcedureResume.java. */
+export interface Procedure {
+  id: number;
+  type: TypeProcedure;
+  description: string;
+  /** Format « 2026-12-02T09:15:00 ». */
+  dateProcedure: string;
+  officier: string;
+  personne: string | null;
+}
+
+export const enregistrerProcedure = (affaireId: number, demande: NouvelleProcedure) =>
+  api<Procedure>(`/affaires/${affaireId}/procedures`, { method: 'POST', body: JSON.stringify(demande) });
+
+export const listerProcedures = (affaireId: number) => api<Procedure[]>(`/affaires/${affaireId}/procedures`);
+
+export const cloturerAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}/cloture`, { method: 'POST' });
+
+export const archiverAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}/archivage`, { method: 'POST' });
+
+export const lierPersonne = (affaireId: number, personneId: number, role: TypePersonne, remarque: string) =>
+  api<number>(`/affaires/${affaireId}/personnes`, {
+    method: 'POST',
+    body: JSON.stringify({ personneId, role, remarque }),
+  });
+
+/** Pour le chef : les affaires de chaque officier de son département. */
+export const suivreOfficiers = () =>
+  api<{ officierId: number; officier: string; affaires: Affaire[] }[]>('/affaires/suivi');

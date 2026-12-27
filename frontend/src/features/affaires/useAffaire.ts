@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { lireAffaire } from '@/services/affairesService';
 import type { AffaireDetail } from '@/services/affairesService';
@@ -10,16 +10,20 @@ export function useAffaire() {
   const [affaire, setAffaire] = useState<AffaireDetail | null>(null);
   const [erreur, setErreur] = useState('');
 
+  const recharger = useCallback(
+    () => lireAffaire(Number(id)).then(setAffaire),
+    [id],
+  );
+
   useEffect(() => {
-    lireAffaire(Number(id))
-      .then(setAffaire)
+    recharger()
       .catch((e) => {
         const statut = e instanceof ErreurApi ? e.statut : 0;
         if (statut === 403) setErreur('affaires.detail.interdite');
         else if (statut === 404) setErreur('affaires.detail.introuvable');
         else setErreur('affaires.detail.erreur');
       });
-  }, [id]);
+  }, [recharger]);
 
-  return { affaire, setAffaire, erreur };
+  return { affaire, setAffaire, recharger, erreur };
 }

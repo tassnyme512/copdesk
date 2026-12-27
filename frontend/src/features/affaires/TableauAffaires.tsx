@@ -3,15 +3,7 @@ import { Link } from 'react-router';
 import type { Affaire } from '@/services/affairesService';
 import { PastilleStatut } from '@/shared/ui';
 import { afficherDate } from './dates';
-import { IconeArchive, IconeCrayon, IconeOeil, IconePersonnes } from './Icones';
-
-/** Les écrans derrière ces boutons n'existent pas encore : ils restent désactivés. */
-const ACTIONS = [
-  { cle: 'modifier', Icone: IconeCrayon },
-  { cle: 'personnes', Icone: IconePersonnes }, // lot 4
-] as const;
-import { Link } from 'react-router';
-import { IconeOeil } from './Icones';
+import { IconeArchive, IconeOeil } from './Icones';
 
 interface TableauAffairesProps {
   affaires: Affaire[];
@@ -75,25 +67,13 @@ export function TableauAffaires({ affaires, avecOfficiers, onArchiver }: Tableau
               <td>
                 <div className="af-actions">
                   <Link
-                    className="af-action af-action--voir"
                     to={`/affaires/${a.id}`}
+                    className="af-action af-action--voir"
                     aria-label={`${t('affaires.actions.voir')} ${a.reference}`}
                     title={t('affaires.actions.voir')}
                   >
                     <IconeOeil />
                   </Link>
-                  {ACTIONS.map(({ cle, Icone }) => (
-                    <button
-                      key={cle}
-                      type="button"
-                      disabled
-                      className={`af-action af-action--${cle}`}
-                      aria-label={`${t(`affaires.actions.${cle}`)} ${a.reference}`}
-                      title={t('affaires.actions.bientot', { action: t(`affaires.actions.${cle}`) })}
-                    >
-                      <Icone />
-                    </button>
-                  ))}
                   {onArchiver && (
                     <button
                       type="button"

@@ -6,13 +6,11 @@ import { creerAffaire } from '@/services/affairesService';
 import { ErreurApi } from '@/services/api';
 import { Champ } from '@/shared/ui';
 import { Cadre } from './Cadre';
-import { useRole } from './useRole';
 import { ZoneTexte } from './ZoneTexte';
 
 /** Le chef de département crée une affaire. Le statut, la date et le département sont remplis par le serveur. */
 export function PageNouvelleAffaire() {
   const { t } = useTranslation();
-  const role = useRole();
   const navigate = useNavigate();
 
   const [reference, setReference] = useState('');
@@ -42,7 +40,7 @@ export function PageNouvelleAffaire() {
     verifie && valeur.trim() === '' ? t('affaires.formulaire.obligatoire') : undefined;
 
   return (
-    <Cadre role={role} titre={t('affaires.nouvelle.titre')} sousTitre={t('affaires.nouvelle.sousTitre')}>
+    <Cadre titre={t('affaires.nouvelle.titre')} sousTitre={t('affaires.nouvelle.sousTitre')}>
       <form className="af-panneau af-formulaire" onSubmit={enregistrer} noValidate>
         <Champ
           titre={t('affaires.colonnes.reference')}

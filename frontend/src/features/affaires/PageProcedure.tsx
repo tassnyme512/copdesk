@@ -1,24 +1,20 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
-import { enregistrerProcedure, listerPersonnesAffaire } from '@/services/affairesService';
-import type { PersonneAffaire } from '@/services/affairesService';
+import { enregistrerProcedure } from '@/services/affairesService';
 import type { TypeProcedure } from '@/shared/constants/enums';
 import { Cadre } from './Cadre';
 import { useAffaire } from './useAffaire';
-import { useRole } from './useRole';
 import { ZoneTexte } from './ZoneTexte';
 
 /** Un seul formulaire pour les procédures : seuls les textes changent selon le type. */
 export function PageProcedure({ type }: { type: TypeProcedure }) {
   const { t } = useTranslation();
-  const role = useRole();
   const navigate = useNavigate();
   const { affaire, erreur } = useAffaire();
 
   const idPersonne = useId();
-  const [personnes, setPersonnes] = useState<PersonneAffaire[]>([]);
   const [personneId, setPersonneId] = useState('');
   const [description, setDescription] = useState('');
   const [verifie, setVerifie] = useState(false);
@@ -27,14 +23,7 @@ export function PageProcedure({ type }: { type: TypeProcedure }) {
 
   /** Pour une arrestation, le choix est obligatoire et limité aux suspects. */
   const arrestation = type === 'ARRESTATION';
-  const affaireId = affaire?.id;
-
-  useEffect(() => {
-    if (!affaireId) return;
-    listerPersonnesAffaire(affaireId)
-      .then((liste) => setPersonnes(arrestation ? liste.filter((p) => p.role === 'SUSPECT') : liste))
-      .catch(() => setEchec(true));
-  }, [affaireId, arrestation]);
+  const personnes = (affaire?.personnes ?? []).filter((p) => !arrestation || p.role === 'SUSPECT');
 
   const enregistrer = (e: FormEvent) => {
     e.preventDefault();
@@ -53,7 +42,6 @@ export function PageProcedure({ type }: { type: TypeProcedure }) {
 
   return (
     <Cadre
-      role={role}
       titre={t(`affaires.procedures.${type}.titre`)}
       sousTitre={
         affaire && (
@@ -84,7 +72,7 @@ export function PageProcedure({ type }: { type: TypeProcedure }) {
               <option value="">{t(arrestation ? 'affaires.procedures.choisir' : 'affaires.procedures.aucune')}</option>
               {personnes.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.prenom} {p.nom} ({t(`personnesImpliquees.roles.${p.role}`)})
+                  {p.nom} ({t(`app.rolesPersonne.${p.role}`)})
                 </option>
               ))}
             </select>

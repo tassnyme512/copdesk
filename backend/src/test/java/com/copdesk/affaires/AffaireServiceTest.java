@@ -3,20 +3,27 @@ package com.copdesk.affaires;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.affaires.dto.NouvelleAffaire;
 import com.copdesk.affaires.dto.OfficierResume;
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
+import com.copdesk.auth.Acces;
+import com.copdesk.comptes.Compte;
+import com.copdesk.comptes.RoleCompte;
 import com.copdesk.departements.Departement;
-import com.copdesk.departements.DepartementRepository;
 import com.copdesk.employes.ChefDepartement;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
+import com.copdesk.personnes.ImplicationRepository;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,173 +32,181 @@ import org.springframework.web.server.ResponseStatusException;
 
 class AffaireServiceTest {
 
+    private static final String LOGIN = "moi";
+
     private AffaireRepository repository;
     private EmployeRepository employes;
-    private DepartementRepository departements;
-    private UtilisateurConnecte utilisateur;
+    private Acces acces;
+    private AuditService audit;
     private AffaireService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(AffaireRepository.class);
         employes = mock(EmployeRepository.class);
-        departements = mock(DepartementRepository.class);
-        utilisateur = mock(UtilisateurConnecte.class);
-        service = new AffaireService(repository, employes, departements, utilisateur);
+        acces = mock(Acces.class);
+        audit = mock(AuditService.class);
+        service = new AffaireService(repository, employes, mock(ImplicationRepository.class), acces, audit);
     }
 
     @Test
     void unOfficierVoitSeulementLesAffairesQuiLuiSontConfiees() {
-        connecter(new Officier(), 4L);
-        when(repository.findByOfficiers_Id(eq(4L), any())).thenReturn(List.of(affaire(2L)));
+        Employe officier = connecter(new Officier(), 4L, 10L);
+        Affaire confiee = affaire(2L, 10L);
+        confiee.getOfficiers().add(officier);
+        List<Affaire> toutes = List.of(affaire(1L, 10L), confiee);
+        when(repository.findAllByOrderByDateCreationDescIdDesc()).thenReturn(toutes);
 
-        assertThat(service.lister()).extracting(AffaireResume::id).containsExactly(2L);
+        assertThat(service.lister(LOGIN)).extracting(AffaireResume::id).containsExactly(2L);
     }
 
     @Test
     void unChefVoitLesAffairesDeSonDepartement() {
-        connecter(new ChefDepartement(), 3L);
-        when(repository.findByDepartement_ChefDepartement_Id(eq(3L), any()))
-                .thenReturn(List.of(affaire(1L), affaire(2L)));
+        connecter(new ChefDepartement(), 3L, 10L);
+        List<Affaire> toutes = List.of(affaire(1L, 10L), affaire(2L, 10L), affaire(3L, 20L));
+        when(repository.findAllByOrderByDateCreationDescIdDesc()).thenReturn(toutes);
 
-        assertThat(service.lister()).extracting(AffaireResume::id).containsExactly(1L, 2L);
+        assertThat(service.lister(LOGIN)).extracting(AffaireResume::id).containsExactly(1L, 2L);
     }
 
     @Test
     void unOfficierNePeutPasOuvrirLAffaireDUnAutre() {
-        connecter(new Officier(), 4L);
-        when(repository.existsById(1L)).thenReturn(true);
-        when(repository.findByOfficiers_Id(eq(4L), any())).thenReturn(List.of(affaire(2L)));
+        connecter(new Officier(), 4L, 10L);
+        affaire(1L, 10L);
 
-        assertThatThrownBy(() -> service.consulter(1L))
+        assertThatThrownBy(() -> service.consulter(1L, LOGIN))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("403");
     }
 
     @Test
     void uneNouvelleAffaireEstOuverteDansLeDepartementDuChef() {
-        ChefDepartement chef = new ChefDepartement();
-        connecter(chef, 3L);
-        Departement departement = new Departement();
-        departement.setNom("Police judiciaire");
-        when(departements.findByChefDepartement_Id(3L)).thenReturn(Optional.of(departement));
-        when(employes.findById(3L)).thenReturn(Optional.of(chef));
-        when(repository.save(any(Affaire.class))).thenAnswer(appel -> appel.getArgument(0));
+        connecter(new ChefDepartement(), 3L, 10L);
 
-        AffaireDetail affaire = service.creer(new NouvelleAffaire(" PV-2026-050 ", "Vol"));
+        AffaireDetail affaire = service.creer(new NouvelleAffaire(" PV-2026-050 ", "Vol"), LOGIN);
 
         assertThat(affaire.reference()).isEqualTo("PV-2026-050");
         assertThat(affaire.statut()).isEqualTo(StatutAffaire.OUVERTE);
-        assertThat(affaire.departement()).isEqualTo("Police judiciaire");
+        assertThat(affaire.departement()).isEqualTo("Département 10");
+        verify(audit).enregistrer(any(), anyString());
     }
 
     @Test
     void uneReferenceDejaUtiliseeEstRefusee() {
-        connecter(new ChefDepartement(), 3L);
-        when(departements.findByChefDepartement_Id(3L)).thenReturn(Optional.of(new Departement()));
+        connecter(new ChefDepartement(), 3L, 10L);
         when(repository.existsByReference("PV-2026-001")).thenReturn(true);
 
-        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("PV-2026-001", "Vol")))
+        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("PV-2026-001", "Vol"), LOGIN))
                 .hasMessageContaining("409");
     }
 
     @Test
-    void leChefConfieUneAffaireAUnOfficierDeSonDepartement() {
-        Officier officier = preparerAffectation(10L);
+    void leChefConfieUneAffairePuisLaRetire() {
+        connecter(new ChefDepartement(), 3L, 10L);
+        affaire(1L, 10L);
+        employe(new Officier(), 4L, 10L);
 
-        AffaireDetail affaire = service.affecter(1L, officier.getId());
-
-        assertThat(affaire.officiers()).extracting(OfficierResume::id).containsExactly(4L);
+        assertThat(service.affecter(1L, 4L, LOGIN).officiers()).extracting(OfficierResume::id).containsExactly(4L);
+        assertThat(service.retirer(1L, 4L, LOGIN).officiers()).isEmpty();
     }
 
     @Test
     void unOfficierDUnAutreDepartementEstRefuse() {
-        Officier officier = preparerAffectation(20L);
+        connecter(new ChefDepartement(), 3L, 10L);
+        affaire(1L, 10L);
+        employe(new Officier(), 4L, 20L);
 
-        assertThatThrownBy(() -> service.affecter(1L, officier.getId())).hasMessageContaining("400");
+        assertThatThrownBy(() -> service.affecter(1L, 4L, LOGIN)).hasMessageContaining("400");
+    }
+
+    @Test
+    void uneAffaireClotureeNePeutPlusEtreAffectee() {
+        connecter(new ChefDepartement(), 3L, 10L);
+        affaire(1L, 10L).setStatut(StatutAffaire.CLOTUREE);
+        employe(new Officier(), 4L, 10L);
+
+        assertThatThrownBy(() -> service.affecter(1L, 4L, LOGIN)).hasMessageContaining("409");
     }
 
     @Test
     void uneAffaireEnEnquetePeutEtreCloturee() {
         preparerAffaireDUnOfficier(StatutAffaire.EN_ENQUETE);
 
-        assertThat(service.cloturer(1L).statut()).isEqualTo(StatutAffaire.CLOTUREE);
+        assertThat(service.cloturer(1L, LOGIN).statut()).isEqualTo(StatutAffaire.CLOTUREE);
+        verify(audit).enregistrer(eq(ActionAudit.AFFAIRE_CLOTUREE), anyString());
     }
 
     @Test
     void uneAffaireClotureeNePeutPasEtreClotureeDeuxFois() {
         preparerAffaireDUnOfficier(StatutAffaire.CLOTUREE);
 
-        assertThatThrownBy(() -> service.cloturer(1L)).hasMessageContaining("409");
+        assertThatThrownBy(() -> service.cloturer(1L, LOGIN)).hasMessageContaining("409");
     }
 
     @Test
-    void uneAffaireClotureeNePeutPlusEtreModifiee() {
-        Affaire affaire = affaire(1L);
-        affaire.setStatut(StatutAffaire.CLOTUREE);
-
-        assertThatThrownBy(() -> service.verifierNonCloturee(affaire)).hasMessageContaining("409");
-    }
-
-    @Test
-    void uneAffaireClotureePeutEtreArchivee() {
+    void lOfficierArchiveUneAffaireCloturee() {
         preparerAffaireDUnOfficier(StatutAffaire.CLOTUREE);
 
-        assertThat(service.archiver(1L).statut()).isEqualTo(StatutAffaire.ARCHIVEE);
+        assertThat(service.archiver(1L, LOGIN).statut()).isEqualTo(StatutAffaire.ARCHIVEE);
+    }
+
+    @Test
+    void leChefArchiveAussiUneAffaireCloturee() {
+        connecter(new ChefDepartement(), 3L, 10L);
+        affaire(1L, 10L).setStatut(StatutAffaire.CLOTUREE);
+
+        assertThat(service.archiver(1L, LOGIN).statut()).isEqualTo(StatutAffaire.ARCHIVEE);
     }
 
     @Test
     void uneAffaireOuverteNePeutPasEtreArchivee() {
         preparerAffaireDUnOfficier(StatutAffaire.OUVERTE);
 
-        assertThatThrownBy(() -> service.archiver(1L)).hasMessageContaining("409");
+        assertThatThrownBy(() -> service.archiver(1L, LOGIN)).hasMessageContaining("409");
     }
 
     private void preparerAffaireDUnOfficier(StatutAffaire statut) {
-        connecter(new Officier(), 4L);
-        Affaire affaire = affaire(1L);
+        Employe officier = connecter(new Officier(), 4L, 10L);
+        Affaire affaire = affaire(1L, 10L);
         affaire.setStatut(statut);
-        affaire.setCreateurId(3L);
-        when(repository.existsById(1L)).thenReturn(true);
-        when(repository.findByOfficiers_Id(eq(4L), any())).thenReturn(List.of(affaire));
-        when(repository.save(affaire)).thenReturn(affaire);
-        when(employes.findById(3L)).thenReturn(Optional.of(new ChefDepartement()));
+        affaire.getOfficiers().add(officier);
     }
 
-    /** Un chef, son affaire dans le département 10, et un officier du département indiqué. */
-    private Officier preparerAffectation(Long departementOfficier) {
-        ChefDepartement chef = new ChefDepartement();
-        connecter(chef, 3L);
-        Affaire affaire = affaire(1L);
-        affaire.setCreateurId(3L);
-        affaire.setDepartement(departement(10L));
-        Officier officier = new Officier();
-        officier.setId(4L);
-        officier.setDepartement(departement(departementOfficier));
+    /** Un employé de la base, dans le département indiqué. */
+    private Employe employe(Employe employe, Long id, Long departementId) {
+        employe.setId(id);
+        employe.setDepartement(departement(departementId));
+        when(employes.findById(id)).thenReturn(Optional.of(employe));
+        return employe;
+    }
 
-        when(repository.existsById(1L)).thenReturn(true);
-        when(repository.findByDepartement_ChefDepartement_Id(eq(3L), any())).thenReturn(List.of(affaire));
-        when(repository.save(affaire)).thenReturn(affaire);
-        when(employes.findById(3L)).thenReturn(Optional.of(chef));
-        when(employes.findById(4L)).thenReturn(Optional.of(officier));
-        return officier;
+    private Employe connecter(Employe employe, Long id, Long departementId) {
+        Compte compte = new Compte();
+        compte.setLogin(LOGIN);
+        compte.setRole(employe instanceof Officier ? RoleCompte.OFFICIER : RoleCompte.CHEF_DEPARTEMENT);
+        compte.setEmploye(employe(employe, id, departementId));
+        when(acces.compte(LOGIN)).thenReturn(compte);
+        return employe;
     }
 
     private static Departement departement(Long id) {
         Departement departement = new Departement();
         departement.setId(id);
+        departement.setNom("Département " + id);
         return departement;
     }
 
-    private void connecter(Employe employe, Long id) {
-        employe.setId(id);
-        when(utilisateur.employe()).thenReturn(employe);
-    }
-
-    private static Affaire affaire(Long id) {
+    /** Une affaire ouverte de la base, créée par l'employé 3. */
+    private Affaire affaire(Long id, Long departementId) {
         Affaire affaire = new Affaire();
         affaire.setId(id);
         affaire.setStatut(StatutAffaire.OUVERTE);
+        affaire.setDepartement(departement(departementId));
+        affaire.setCreateurId(3L);
+        if (employes.findById(3L).isEmpty()) {
+            employe(new ChefDepartement(), 3L, departementId);
+        }
+        when(repository.findById(id)).thenReturn(Optional.of(affaire));
         return affaire;
     }
 }

@@ -1,41 +1,38 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { affecterAffaire } from '@/services/affairesService';
-import { getOfficiersDepartement } from '@/services/departementService';
+import { affecterAffaire, retirerOfficier } from '@/services/affairesService';
+import { api } from '@/services/api';
 import type { OfficierDepartement } from '@/services/departementService';
 import { Bouton } from '@/shared/ui';
 import { Cadre } from './Cadre';
 import { useAffaire } from './useAffaire';
-import { useRole } from './useRole';
 
 /** Le chef confie l'affaire à un ou plusieurs officiers de son département. */
 export function PageAffecterAffaire() {
   const { t } = useTranslation();
-  const role = useRole();
   const { affaire, setAffaire, erreur } = useAffaire();
   const [officiers, setOfficiers] = useState<OfficierDepartement[] | null>(null);
   const [echec, setEchec] = useState('');
 
-  const departementId = affaire?.departementId;
   useEffect(() => {
-    if (!departementId) return;
-    getOfficiersDepartement(departementId)
+    api<OfficierDepartement[]>('/departements/mon-equipe')
       .then(setOfficiers)
       .catch(() => setEchec('affaires.affecter.erreurListe'));
-  }, [departementId]);
+  }, []);
 
-  const confier = (officierId: number) => {
+  /** Confie l'affaire à l'officier, ou la lui retire s'il en est déjà chargé. */
+  const changer = (officierId: number, charge: boolean) => {
     if (!affaire) return;
     setEchec('');
-    affecterAffaire(affaire.id, officierId)
+    const appel = charge ? retirerOfficier : affecterAffaire;
+    appel(affaire.id, officierId)
       .then(setAffaire)
       .catch(() => setEchec('affaires.formulaire.erreur'));
   };
 
   return (
     <Cadre
-      role={role}
       titre={t('affaires.affecter.titre')}
       sousTitre={t('affaires.affecter.sousTitre')}
       boutons={
@@ -58,6 +55,7 @@ export function PageAffecterAffaire() {
             <ul className="af-liste">
               {officiers?.map((o) => {
                 const charge = affaire.officiers.some((dejaCharge) => dejaCharge.id === o.id);
+                const action = charge ? 'affaires.affecter.retirer' : 'affaires.affecter.confier';
                 return (
                   <li key={o.id} className={`af-carte ${charge ? 'af-carte--choisie' : ''}`.trim()}>
                     <div>
@@ -70,13 +68,15 @@ export function PageAffecterAffaire() {
                         <bdi>{o.grade}</bdi>
                       </small>
                     </div>
-                    {charge ? (
-                      <span className="af-choisi">{t('affaires.affecter.charge')}</span>
-                    ) : (
-                      <Bouton onClick={() => confier(o.id)} aria-label={`${t('affaires.affecter.confier')} ${o.prenom} ${o.nom}`}>
-                        {t('affaires.affecter.confier')}
-                      </Bouton>
-                    )}
+                    {charge && <span className="af-choisi">{t('affaires.affecter.charge')}</span>}
+                    <Bouton
+                      variante={charge ? 'secondaire' : 'principal'}
+                      disabled={!affaire.peutAffecter}
+                      onClick={() => changer(o.id, charge)}
+                      aria-label={`${t(action)} ${o.prenom} ${o.nom}`}
+                    >
+                      {t(action)}
+                    </Bouton>
                   </li>
                 );
               })}
