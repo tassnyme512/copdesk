@@ -6,7 +6,6 @@ import { PageModifierCompte } from '@/features/comptes/PageModifierCompte';
 import { PageNouveauCompte } from '@/features/comptes/PageNouveauCompte';
 import { PageProfil } from '@/features/comptes/PageProfil';
 import { RouteProtegee, RouteRole } from '@/shared/auth';
-import { PageDetailAffaire } from '@/features/affaires/PageDetailAffaire';
 import { PageFormulairePersonne } from '@/features/personnes/PageFormulairePersonne';
 import { PageAccueilRole } from '@/features/accueil/PageAccueilRole';
 import { PageRecherche } from '@/features/recherche/PageRecherche';
@@ -42,6 +41,14 @@ export const routes = createBrowserRouter([
       { path: '/affaires', element: <PageAffaires /> },
       { path: '/affaires/:id', element: <PageDetailAffaire /> },
       {
+        element: <RouteRole roles={['OFFICIER']} />,
+        children: [
+          { path: '/affaires/:id/plainte', element: <PageProcedure type="PLAINTE" /> },
+          { path: '/affaires/:id/enquete', element: <PageProcedure type="ENQUETE" /> },
+          { path: '/affaires/:id/arrestation', element: <PageProcedure type="ARRESTATION" /> },
+        ],
+      },
+      {
         element: <RouteRole roles={['CHEF_COMMISSARIAT']} />,
         children: [
           { path: '/cooperation/recues', element: <PageDemandesRecues /> },
@@ -61,6 +68,8 @@ export const routes = createBrowserRouter([
       {
         element: <RouteRole roles={['CHEF_DEPARTEMENT']} />,
         children: [
+          { path: '/affaires/nouvelle', element: <PageNouvelleAffaire /> },
+          { path: '/affaires/:id/affecter', element: <PageAffecterAffaire /> },
           { path: '/equipe', element: <PageMonEquipe /> },
         ],
       },

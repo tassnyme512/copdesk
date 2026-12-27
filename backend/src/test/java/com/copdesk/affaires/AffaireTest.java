@@ -26,6 +26,8 @@ class AffaireTest {
     void onNArchiveQuUneAffaireCloturee() {
         Affaire affaire = ouverte();
         assertThrows(IllegalStateException.class, affaire::archiver);
+        assertThrows(IllegalStateException.class, affaire::cloturer);
+        affaire.noterProcedure(TypeProcedure.ENQUETE);
         affaire.cloturer();
         assertThrows(IllegalStateException.class, () -> affaire.noterProcedure(TypeProcedure.ENQUETE));
         affaire.archiver();

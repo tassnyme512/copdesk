@@ -1,12 +1,12 @@
 package com.copdesk.affaires;
 
 import com.copdesk.affaires.dto.NouvelleProcedure;
-import com.copdesk.affaires.dto.PersonneAffaire;
 import com.copdesk.affaires.dto.ProcedureResume;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,22 +26,17 @@ public class ProcedureController {
     }
 
     @GetMapping
-    public List<ProcedureResume> historique(@PathVariable Long affaireId) {
-        return service.historique(affaireId);
+    public List<ProcedureResume> historique(@PathVariable Long affaireId, Authentication connexion) {
+        return service.historique(affaireId, connexion.getName());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('OFFICIER')")
     public ProcedureResume enregistrer(
-            @PathVariable Long affaireId, @Valid @RequestBody NouvelleProcedure demande) {
-        return service.enregistrer(affaireId, demande);
-    }
-
-    /** Le choix de la personne dans le formulaire. */
-    @GetMapping("/personnes")
-    @PreAuthorize("hasRole('OFFICIER')")
-    public List<PersonneAffaire> personnes(@PathVariable Long affaireId) {
-        return service.personnes(affaireId);
+            @PathVariable Long affaireId,
+            @Valid @RequestBody NouvelleProcedure demande,
+            Authentication connexion) {
+        return service.enregistrer(affaireId, demande, connexion.getName());
     }
 }

@@ -1,14 +1,7 @@
 package com.copdesk.affaires;
 
-import com.copdesk.employes.Employe;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import java.util.LinkedHashSet;
-import java.util.Objects;
-import java.util.Set;
-
 import com.copdesk.departements.Departement;
-import com.copdesk.employes.Officier;
+import com.copdesk.employes.Employe;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,6 +17,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
@@ -71,7 +65,6 @@ public class Affaire {
             name = "affaire_officier",
             joinColumns = @JoinColumn(name = "affaire_id"),
             inverseJoinColumns = @JoinColumn(name = "officier_id"))
-    private Set<Officier> officiers = new LinkedHashSet<>();
     private Set<Employe> officiers = new LinkedHashSet<>();
 
     public boolean estConfieeA(Long employeId) {
@@ -93,8 +86,12 @@ public class Affaire {
         }
     }
 
+    /** On clôture seulement une affaire « En enquête ». */
     public void cloturer() {
         verifierOuverte();
+        if (statut != StatutAffaire.EN_ENQUETE) {
+            throw new IllegalStateException("Ajoutez un rapport d'enquête avant de clôturer cette affaire.");
+        }
         statut = StatutAffaire.CLOTUREE;
     }
 

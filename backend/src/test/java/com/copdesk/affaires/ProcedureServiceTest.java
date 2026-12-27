@@ -7,9 +7,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.copdesk.affaires.dto.NouvelleProcedure;
-import com.copdesk.affaires.dto.PersonneAffaire;
 import com.copdesk.affaires.dto.ProcedureResume;
+import com.copdesk.audit.AuditService;
+import com.copdesk.auth.Acces;
+import com.copdesk.comptes.Compte;
 import com.copdesk.employes.Officier;
+import com.copdesk.personnes.ImplicationRepository;
+import com.copdesk.personnes.ImplicationRepository.PersonneLieeLigne;
 import com.copdesk.personnes.Personne;
 import com.copdesk.personnes.PersonneRepository;
 import java.util.List;
@@ -21,6 +25,7 @@ class ProcedureServiceTest {
 
     private ProcedureRepository repository;
     private PersonneRepository personnes;
+    private ImplicationRepository implications;
     private Affaire affaire;
     private ProcedureService service;
 
@@ -33,21 +38,32 @@ class ProcedureServiceTest {
         affaire = new Affaire();
         affaire.setId(1L);
         affaire.setStatut(StatutAffaire.OUVERTE);
-        AffaireService affaires = mock(AffaireService.class);
-        when(affaires.trouver(1L)).thenReturn(affaire);
-
         Officier karim = new Officier();
         karim.setPrenom("Karim");
         karim.setNom("Jaziri");
-        UtilisateurConnecte utilisateur = mock(UtilisateurConnecte.class);
-        when(utilisateur.employe()).thenReturn(karim);
+        Compte compte = new Compte();
+        compte.setEmploye(karim);
+        Acces acces = mock(Acces.class);
+        when(acces.compte("moi")).thenReturn(compte);
+        AffaireService affaires = mock(AffaireService.class);
+        when(affaires.trouverPourLOfficier(1L, compte)).thenReturn(affaire);
 
-        service = new ProcedureService(repository, personnes, affaires, utilisateur);
+        implications = mock(ImplicationRepository.class);
+        service = new ProcedureService(
+                repository, personnes, implications, affaires, acces, mock(AuditService.class));
+    }
+
+    @Test
+    void uneAffaireClotureeRefuseLesProcedures() {
+        affaire.setStatut(StatutAffaire.CLOTUREE);
+
+        assertThatThrownBy(() -> service.enregistrer(1L, demande(TypeProcedure.PLAINTE), "moi"))
+                .hasMessageContaining("409");
     }
 
     @Test
     void laDateEtLAuteurDUnePlainteSontRemplisParLeServeur() {
-        ProcedureResume plainte = service.enregistrer(1L, demande(TypeProcedure.PLAINTE));
+        ProcedureResume plainte = service.enregistrer(1L, demande(TypeProcedure.PLAINTE), "moi");
 
         assertThat(plainte.officier()).isEqualTo("Karim Jaziri");
         assertThat(plainte.dateProcedure()).isNotNull();
@@ -55,43 +71,43 @@ class ProcedureServiceTest {
 
     @Test
     void lePremierRapportFaitPasserLAffaireEnEnquete() {
-        service.enregistrer(1L, demande(TypeProcedure.ENQUETE));
+        service.enregistrer(1L, demande(TypeProcedure.ENQUETE), "moi");
 
         assertThat(affaire.getStatut()).isEqualTo(StatutAffaire.EN_ENQUETE);
     }
 
     @Test
     void unePlainteNeChangePasLeStatut() {
-        service.enregistrer(1L, demande(TypeProcedure.PLAINTE));
+        service.enregistrer(1L, demande(TypeProcedure.PLAINTE), "moi");
 
         assertThat(affaire.getStatut()).isEqualTo(StatutAffaire.OUVERTE);
     }
 
     @Test
     void uneArrestationEstLieeAuSuspect() {
-        List<PersonneAffaire> liees = List.of(personne(7L, "SUSPECT"));
-        when(repository.personnesDe(1L)).thenReturn(liees);
+        List<PersonneLieeLigne> liees = List.of(personne(7L, "SUSPECT"));
+        when(implications.trouverPersonnesDe(1L)).thenReturn(liees);
         when(personnes.findById(7L)).thenReturn(Optional.of(new Personne("Jlassi", "Karim", null, null, null)));
 
         ProcedureResume arrestation =
-                service.enregistrer(1L, new NouvelleProcedure(TypeProcedure.ARRESTATION, "Texte", 7L));
+                service.enregistrer(1L, new NouvelleProcedure(TypeProcedure.ARRESTATION, "Texte", 7L), "moi");
 
         assertThat(arrestation.personne()).isEqualTo("Karim Jlassi");
     }
 
     @Test
     void onNePeutPasArreterUnTemoinNiPersonne() {
-        List<PersonneAffaire> liees = List.of(personne(8L, "TEMOIN"));
-        when(repository.personnesDe(1L)).thenReturn(liees);
+        List<PersonneLieeLigne> liees = List.of(personne(8L, "TEMOIN"));
+        when(implications.trouverPersonnesDe(1L)).thenReturn(liees);
 
         assertThatThrownBy(() -> service.enregistrer(
-                1L, new NouvelleProcedure(TypeProcedure.ARRESTATION, "Texte", 8L))).hasMessageContaining("400");
-        assertThatThrownBy(() -> service.enregistrer(1L, demande(TypeProcedure.ARRESTATION)))
+                1L, new NouvelleProcedure(TypeProcedure.ARRESTATION, "Texte", 8L), "moi")).hasMessageContaining("400");
+        assertThatThrownBy(() -> service.enregistrer(1L, demande(TypeProcedure.ARRESTATION), "moi"))
                 .hasMessageContaining("400");
     }
 
-    private static PersonneAffaire personne(Long id, String role) {
-        PersonneAffaire personne = mock(PersonneAffaire.class);
+    private static PersonneLieeLigne personne(Long id, String role) {
+        PersonneLieeLigne personne = mock(PersonneLieeLigne.class);
         when(personne.getId()).thenReturn(id);
         when(personne.getRole()).thenReturn(role);
         return personne;

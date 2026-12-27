@@ -292,6 +292,7 @@
       "officiers": "Officiers du département",
       "aucun": "Aucun officier dans ce département",
       "confier": "Confier",
+      "retirer": "Retirer",
       "charge": "Chargé de l’affaire",
       "erreurListe": "Impossible d’afficher les officiers du département"
     },
