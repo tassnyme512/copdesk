@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ROLES, STATUTS_AFFAIRE, STATUTS_DEMANDE } from '@/shared/constants/enums';
 import type { RoleCompte } from '@/shared/constants/enums';
-import { BarreNavigation, Bouton, Champ, FenetreConfirmation, PastilleStatut } from '@/shared/ui';
+import { Bouton, CadrePage, Champ, FenetreConfirmation, PastilleStatut } from '@/shared/ui';
 
 /** Page d'essai des composants communs (tâches 5.1 à 5.5). */
 export function PageComposants() {
@@ -13,10 +13,8 @@ export function PageComposants() {
   const [valeur, setValeur] = useState('');
 
   return (
-    
-    <>
-      <BarreNavigation role={role} onDeconnexion={() => undefined} />
-      <main style={{ padding: '2rem', display: 'grid', gap: '2rem', maxWidth: '48rem' }}>
+    <CadrePage role={role} onDeconnexion={() => undefined}>
+      <div style={{ display: 'grid', gap: '2rem', maxWidth: '48rem' }}>
         <h1>{t('composants.titre')}</h1>
 
         <section>
@@ -81,7 +79,7 @@ export function PageComposants() {
             onAnnuler={() => setOuverte(false)}
           />
         </section>
-      </main>
-    </>
+      </div>
+    </CadrePage>
   );
 }
