@@ -1,17 +1,15 @@
 
 package com.copdesk.employes;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-@CrossOrigin(origins = {
-    "http://localhost:3000",
-    "http://127.0.0.1:3000"
-})
-
 @RestController
 @RequestMapping("/api/employes")
+@PreAuthorize("hasRole('ADMINISTRATEUR')")
 public class EmployeController {
 
     private final EmployeService employeService;
@@ -21,12 +19,14 @@ public class EmployeController {
     }
 
     // GET : afficher tous les employés
+    @PreAuthorize("hasAnyRole('ADMINISTRATEUR', 'CHEF_COMMISSARIAT')")
     @GetMapping
     public List<Employe> getAllEmployes() {
         return employeService.getAllEmployes();
     }
 
     // GET : afficher un employé par ID
+    @PreAuthorize("hasAnyRole('ADMINISTRATEUR', 'CHEF_COMMISSARIAT')")
     @GetMapping("/{id}")
     public Employe getEmployeById(@PathVariable Long id) {
         return employeService.getEmployeById(id);
