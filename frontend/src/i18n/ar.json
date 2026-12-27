@@ -366,7 +366,8 @@
     "enregistrer": "حفظ التعديلات",
     "roleModifiable": "تُعدَّل الصفة من داخل كل قضية.",
     "statutPersonne": "حالة الشخص",
-    "obligatoire": "هذا الحقل إلزامي"
+    "obligatoire": "هذا الحقل إلزامي",
+    "erreurModification": "تعذّر حفظ التعديلات"
   },
   "commun": {
     "confirmer": "تأكيد",

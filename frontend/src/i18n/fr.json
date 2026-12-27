@@ -365,7 +365,8 @@
     "enregistrer": "ENREGISTRER LES MODIFICATIONS",
     "roleModifiable": "Le rôle se modifie depuis chaque affaire.",
     "statutPersonne": "Statut de la personne",
-    "obligatoire": "Ce champ est obligatoire"
+    "obligatoire": "Ce champ est obligatoire",
+    "erreurModification": "Impossible d'enregistrer les modifications"
   },
   "commun": {
     "confirmer": "Confirmer",

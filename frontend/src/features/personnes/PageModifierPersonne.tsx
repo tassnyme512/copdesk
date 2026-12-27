@@ -247,7 +247,7 @@ async function enregistrer(e: FormEvent<HTMLFormElement>) {
 
           <div className="m-actions-bas">
             {erreurServeur && (
-            <p role="alert" className="m-erreur">{t('personnesImpliquees.erreurCreation')}</p>
+            <p role="alert" className="m-erreur">{t('fiche.erreurModification')}</p>
             )}
             <Bouton variante="secondaire" className="button" onClick={retour}>
               {t('commun.annuler')}
