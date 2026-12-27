@@ -33,6 +33,7 @@ export const MENUS: Record<RoleCompte, EntreeMenu[]> = {
     { cle: 'personnel', chemin: '/employes' },
     { cle: 'departements', chemin: '/departements' },
     { cle: 'affaires', chemin: '/affaires' },
+    { cle: 'recherche', chemin: '/recherche-avancee' },
     { cle: 'statistiques', chemin: '/statistiques' },
     { cle: 'audit', chemin: '/audit' },
     { cle: 'profil', chemin: '/profil' },
