@@ -1,5 +1,8 @@
 package com.copdesk.cooperation;
 
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
+
 import com.copdesk.affaires.Affaire;
 import com.copdesk.affaires.AffaireRepository;
 import com.copdesk.commissariats.Commissariat;
@@ -34,12 +37,15 @@ public class CooperationService {
     private final CommissariatRepository commissariats;
     private final AffaireRepository affaires;
     private final DepartementRepository departements;
+    private final AuditService audit;
 
     public CooperationService(
             DemandeCooperationRepository repository,
             CommissariatRepository commissariats,
             AffaireRepository affaires,
-            DepartementRepository departements) {
+            DepartementRepository departements,
+            AuditService audit) {
+        this.audit = audit;
         this.repository = repository;
         this.commissariats = commissariats;
         this.affaires = affaires;
@@ -70,6 +76,14 @@ public class CooperationService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<Choix> departementsDuCommissariat(Long commissariatId) {
+        return departements.findAll(Sort.by("nom")).stream()
+                .filter(d -> Objects.equals(d.getCommissariatId(), commissariatId))
+                .map(d -> new Choix(d.getId(), d.getNom()))
+                .toList();
+    }
+
     /** 5.8 : la demande part avec le statut « En attente ». */
     @Transactional
     public DemandeResume envoyer(Long commissariatId, NouvelleDemandeRequest requete) {
@@ -93,7 +107,9 @@ public class CooperationService {
         demande.setCommissariatDestinataire(destinataire);
         demande.setAffaire(affaire);
         demande.setInitiateurId(initiateurId);
-        return DemandeResume.depuis(repository.save(demande), commissariatId);
+        DemandeCooperation enregistree = repository.save(demande);
+        audit.enregistrer(ActionAudit.DEMANDE_ENVOYEE, "Demande " + enregistree.getReference() + " envoyée");
+        return DemandeResume.depuis(enregistree, commissariatId);
     }
 
     /** 5.9 : accepter, ou refuser avec un motif. */
@@ -107,6 +123,7 @@ public class CooperationService {
                 demande.refuser(commissariatId, reponse.motifRefus(), LocalDate.now());
             }
         });
+        audit.enregistrer(ActionAudit.DEMANDE_TRAITEE, "Demande " + demande.getReference() + " : " + demande.getStatut());
         return DemandeResume.depuis(demande, commissariatId);
     }
 
@@ -121,6 +138,7 @@ public class CooperationService {
         appliquer(() -> {
             demande.choisirDepartements(commissariatId, choisis);
         });
+        audit.enregistrer(ActionAudit.DEMANDE_TRAITEE, "Demande " + demande.getReference() + " : " + demande.getStatut());
         return DemandeResume.depuis(demande, commissariatId);
     }
 

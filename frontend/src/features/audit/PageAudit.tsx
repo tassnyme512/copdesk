@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { lireJournal } from '@/services/auditService';
 import type { LigneAudit, PageAudit as Journal } from '@/services/auditService';
-import { useAuth } from '@/shared/auth';
-import { BarreNavigation } from '@/shared/ui';
+import { CadrePage } from '@/shared/ui/CadrePage';
 import './audit.css';
 
 type Periode = '1' | '7' | '30' | 'tout';
@@ -15,8 +13,6 @@ const ECHECS = new Set(['CONNEXION_REFUSEE']);
 /** Tâche 1.13 : le journal d'audit, d'après la maquette Figma « m1-audit-fr ». */
 export function PageAudit() {
   const { t, i18n } = useTranslation();
-  const { utilisateur, deconnecter } = useAuth();
-  const navigate = useNavigate();
   const [journal, setJournal] = useState<Journal | null>(null);
   const [erreur, setErreur] = useState(false);
   const [recherche, setRecherche] = useState('');
@@ -81,22 +77,10 @@ export function PageAudit() {
     URL.revokeObjectURL(lien.href);
   }
 
-  async function seDeconnecter() {
-    await deconnecter();
-    navigate('/connexion', { replace: true });
-  }
-
   return (
+    <CadrePage>
     <div className="au-page">
-      <span className="au-lumiere" aria-hidden="true" />
       <div className="au-conteneur">
-        {utilisateur && (
-          <BarreNavigation
-            role={utilisateur.role}
-            nom={`${utilisateur.prenom} ${utilisateur.nom}`}
-            onDeconnexion={() => void seDeconnecter()}
-          />
-        )}
 
         <div className="au-entete">
           <div>
@@ -189,5 +173,6 @@ export function PageAudit() {
         </section>
       </div>
     </div>
+    </CadrePage>
   );
 }

@@ -54,6 +54,11 @@ public class PersonneService {
         });
     }
 
+    public Personne completer(Personne personne, PersonneController.PersonneRequest r) {
+        personne.completer(r.type(), r.dateNaissance(), texte(r.nationalite()), texte(r.email()), texte(r.observations()));
+        return repository.save(personne);
+    }
+
     /** Supprime les espaces. Renvoie null si le texte est vide : la base attend NULL, pas une chaîne vide. */
     private static String texte(String valeur) {
         if (valeur == null || valeur.isBlank()) {

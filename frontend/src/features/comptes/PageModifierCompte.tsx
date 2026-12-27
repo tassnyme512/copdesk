@@ -7,7 +7,7 @@ import { lireCompte, modifierCompte } from '@/services/compteService';
 import type { CompteResume } from '@/services/compteService';
 import type { RoleCompte } from '@/shared/constants/enums';
 import { useAuth } from '@/shared/auth';
-import { BarreNavigation, Champ, FenetreConfirmation } from '@/shared/ui';
+import { CadrePage, Champ, FenetreConfirmation } from '@/shared/ui';
 import './comptes.css';
 
 const ROLES: RoleCompte[] = ['OFFICIER', 'CHEF_DEPARTEMENT', 'CHEF_COMMISSARIAT', 'ADMINISTRATEUR'];
@@ -19,7 +19,7 @@ const ROLES: RoleCompte[] = ['OFFICIER', 'CHEF_DEPARTEMENT', 'CHEF_COMMISSARIAT'
 export function PageModifierCompte() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { utilisateur, deconnecter } = useAuth();
+  const { utilisateur } = useAuth();
   const navigate = useNavigate();
   const [compte, setCompte] = useState<CompteResume | null>(null);
   const [role, setRole] = useState<RoleCompte>('OFFICIER');
@@ -66,22 +66,10 @@ export function PageModifierCompte() {
     }
   }
 
-  async function seDeconnecter() {
-    await deconnecter();
-    navigate('/connexion', { replace: true });
-  }
-
   return (
+    <CadrePage>
     <div className="cp-page">
-      <span className="cp-lumiere" aria-hidden="true" />
       <div className="cp-conteneur">
-        {utilisateur && (
-          <BarreNavigation
-            role={utilisateur.role}
-            nom={`${utilisateur.prenom} ${utilisateur.nom}`}
-            onDeconnexion={() => void seDeconnecter()}
-          />
-        )}
 
         <div className="cp-entete">
           <div>
@@ -171,5 +159,6 @@ export function PageModifierCompte() {
         onAnnuler={() => setConfirmation(false)}
       />
     </div>
+    </CadrePage>
   );
 }

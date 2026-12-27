@@ -4,7 +4,7 @@ export async function api<T>(chemin: string, options: RequestInit = {}): Promise
   if (options.body) entetes.set('Content-Type', 'application/json');
 
   const reponse = await fetch(`/api${chemin}`, { ...options, headers: entetes });
-  if (!reponse.ok) throw new ErreurApi(reponse.status);
+  if (!reponse.ok) throw new ErreurApi(reponse.status, await lireDetail(reponse));
 
   const texte = await reponse.text();
   return (texte ? JSON.parse(texte) : undefined) as T;
@@ -40,8 +40,22 @@ function lireCookie(nom: string): string | null {
 export class ErreurApi extends Error {
   readonly statut: number;
 
-  constructor(statut: number) {
-    super(`Erreur ${statut}`);
+  constructor(statut: number, detail?: string) {
+    super(detail || `Erreur ${statut}`);
     this.statut = statut;
   }
+}
+
+async function lireDetail(reponse: Response): Promise<string | undefined> {
+  const texte = await reponse.text();
+  try {
+    return (JSON.parse(texte) as { detail?: string }).detail;
+  } catch {
+    return texte || undefined;
+  }
+}
+
+/** Comme fetch(), avec le jeton CSRF : sans lui, le backend refuse POST, PUT et DELETE. */
+export async function fetchSecurise(url: string, options: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...options, headers: await entetesAvecCsrf(options) });
 }

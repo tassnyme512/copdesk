@@ -4,9 +4,9 @@ import { BarreNavigation } from './BarreNavigation';
 import './ui.css';
 
 interface CadrePageProps {
-  role: RoleCompte;
+  role?: RoleCompte;
   nom?: string;
-  onDeconnexion: () => void;
+  onDeconnexion?: () => void;
   children: ReactNode;
 }
 

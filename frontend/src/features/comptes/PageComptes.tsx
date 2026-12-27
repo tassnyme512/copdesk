@@ -3,8 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { listerComptes } from '@/services/compteService';
 import type { CompteResume } from '@/services/compteService';
-import { useAuth } from '@/shared/auth';
-import { BarreNavigation } from '@/shared/ui';
+import { CadrePage } from '@/shared/ui/CadrePage';
 import './comptes.css';
 
 type Filtre = 'tous' | 'actifs' | 'inactifs';
@@ -12,7 +11,6 @@ type Filtre = 'tous' | 'actifs' | 'inactifs';
 /** Tâche 1.8 : la liste des comptes, d'après la maquette Figma « m3-comptes-fr ». */
 export function PageComptes() {
   const { t } = useTranslation();
-  const { utilisateur, deconnecter } = useAuth();
   const navigate = useNavigate();
   // Message envoyé par « Nouveau compte » après une création réussie (tâche 1.9).
   const succes = (useLocation().state as { message?: string } | null)?.message;
@@ -36,22 +34,10 @@ export function PageComptes() {
     (c) => filtre === 'tous' || (filtre === 'actifs' ? c.actif : !c.actif),
   );
 
-  async function seDeconnecter() {
-    await deconnecter();
-    navigate('/connexion', { replace: true });
-  }
-
   return (
+    <CadrePage>
     <div className="cp-page">
-      <span className="cp-lumiere" aria-hidden="true" />
       <div className="cp-conteneur">
-        {utilisateur && (
-          <BarreNavigation
-            role={utilisateur.role}
-            nom={`${utilisateur.prenom} ${utilisateur.nom}`}
-            onDeconnexion={() => void seDeconnecter()}
-          />
-        )}
 
         <div className="cp-entete">
           <div>
@@ -138,5 +124,6 @@ export function PageComptes() {
         </section>
       </div>
     </div>
+    </CadrePage>
   );
 }
