@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import type { Affaire } from '@/services/affairesService';
 import { PastilleStatut } from '@/shared/ui';
 import { Link } from 'react-router';
 import { IconeOeil } from './Icones';
-
-/** '2026-12-02' devient '02/12/2026'. */
-const afficherDate = (date: string) => date.split('-').reverse().join('/');
 
 interface TableauAffairesProps {
   affaires: Affaire[];
@@ -38,7 +36,9 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
           {affaires.map((a) => (
             <tr key={a.id}>
               <td className="af-reference">
-                <bdi>{a.reference}</bdi>
+                <Link to={`/affaires/${a.id}`}>
+                  <bdi>{a.reference}</bdi>
+                </Link>
               </td>
               <td>
                 <bdi>{a.description}</bdi>

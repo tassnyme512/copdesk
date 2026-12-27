@@ -15,6 +15,8 @@ import { EmployeDetail, EmployeFormulaire, GestionGrades, PersonnelFr } from '@/
 import { PageCommissariat } from '@/features/commissariat/PageCommissariat';
 import { PageMonEquipe } from '@/features/personnel/PageMonEquipe';
 import { PageAffaires } from '@/features/affaires/PageAffaires';
+import { PageDetailAffaire } from '@/features/affaires/PageDetailAffaire';
+import { PageNouvelleAffaire } from '@/features/affaires/PageNouvelleAffaire';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';

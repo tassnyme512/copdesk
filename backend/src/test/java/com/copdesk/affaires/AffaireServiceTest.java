@@ -1,30 +1,42 @@
 package com.copdesk.affaires;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
+import com.copdesk.affaires.dto.NouvelleAffaire;
+import com.copdesk.departements.Departement;
+import com.copdesk.departements.DepartementRepository;
 import com.copdesk.employes.ChefDepartement;
 import com.copdesk.employes.Employe;
+import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
 
 class AffaireServiceTest {
 
     private AffaireRepository repository;
+    private EmployeRepository employes;
+    private DepartementRepository departements;
     private UtilisateurConnecte utilisateur;
     private AffaireService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(AffaireRepository.class);
+        employes = mock(EmployeRepository.class);
+        departements = mock(DepartementRepository.class);
         utilisateur = mock(UtilisateurConnecte.class);
-        service = new AffaireService(repository, utilisateur);
+        service = new AffaireService(repository, employes, departements, utilisateur);
     }
 
     @Test
@@ -42,6 +54,44 @@ class AffaireServiceTest {
                 .thenReturn(List.of(affaire(1L), affaire(2L)));
 
         assertThat(service.lister()).extracting(AffaireResume::id).containsExactly(1L, 2L);
+    }
+
+    @Test
+    void unOfficierNePeutPasOuvrirLAffaireDUnAutre() {
+        connecter(new Officier(), 4L);
+        when(repository.existsById(1L)).thenReturn(true);
+        when(repository.findByOfficiers_Id(eq(4L), any())).thenReturn(List.of(affaire(2L)));
+
+        assertThatThrownBy(() -> service.consulter(1L))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("403");
+    }
+
+    @Test
+    void uneNouvelleAffaireEstOuverteDansLeDepartementDuChef() {
+        ChefDepartement chef = new ChefDepartement();
+        connecter(chef, 3L);
+        Departement departement = new Departement();
+        departement.setNom("Police judiciaire");
+        when(departements.findByChefDepartement_Id(3L)).thenReturn(Optional.of(departement));
+        when(employes.findById(3L)).thenReturn(Optional.of(chef));
+        when(repository.save(any(Affaire.class))).thenAnswer(appel -> appel.getArgument(0));
+
+        AffaireDetail affaire = service.creer(new NouvelleAffaire(" PV-2026-050 ", "Vol"));
+
+        assertThat(affaire.reference()).isEqualTo("PV-2026-050");
+        assertThat(affaire.statut()).isEqualTo(StatutAffaire.OUVERTE);
+        assertThat(affaire.departement()).isEqualTo("Police judiciaire");
+    }
+
+    @Test
+    void uneReferenceDejaUtiliseeEstRefusee() {
+        connecter(new ChefDepartement(), 3L);
+        when(departements.findByChefDepartement_Id(3L)).thenReturn(Optional.of(new Departement()));
+        when(repository.existsByReference("PV-2026-001")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("PV-2026-001", "Vol")))
+                .hasMessageContaining("409");
     }
 
     private void connecter(Employe employe, Long id) {

@@ -96,4 +96,16 @@ public class AffaireController {
     public record NouvelleProcedure(@NotNull TypeProcedure type, @NotBlank @Size(max = 4000) String description,
             Long personneId) {
     }
+
+    @GetMapping("/{id}")
+    public AffaireDetail consulter(@PathVariable Long id) {
+        return service.consulter(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
+    public AffaireDetail creer(@Valid @RequestBody NouvelleAffaire demande) {
+        return service.creer(demande);
+    }
 }
