@@ -18,6 +18,7 @@ import { PageAffaires } from '@/features/affaires/PageAffaires';
 import { PageAffecterAffaire } from '@/features/affaires/PageAffecterAffaire';
 import { PageDetailAffaire } from '@/features/affaires/PageDetailAffaire';
 import { PageNouvelleAffaire } from '@/features/affaires/PageNouvelleAffaire';
+import { PageProcedure } from '@/features/affaires/PageProcedure';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';

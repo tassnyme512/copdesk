@@ -487,6 +487,14 @@
   color: var(--danger-clair);
 }
 
+.af-succes {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--principal);
+  border-radius: 12px;
+  background: rgb(61 139 255 / 16%);
+}
+
 /* ---------- Détail d'une affaire ---------- */
 .af-colonnes {
   display: grid;
