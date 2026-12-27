@@ -46,7 +46,9 @@ export function FournisseurAuth({ children }: { children: ReactNode }) {
     try {
       await seDeconnecter();
     } finally {
-      setUtilisateur(null);
+      // Rechargement complet, sans passer par RouteProtegee qui retiendrait la page quittée :
+      // la personne suivante arrive sur son accueil, sans les données de la précédente.
+      window.location.replace('/connexion');
     }
   }, []);
 

@@ -92,7 +92,22 @@
       "ROLE_MODIFIE": "Rôle modifié",
       "COMPTE_ACTIVE": "Compte activé",
       "COMPTE_DESACTIVE": "Compte désactivé",
-      "COMMISSARIAT_MODIFIE": "Commissariat modifié"
+      "COMMISSARIAT_MODIFIE": "Commissariat modifié",
+      "EMPLOYE_CREE": "Employé ajouté",
+      "EMPLOYE_MODIFIE": "Employé modifié",
+      "EMPLOYE_SUPPRIME": "Employé supprimé",
+      "PERSONNE_CREEE": "Personne ajoutée",
+      "PERSONNE_MODIFIEE": "Personne modifiée",
+      "PERSONNE_LIEE": "Personne liée à une affaire",
+      "AFFAIRE_CREEE": "Affaire créée",
+      "AFFAIRE_AFFECTEE": "Affaire affectée",
+      "AFFAIRE_CLOTUREE": "Affaire clôturée",
+      "AFFAIRE_ARCHIVEE": "Affaire archivée",
+      "PROCEDURE_AJOUTEE": "Procédure ajoutée",
+      "DEMANDE_ENVOYEE": "Demande de coopération envoyée",
+      "DEMANDE_ACCEPTEE": "Demande de coopération acceptée",
+      "DEMANDE_REFUSEE": "Demande de coopération refusée",
+      "DEPARTEMENTS_CHOISIS": "Départements impliqués choisis"
     }
   },
   "profil": {

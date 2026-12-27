@@ -18,6 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,8 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Demandes de coopération (tâches 5.7 à 5.10).
  *
- * <p>Le commissariat de l'utilisateur arrive en paramètre tant que la connexion (1.6) n'existe pas.
- * Ensuite, il faudra le lire dans le compte connecté et retirer ce paramètre.
+ * <p>{@code commissariatId} = le commissariat du chef connecté, lu dans son compte par le contrôleur.
  */
 @Service
 public class CooperationService {
@@ -108,7 +108,7 @@ public class CooperationService {
         demande.setAffaire(affaire);
         demande.setInitiateurId(initiateurId);
         DemandeCooperation enregistree = repository.save(demande);
-        audit.enregistrer(ActionAudit.DEMANDE_ENVOYEE, "Demande " + enregistree.getReference() + " envoyée");
+        audit.enregistrer(ActionAudit.DEMANDE_ENVOYEE, "Demande " + enregistree.getReference() + " envoyée au " + destinataire.getNom());
         return DemandeResume.depuis(enregistree, commissariatId);
     }
 
@@ -123,7 +123,9 @@ public class CooperationService {
                 demande.refuser(commissariatId, reponse.motifRefus(), LocalDate.now());
             }
         });
-        audit.enregistrer(ActionAudit.DEMANDE_TRAITEE, "Demande " + demande.getReference() + " : " + demande.getStatut());
+        audit.enregistrer(
+                reponse.accepter() ? ActionAudit.DEMANDE_ACCEPTEE : ActionAudit.DEMANDE_REFUSEE,
+                "Demande " + demande.getReference() + " du " + demande.getCommissariatEmetteur().getNom());
         return DemandeResume.depuis(demande, commissariatId);
     }
 
@@ -138,7 +140,8 @@ public class CooperationService {
         appliquer(() -> {
             demande.choisirDepartements(commissariatId, choisis);
         });
-        audit.enregistrer(ActionAudit.DEMANDE_TRAITEE, "Demande " + demande.getReference() + " : " + demande.getStatut());
+        audit.enregistrer(ActionAudit.DEPARTEMENTS_CHOISIS, "Demande " + demande.getReference() + " : "
+                + choisis.stream().map(Departement::getNom).collect(Collectors.joining(", ")));
         return DemandeResume.depuis(demande, commissariatId);
     }
 

@@ -31,7 +31,9 @@ public final class ActionAudit {
     public static final String AFFAIRE_ARCHIVEE = "AFFAIRE_ARCHIVEE";
     public static final String PROCEDURE_AJOUTEE = "PROCEDURE_AJOUTEE";
     public static final String DEMANDE_ENVOYEE = "DEMANDE_ENVOYEE";
-    public static final String DEMANDE_TRAITEE = "DEMANDE_TRAITEE";
+    public static final String DEMANDE_ACCEPTEE = "DEMANDE_ACCEPTEE";
+    public static final String DEMANDE_REFUSEE = "DEMANDE_REFUSEE";
+    public static final String DEPARTEMENTS_CHOISIS = "DEPARTEMENTS_CHOISIS";
 
     private ActionAudit() {
     }
