@@ -16,6 +16,7 @@ public final class ActionAudit {
     public static final String ROLE_MODIFIE = "ROLE_MODIFIE";
     public static final String COMPTE_ACTIVE = "COMPTE_ACTIVE";
     public static final String COMPTE_DESACTIVE = "COMPTE_DESACTIVE";
+    public static final String COMPTE_BLOQUE = "COMPTE_BLOQUE";
 
     // Modules métier
     public static final String COMMISSARIAT_MODIFIE = "COMMISSARIAT_MODIFIE";

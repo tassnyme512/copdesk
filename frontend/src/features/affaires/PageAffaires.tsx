@@ -91,7 +91,7 @@ export function PageAffaires() {
 
   return (
     <Cadre
-      titre={t(role === 'CHEF_DEPARTEMENT' ? 'affaires.titreDepartement' : 'affaires.titre')}
+      titre={t(role === 'CHEF_DEPARTEMENT' ? 'affaires.titreDepartement' : role === 'OFFICIER' ? 'affaires.titre' : 'affaires.titreToutes')}
       sousTitre={t('affaires.sousTitre')}
       boutons={
         role === 'CHEF_DEPARTEMENT' && (
