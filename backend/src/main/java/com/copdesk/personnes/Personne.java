@@ -47,6 +47,10 @@ public class Personne {
     @Column(length = 1000)
     private String observations;
 
+    /** Faux pour une personne archivée : elle reste dans la base et dans l'historique des affaires. */
+    @Column(nullable = false)
+    private boolean actif = true;
+
     protected Personne() {
     }
 
@@ -79,6 +83,8 @@ public class Personne {
     public String getNationalite() { return nationalite; }
     public String getEmail() { return email; }
     public String getObservations() { return observations; }
+    public boolean isActif() { return actif; }
+    public void changerActif(boolean actif) { this.actif = actif; }
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public String getPrenom() { return prenom; }

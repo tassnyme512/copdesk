@@ -482,6 +482,10 @@
     }
   },
   "app": {
+    "statutPersonne": "Statut",
+    "personneActive": "Active",
+    "personneArchivee": "Archivée",
+    "toutesPersonnes": "Toutes",
     "affaire": "Affaire",
     "nouvelleAffaire": "Objet de la nouvelle affaire",
     "creer": "Créer",
