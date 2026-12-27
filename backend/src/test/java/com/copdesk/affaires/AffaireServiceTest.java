@@ -111,6 +111,39 @@ class AffaireServiceTest {
         assertThatThrownBy(() -> service.affecter(1L, officier.getId())).hasMessageContaining("400");
     }
 
+    @Test
+    void uneAffaireEnEnquetePeutEtreCloturee() {
+        preparerAffaireDUnOfficier(StatutAffaire.EN_ENQUETE);
+
+        assertThat(service.cloturer(1L).statut()).isEqualTo(StatutAffaire.CLOTUREE);
+    }
+
+    @Test
+    void uneAffaireClotureeNePeutPasEtreClotureeDeuxFois() {
+        preparerAffaireDUnOfficier(StatutAffaire.CLOTUREE);
+
+        assertThatThrownBy(() -> service.cloturer(1L)).hasMessageContaining("409");
+    }
+
+    @Test
+    void uneAffaireClotureeNePeutPlusEtreModifiee() {
+        Affaire affaire = affaire(1L);
+        affaire.setStatut(StatutAffaire.CLOTUREE);
+
+        assertThatThrownBy(() -> service.verifierNonCloturee(affaire)).hasMessageContaining("409");
+    }
+
+    private void preparerAffaireDUnOfficier(StatutAffaire statut) {
+        connecter(new Officier(), 4L);
+        Affaire affaire = affaire(1L);
+        affaire.setStatut(statut);
+        affaire.setCreateurId(3L);
+        when(repository.existsById(1L)).thenReturn(true);
+        when(repository.findByOfficiers_Id(eq(4L), any())).thenReturn(List.of(affaire));
+        when(repository.save(affaire)).thenReturn(affaire);
+        when(employes.findById(3L)).thenReturn(Optional.of(new ChefDepartement()));
+    }
+
     /** Un chef, son affaire dans le département 10, et un officier du département indiqué. */
     private Officier preparerAffectation(Long departementOfficier) {
         ChefDepartement chef = new ChefDepartement();
