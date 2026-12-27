@@ -120,4 +120,10 @@ public class AffaireController {
     public AffaireDetail cloturer(@PathVariable Long id) {
         return service.cloturer(id);
     }
+
+    @PostMapping("/{id}/archivage")
+    @PreAuthorize("hasRole('OFFICIER')")
+    public AffaireDetail archiver(@PathVariable Long id) {
+        return service.archiver(id);
+    }
 }
