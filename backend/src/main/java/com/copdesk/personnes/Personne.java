@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "personne")
@@ -30,6 +31,21 @@ public class Personne {
     @Column(length = 255)
     private String adresse;
 
+    @Column(name = "date_naissance")
+    private LocalDate dateNaissance;
+
+    @Column(length = 30)
+    private String nationalite;
+
+    @Column(length = 255)
+    private String email;
+
+    @Column(length = 500)
+    private String observations;
+
+    @Column(nullable = false)
+    private boolean actif = true;
+
     protected Personne() {
     }
 
@@ -49,10 +65,24 @@ public class Personne {
         this.adresse = adresse;
     }
 
+    public void completer(LocalDate dateNaissance, String nationalite, String email,
+                          String observations, boolean actif) {
+        this.dateNaissance = dateNaissance;
+        this.nationalite = nationalite;
+        this.email = email;
+        this.observations = observations;
+        this.actif = actif;
+    }
+
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public String getPrenom() { return prenom; }
     public String getCin() { return cin; }
     public String getTelephone() { return telephone; }
     public String getAdresse() { return adresse; }
+    public LocalDate getDateNaissance() { return dateNaissance; }
+    public String getNationalite() { return nationalite; }
+    public String getEmail() { return email; }
+    public String getObservations() { return observations; }
+    public boolean isActif() { return actif; }
 }

@@ -14,13 +14,20 @@ export interface Personne {
   actif?: boolean;
 }
 
-export interface NouvellePersonne {
+export interface DonneesPersonne {
   nom: string;
   prenom: string;
   cin: string;
   telephone: string;
   adresse: string;
+  dateNaissance?: string | null;
+  nationalite?: string;
+  email?: string;
+  observations?: string;
+  actif?: boolean;
 }
+
+export type NouvellePersonne = DonneesPersonne;
 
 export interface AffaireLieeApi {
   reference: string;
@@ -42,9 +49,15 @@ export const trouverPersonne = (id: number) => api<Personne>(`/personnes/${id}`)
 export const affairesDePersonne = (id: number) =>
   api<AffaireLieeApi[]>(`/personnes/${id}/affaires`);
 
-export const creerPersonne = (donnees: NouvellePersonne) =>
+export const creerPersonne = (donnees: DonneesPersonne) =>
   api<Personne>('/personnes', {
     method: 'POST',
+    body: JSON.stringify(donnees),
+  });
+
+export const modifierPersonne = (id: number, donnees: DonneesPersonne) =>
+  api<Personne>(`/personnes/${id}`, {
+    method: 'PUT',
     body: JSON.stringify(donnees),
   });
 

@@ -1,5 +1,6 @@
 package com.copdesk.personnes;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -54,7 +55,15 @@ public class PersonneService {
         });
     }
 
-    /** Supprime les espaces. Renvoie null si le texte est vide : la base attend NULL, pas une chaîne vide. */
+    public Optional<Personne> completer(Long id, LocalDate naissance, String nationalite,
+                                        String email, String observations, boolean actif) {
+        return repository.findById(id).map(personne -> {
+            personne.completer(naissance, texte(nationalite), texte(email), texte(observations), actif);
+            return repository.save(personne);
+        });
+    }
+
+    /** Supprime les espaces. Renvoie null si le texte est vide : la base attend NULL. */
     private static String texte(String valeur) {
         if (valeur == null || valeur.isBlank()) {
             return null;

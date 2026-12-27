@@ -1,5 +1,6 @@
 package com.copdesk.personnes;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -23,7 +24,6 @@ public class PersonneController {
         this.service = service;
     }
 
-    /** GET /api/personnes et GET /api/personnes?recherche=karim */
     @GetMapping
     public List<Personne> lister(@RequestParam(required = false) String recherche) {
         return service.rechercher(recherche);
@@ -32,10 +32,7 @@ public class PersonneController {
     @GetMapping("/{id}")
     public ResponseEntity<Personne> trouver(@PathVariable Long id) {
         Optional<Personne> personne = service.trouver(id);
-        if (personne.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(personne.get());
+        return personne.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -49,7 +46,10 @@ public class PersonneController {
         }
         Personne personne = service.creer(
                 requete.nom(), requete.prenom(), requete.cin(), requete.telephone(), requete.adresse());
-        return ResponseEntity.status(HttpStatus.CREATED).body(personne);
+        Personne complete = service.completer(personne.getId(), requete.dateNaissance(),
+                        requete.nationalite(), requete.email(), requete.observations(), actif(requete))
+                .orElse(personne);
+        return ResponseEntity.status(HttpStatus.CREATED).body(complete);
     }
 
     @PutMapping("/{id}")
@@ -61,12 +61,19 @@ public class PersonneController {
         if (service.cinDejaUtilise(requete.cin(), id)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Ce CIN appartient déjà à une autre personne");
         }
-        Optional<Personne> personne = service.modifier(
+        Optional<Personne> modifiee = service.modifier(
                 id, requete.nom(), requete.prenom(), requete.cin(), requete.telephone(), requete.adresse());
-        if (personne.isEmpty()) {
+        if (modifiee.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(personne.get());
+        Personne complete = service.completer(id, requete.dateNaissance(), requete.nationalite(),
+                        requete.email(), requete.observations(), actif(requete))
+                .orElse(modifiee.get());
+        return ResponseEntity.ok(complete);
+    }
+
+    private static boolean actif(PersonneRequest requete) {
+        return requete.actif() == null || requete.actif();
     }
 
     private String valider(PersonneRequest requete) {
@@ -79,6 +86,8 @@ public class PersonneController {
         return null;
     }
 
-    public record PersonneRequest(String nom, String prenom, String cin, String telephone, String adresse) {
+    public record PersonneRequest(String nom, String prenom, String cin, String telephone, String adresse,
+                                  LocalDate dateNaissance, String nationalite, String email,
+                                  String observations, Boolean actif) {
     }
 }

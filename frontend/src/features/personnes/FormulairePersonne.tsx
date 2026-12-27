@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarreNavigation, Bouton, Champ } from '@/shared/ui';
+import { useAuth } from '@/shared/auth';
 import { TYPES_PERSONNE } from '@/shared/constants/enums';
-import { creerPersonne } from '@/services/personnesService';
-import { AFFAIRES_FICTIVES } from './donneesFictives';
+import { creerPersonne, lierPersonneAAffaire } from '@/services/personnesService';
+import { listerAffaires, type Affaire } from '@/services/affairesService';
 import './personnes.css';
 
 type Identite = 'physique' | 'morale';
@@ -49,6 +50,7 @@ function Liste({ id, titre, valeur, onChange, erreur, children }: ListeProps) {
 
 export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulairePersonne) {
   const { t, i18n } = useTranslation();
+  const { utilisateur } = useAuth();
   const langue = i18n.resolvedLanguage === 'fr' ? 'fr' : 'ar';
   const sens = langue === 'ar' ? 'rtl' : 'ltr';
 
@@ -57,7 +59,7 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
   const [prenom, setPrenom] = useState('');
   const [cin, setCin] = useState('');
   const [naissance, setNaissance] = useState('');
-  const [nationalite, setNationalite] = useState('tunisienne');
+  const [nationalite, setNationalite] = useState<'tunisienne' | 'autre'>('tunisienne');
   const [telephone, setTelephone] = useState('');
   const [email, setEmail] = useState('');
   const [adresse, setAdresse] = useState('');
@@ -65,43 +67,53 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
   const [affaire, setAffaire] = useState('');
   const [role, setRole] = useState('');
   const [actif, setActif] = useState(true);
+  const [affaires, setAffaires] = useState<Affaire[]>([]);
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
-  const [echecServeur, setEchecServeur] = useState(false);
+  const [erreurGlobale, setErreurGlobale] = useState(false);
+
+  useEffect(() => {
+    listerAffaires().then(setAffaires).catch(() => setAffaires([]));
+  }, []);
 
   const obligatoire = t('personnesImpliquees.champObligatoire');
 
-  async function enregistrer(evenement: FormEvent<HTMLFormElement>) {
-    evenement.preventDefault();
-
-    const nouvellesErreurs: Erreurs = {};
-    if (!nom.trim()) nouvellesErreurs.nom = obligatoire;
-    if (identite === 'physique' && !prenom.trim()) nouvellesErreurs.prenom = obligatoire;
-    if (!cin.trim()) nouvellesErreurs.cin = obligatoire;
-    if (!affaire) nouvellesErreurs.affaire = obligatoire;
-    if (!role) nouvellesErreurs.role = obligatoire;
-    setErreurs(nouvellesErreurs);
-    if (Object.keys(nouvellesErreurs).length > 0) return;
+  async function enregistrer(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const nouvelles: Erreurs = {};
+    if (!nom.trim()) nouvelles.nom = obligatoire;
+    if (identite === 'physique' && !prenom.trim()) nouvelles.prenom = obligatoire;
+    if (!cin.trim()) nouvelles.cin = obligatoire;
+    if (!affaire) nouvelles.affaire = obligatoire;
+    if (!role) nouvelles.role = obligatoire;
+    setErreurs(nouvelles);
+    if (Object.keys(nouvelles).length > 0) return;
 
     setEnvoi(true);
-    setEchecServeur(false);
-    try {
-      // Affaire, rôle, date, nationalité, e-mail, notes et statut ne sont pas envoyés :
-      // la table personne ne les contient pas encore (voir l'équipe).
-      await creerPersonne({
-        nom: nom.trim(),
-        // Une personne morale n'a pas de prénom dans le formulaire : la table l'exige, on reprend le nom.
-        prenom: prenom.trim() || nom.trim(),
-        cin: cin.trim(),
-        telephone: telephone.trim(),
-        adresse: adresse.trim(),
-      });
-      onEnregistree();
-    } catch {
-      setEchecServeur(true);
-    } finally {
+    setErreurGlobale(false);
+    const personne = await creerPersonne({
+      nom: nom.trim(),
+      prenom: prenom.trim() || nom.trim(),
+      cin: cin.trim(),
+      telephone: telephone.trim(),
+      adresse: adresse.trim(),
+      dateNaissance: naissance || null,
+      nationalite,
+      email: email.trim(),
+      observations: notes.trim(),
+      actif,
+    }).catch(() => null);
+
+    if (!personne) {
+      setErreurGlobale(true);
       setEnvoi(false);
+      return;
     }
+
+    // Si le lien échoue, la personne reste créée : on ne bloque pas l'utilisateur.
+    await lierPersonneAAffaire(Number(affaire), personne.id, role).catch(() => undefined);
+    setEnvoi(false);
+    onEnregistree();
   }
 
   return (
@@ -109,8 +121,9 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
       <div className="pi-barre-decor" aria-hidden="true" />
 
       <div className="pi-conteneur">
-        {/* TEMPORAIRE : le rôle viendra de la connexion (lot 1) */}
-        <BarreNavigation role="OFFICIER" onDeconnexion={() => undefined} />
+        {utilisateur && (
+          <BarreNavigation role={utilisateur.role} nom={utilisateur.nom} onDeconnexion={() => undefined} />
+        )}
 
         <div className="pi-entete">
           <div>
@@ -125,9 +138,7 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
         <form className="pi-form" onSubmit={enregistrer} noValidate>
           <div className="pi-form-colonnes">
             <section className="pi-carte" aria-labelledby="pi-identite">
-              <h2 id="pi-identite" className="pi-carte-titre">
-                {t('personnesImpliquees.identite')}
-              </h2>
+              <h2 id="pi-identite" className="pi-carte-titre">{t('personnesImpliquees.identite')}</h2>
 
               <div className="pi-groupe">
                 <span className="pi-label">{t('personnesImpliquees.typeIdentite')} *</span>
@@ -171,6 +182,7 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
                   value={cin}
                   onChange={(e) => setCin(e.target.value)}
                   erreur={erreurs.cin}
+                  dir="ltr"
                 />
                 <Champ
                   titre={t('personnesImpliquees.naissance')}
@@ -178,15 +190,18 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
                   value={naissance}
                   onChange={(e) => setNaissance(e.target.value)}
                 />
-                <Liste
-                  id="nationalite"
-                  titre={t('personnesImpliquees.nationalite')}
-                  valeur={nationalite}
-                  onChange={setNationalite}
-                >
-                  <option value="tunisienne">{t('personnesImpliquees.nationalites.tunisienne')}</option>
-                  <option value="autre">{t('personnesImpliquees.nationalites.autre')}</option>
-                </Liste>
+                <div className="pi-groupe">
+                  <label htmlFor="nationalite" className="pi-label">{t('personnesImpliquees.nationalite')}</label>
+                  <select
+                    id="nationalite"
+                    className="pi-champ pi-liste"
+                    value={nationalite}
+                    onChange={(e) => setNationalite(e.target.value as 'tunisienne' | 'autre')}
+                  >
+                    <option value="tunisienne">{t('personnesImpliquees.nationalites.tunisienne')}</option>
+                    <option value="autre">{t('personnesImpliquees.nationalites.autre')}</option>
+                  </select>
+                </div>
                 <Champ
                   titre={t('personnesImpliquees.telephone')}
                   type="tel"
@@ -223,9 +238,7 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
             </section>
 
             <section className="pi-carte" aria-labelledby="pi-liaison">
-              <h2 id="pi-liaison" className="pi-carte-titre">
-                {t('personnesImpliquees.liaison')}
-              </h2>
+              <h2 id="pi-liaison" className="pi-carte-titre">{t('personnesImpliquees.liaison')}</h2>
               <p className="pi-aide">{t('personnesImpliquees.liaisonAide')}</p>
 
               <Liste
@@ -236,8 +249,8 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
                 erreur={erreurs.affaire}
               >
                 <option value="">{t('personnesImpliquees.selectionner')}</option>
-                {AFFAIRES_FICTIVES.map((a) => (
-                  <option key={a.id} value={a.reference}>
+                {affaires.map((a) => (
+                  <option key={a.id} value={a.id}>
                     {a.reference}
                   </option>
                 ))}
@@ -261,20 +274,10 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
               <div className="pi-groupe">
                 <span className="pi-label">{t('personnesImpliquees.statutPersonne')}</span>
                 <div className="pi-segment" role="group" aria-label={t('personnesImpliquees.statutPersonne')}>
-                  <button
-                    type="button"
-                    aria-pressed={actif}
-                    className="pi-segment-bouton"
-                    onClick={() => setActif(true)}
-                  >
+                  <button type="button" aria-pressed={actif} className="pi-segment-bouton" onClick={() => setActif(true)}>
                     {t('personnesImpliquees.actif')}
                   </button>
-                  <button
-                    type="button"
-                    aria-pressed={!actif}
-                    className="pi-segment-bouton"
-                    onClick={() => setActif(false)}
-                  >
+                  <button type="button" aria-pressed={!actif} className="pi-segment-bouton" onClick={() => setActif(false)}>
                     {t('personnesImpliquees.inactif')}
                   </button>
                 </div>
@@ -287,7 +290,7 @@ export function FormulairePersonne({ onRetour, onEnregistree }: PropsFormulaireP
             </section>
           </div>
 
-          {echecServeur && (
+          {erreurGlobale && (
             <p role="alert" className="pi-erreur-globale">
               {t('personnesImpliquees.erreurCreation')}
             </p>
