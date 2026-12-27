@@ -143,6 +143,51 @@ Chaque requête passe trois contrôles :
 
 Les mots de passe sont enregistrés hachés, jamais en clair. Les actions qui modifient des données sont inscrites dans `AuditLog`.
 
+### Protéger une route selon le rôle
+
+Toutes les routes `/api/...` demandent déjà d'être connecté (sinon 401). Pour réserver une route à un rôle, ajoute `@PreAuthorize` sur le Controller. Exemple réel : `comptes/CompteController.java`.
+
+```java
+@RestController
+@RequestMapping("/api/comptes")
+@PreAuthorize("hasRole('ADMINISTRATEUR')")   // toutes les routes de la classe
+public class CompteController { ... }
+```
+
+- **Sur la classe** : protège toutes ses routes. **Sur une méthode** : protège seulement cette route, et remplace la règle de la classe.
+- Plusieurs rôles : `@PreAuthorize("hasAnyRole('CHEF_DEPARTEMENT', 'CHEF_COMMISSARIAT')")`.
+- Les noms possibles sont ceux de `RoleCompte` : `ADMINISTRATEUR`, `CHEF_COMMISSARIAT`, `CHEF_DEPARTEMENT`, `OFFICIER`. On écrit `hasRole('OFFICIER')`, sans le préfixe `ROLE_`.
+- Mauvais rôle : Spring Security répond **403** tout seul. Il n'y a rien à écrire dans le Controller.
+
+Pour savoir **qui** appelle (le contrôle 3, le périmètre), ajoute un paramètre `Authentication` à la méthode. `connexion.getName()` donne le login, et `CompteRepository.findByLogin()` donne le compte, son rôle et son employé :
+
+```java
+@GetMapping("/miennes")
+public List<AffaireResume> mesAffaires(Authentication connexion) {
+    return service.affairesDe(connexion.getName());
+}
+```
+
+**Tester un 403** : connecte-toi avec `OFF-001`, puis ouvre `http://localhost:3000/api/comptes` dans un nouvel onglet. La réponse est 403. Avec `ADM-001`, la même adresse affiche la liste des comptes.
+
+**Côté frontend**, `useAuth()` (dans `@/shared/auth`) donne `utilisateur.role` pour cacher un bouton ou un menu. Mais cacher un bouton ne protège rien : la vraie protection est toujours le `@PreAuthorize` du backend.
+
+### Enregistrer une action dans le journal d'audit
+
+Chaque action qui modifie des données est inscrite dans `audit_log`. Dans un Service, une seule ligne suffit, juste après l'action :
+
+```java
+audit.enregistrer(ActionAudit.AFFAIRE_CREEE, "Affaire " + affaire.getReference() + " créée");
+```
+
+- `audit` est un `AuditService` (dossier `audit/`), reçu par le constructeur comme les Repository.
+- L'auteur (la personne connectée), la date et l'adresse IP sont ajoutés tout seuls.
+- Le code de l'action se range dans `audit/ActionAudit.java` : en MAJUSCULES, au passé (`AFFAIRE_CREEE`, `DEMANDE_ACCEPTEE`). Ajoute les tiens dans la partie de ton lot.
+- Les détails sont une phrase lisible par l'administrateur. Jamais de mot de passe.
+- L'appel se fait dans la même transaction que l'action (`@Transactional`) : si l'action échoue, la ligne d'audit est annulée avec elle.
+
+Le lot 1 enregistre déjà : connexion, connexion refusée, déconnexion, mot de passe et langue modifiés.
+
 ## Répartition possible à cinq
 
 À faire **ensemble d'abord** : les premières tables et la connexion (`auth/`). Ensuite, chacun prend un lot, backend et frontend compris.

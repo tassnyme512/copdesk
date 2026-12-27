@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { listerAffaires } from '@/services/affairesService';
+import { useAuth } from '@/shared/auth';
+import { creerAffaire, listerAffaires } from '@/services/affairesService';
 import type { Affaire } from '@/services/affairesService';
 import { STATUTS_AFFAIRE } from '@/shared/constants/enums';
 import type { StatutAffaire } from '@/shared/constants/enums';
 import { Cadre } from './Cadre';
+import { CadrePage, Bouton } from '@/shared/ui';
+import '@/shared/ui/ecrans.css';
 import { IconeChevron, IconeRecherche } from './Icones';
 import { TableauAffaires } from './TableauAffaires';
 import { useRole } from './useRole';
@@ -46,6 +49,20 @@ export function PageAffaires() {
   const [statut, setStatut] = useState<StatutAffaire | ''>('');
   const [departement, setDepartement] = useState('');
   const [page, setPage] = useState(1);
+  const { utilisateur } = useAuth();
+  const [objet, setObjet] = useState('');
+  const [refus, setRefus] = useState('');
+
+  const creer = async () => {
+    try {
+      const nouvelle = await creerAffaire(objet);
+      setAffaires((liste) => [nouvelle, ...liste]);
+      setObjet('');
+      setRefus('');
+    } catch (e) {
+      setRefus((e as Error).message);
+    }
+  };
 
   // Demande les affaires au backend, une seule fois, à l'ouverture de la page
   useEffect(() => {
@@ -77,67 +94,53 @@ export function PageAffaires() {
   const visibles = filtrees.slice(debut, debut + TAILLE_PAGE);
 
   return (
-    <Cadre
-      role={role}
-      titre={t(role === 'CHEF_DEPARTEMENT' ? 'affaires.titreDepartement' : 'affaires.titre')}
-      sousTitre={t('affaires.sousTitre')}
-      boutons={
-        role === 'CHEF_DEPARTEMENT' && (
-          <Link to="/affaires/nouvelle" className="af-bouton af-bouton--or">
-            {t('affaires.nouvelle.titre')}
-          </Link>
-        )
-      }
-    >
-      <div className="af-outils">
-        <nav className="af-onglets" aria-label={t('affaires.onglets')}>
-          <Link to="/affaires" className="af-onglet" aria-current="page">
-            {t('affaires.ongletAffaires', { n: affaires.length })}
-          </Link>
-          <Link to="/personnes" className="af-onglet">
-            {t('affaires.ongletPersonnes')}
-          </Link>
-        </nav>
+    <CadrePage>
+    <div className="af-page">
+      <div className="af-conteneur">
 
-        <div className="af-saisie af-recherche">
-          <IconeRecherche />
-          <input
-            type="search"
-            placeholder={t('affaires.recherche')}
-            aria-label={t('affaires.recherche')}
-            value={recherche}
-            onChange={(e) => filtrer(() => setRecherche(e.target.value))}
-          />
-        </div>
+        <main>
+          <h1 className="af-titre">{t('affaires.titre')}</h1>
+          <p className="af-sous-titre">{t('affaires.sousTitre')}</p>
 
-        <Filtre
-          className="af-filtre--statut"
-          libelle={t('affaires.colonnes.statut')}
-          valeur={statut}
-          onChange={(v) => filtrer(() => setStatut(v as StatutAffaire | ''))}
-        >
-          <option value="">{t('affaires.filtres.statut')}</option>
-          {STATUTS_AFFAIRE.map((s) => (
-            <option key={s} value={s}>
-              {t(`statuts.${s}`)}
-            </option>
-          ))}
-        </Filtre>
+          {utilisateur?.role === 'CHEF_DEPARTEMENT' && (
+            <form
+              className="rangee"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void creer();
+              }}
+            >
+              <label className="saisie">
+                {t('app.nouvelleAffaire')}
+                <input placeholder={t('app.indiceAffaire')} value={objet} required maxLength={2000} onChange={(e) => setObjet(e.target.value)} />
+              </label>
+              <Bouton type="submit">{t('app.creer')}</Bouton>
+              {refus && <p role="alert" className="message-erreur">{refus}</p>}
+            </form>
+          )}
 
-        <Filtre
-          className="af-filtre--departement"
-          libelle={t('affaires.colonnes.departement')}
-          valeur={departement}
-          onChange={(v) => filtrer(() => setDepartement(v))}
-        >
-          <option value="">{t('affaires.filtres.departement')}</option>
-          {departements.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </Filtre>
-      </div>
+          <div className="af-outils">
+            <nav className="af-onglets" aria-label={t('affaires.onglets')}>
+              <Link to="/affaires" className="af-onglet" aria-current="page">
+                {t('affaires.ongletAffaires', { n: affaires.length })}
+              </Link>
+              {(utilisateur?.role === 'OFFICIER' || utilisateur?.role === 'CHEF_DEPARTEMENT') && (
+              <Link to="/personnes" className="af-onglet">
+                {t('affaires.ongletPersonnes')}
+              </Link>
+              )}
+            </nav>
+
+            <div className="af-saisie af-recherche">
+              <IconeRecherche />
+              <input
+                type="search"
+                placeholder={t('affaires.recherche')}
+                aria-label={t('affaires.recherche')}
+                value={recherche}
+                onChange={(e) => filtrer(() => setRecherche(e.target.value))}
+              />
+            </div>
 
       <div className="af-puces" role="group" aria-label={t('affaires.colonnes.statut')}>
         <button
@@ -215,5 +218,7 @@ export function PageAffaires() {
         )}
       </section>
     </Cadre>
+    </div>
+    </CadrePage>
   );
 }

@@ -1,6 +1,10 @@
 
 package com.copdesk.employes;
 
+import com.copdesk.audit.ActionAudit;
+import com.copdesk.audit.AuditService;
+import org.springframework.dao.DataIntegrityViolationException;
+
 import com.copdesk.departements.Departement;
 import com.copdesk.departements.DepartementRepository;
 import com.copdesk.departements.DepartementService;
@@ -17,11 +21,14 @@ public class EmployeService {
     private final EmployeRepository employeRepository;
     private final DepartementRepository departementRepository;
     private final DepartementService departementService;
+    private final AuditService audit;
 
     public EmployeService(
             EmployeRepository employeRepository,
             DepartementRepository departementRepository,
-            DepartementService departementService) {
+            DepartementService departementService,
+            AuditService audit) {
+        this.audit = audit;
         this.employeRepository = employeRepository;
         this.departementRepository = departementRepository;
         this.departementService = departementService;
@@ -61,6 +68,7 @@ public class EmployeService {
                     employeEnregistre.getId()
             );
         }
+        audit.enregistrer(ActionAudit.EMPLOYE_CREE, "Employé " + employeEnregistre.getMatricule() + " créé");
         return employeEnregistre;
     }
 
@@ -97,6 +105,7 @@ public class EmployeService {
 
         remplirInformations(employe, request);
 
+        audit.enregistrer(ActionAudit.EMPLOYE_MODIFIE, "Employé " + employe.getMatricule() + " modifié");
         return employeRepository.save(employe);
     }
 
@@ -104,7 +113,15 @@ public class EmployeService {
     public void supprimerEmploye(Long id) {
         Employe employe = getEmployeById(id);
         retirerDesignationChef(employe);
-        employeRepository.delete(employe);
+        String matricule = employe.getMatricule();
+        try {
+            employeRepository.delete(employe);
+            employeRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cet employé a un compte ou un historique : désactivez son compte au lieu de le supprimer.", e);
+        }
+        audit.enregistrer(ActionAudit.EMPLOYE_SUPPRIME, "Employé " + matricule + " supprimé");
     }
 
     private void retirerDesignationChef(Employe employe) {
