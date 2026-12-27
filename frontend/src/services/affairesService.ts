@@ -1,8 +1,7 @@
 import type { StatutAffaire, TypeProcedure } from '@/shared/constants/enums';
 import { api } from './api';
 
-/** Mêmes champs que AffaireResume.java. */
-export interface Affaire {
+interface AffaireBase {
   id: number;
   reference: string;
   description: string;

@@ -562,6 +562,17 @@
   background: var(--verre);
 }
 
+.af-carte--choisie {
+  border-color: var(--alerte);
+  background: rgb(217 177 59 / 12%);
+}
+
+.af-choisi {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--alerte);
+}
+
 .af-carte strong,
 .af-carte small {
   display: block;

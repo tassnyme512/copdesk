@@ -113,6 +113,24 @@ public class AffaireService {
         return versDetail(repository.save(affaire));
     }
 
+    /** Le chef confie une affaire à un officier de son département. */
+    @Transactional
+    public AffaireDetail affecter(Long id, Long officierId) {
+        Affaire affaire = trouver(id);
+        Employe employe = employes.findById(officierId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Officier introuvable."));
+
+        if (!(employe instanceof Officier officier)
+                || officier.getDepartement() == null
+                || !officier.getDepartement().getId().equals(affaire.getDepartement().getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Choisissez un officier de votre département.");
+        }
+
+        affaire.getOfficiers().add(officier);
+        return versDetail(repository.save(affaire));
+    }
+
     /** Une affaire, si l'utilisateur a le droit de la voir : 404 si elle n'existe pas, 403 si elle n'est pas à lui. */
     Affaire trouver(Long id) {
         if (!repository.existsById(id)) {

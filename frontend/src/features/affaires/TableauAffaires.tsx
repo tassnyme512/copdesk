@@ -16,9 +16,11 @@ import { IconeOeil } from './Icones';
 
 interface TableauAffairesProps {
   affaires: Affaire[];
+  /** Le chef voit les officiers à la place du département, qui est toujours le sien. */
+  avecOfficiers: boolean;
 }
 
-export function TableauAffaires({ affaires }: TableauAffairesProps) {
+export function TableauAffaires({ affaires, avecOfficiers }: TableauAffairesProps) {
   const { t } = useTranslation();
 
   return (
@@ -30,7 +32,9 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
             <th scope="col" className="af-col-description">{t('affaires.colonnes.description')}</th>
             <th scope="col" className="af-col-statut">{t('affaires.colonnes.statut')}</th>
             <th scope="col" className="af-col-date">{t('affaires.colonnes.dateCreation')}</th>
-            <th scope="col" className="af-col-departement">{t('affaires.colonnes.departement')}</th>
+            <th scope="col" className="af-col-departement">
+              {t(avecOfficiers ? 'affaires.colonnes.officiers' : 'affaires.colonnes.departement')}
+            </th>
             <th scope="col" className="af-col-actions">{t('affaires.colonnes.actions')}</th>
           </tr>
         </thead>
@@ -61,7 +65,11 @@ export function TableauAffaires({ affaires }: TableauAffairesProps) {
                 </time>
               </td>
               <td>
-                <bdi>{a.departement ?? '—'}</bdi>
+                {avecOfficiers ? (
+                  <bdi>{a.officiers.join(', ') || t('affaires.nonAffectee')}</bdi>
+                ) : (
+                  <bdi>{a.departement ?? '—'}</bdi>
+                )}
               </td>
               <td>
                 <div className="af-actions">

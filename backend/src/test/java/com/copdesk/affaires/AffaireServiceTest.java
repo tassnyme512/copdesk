@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.affaires.dto.NouvelleAffaire;
+import com.copdesk.affaires.dto.OfficierResume;
 import com.copdesk.departements.Departement;
 import com.copdesk.departements.DepartementRepository;
 import com.copdesk.employes.ChefDepartement;
@@ -92,6 +93,47 @@ class AffaireServiceTest {
 
         assertThatThrownBy(() -> service.creer(new NouvelleAffaire("PV-2026-001", "Vol")))
                 .hasMessageContaining("409");
+    }
+
+    @Test
+    void leChefConfieUneAffaireAUnOfficierDeSonDepartement() {
+        Officier officier = preparerAffectation(10L);
+
+        AffaireDetail affaire = service.affecter(1L, officier.getId());
+
+        assertThat(affaire.officiers()).extracting(OfficierResume::id).containsExactly(4L);
+    }
+
+    @Test
+    void unOfficierDUnAutreDepartementEstRefuse() {
+        Officier officier = preparerAffectation(20L);
+
+        assertThatThrownBy(() -> service.affecter(1L, officier.getId())).hasMessageContaining("400");
+    }
+
+    /** Un chef, son affaire dans le département 10, et un officier du département indiqué. */
+    private Officier preparerAffectation(Long departementOfficier) {
+        ChefDepartement chef = new ChefDepartement();
+        connecter(chef, 3L);
+        Affaire affaire = affaire(1L);
+        affaire.setCreateurId(3L);
+        affaire.setDepartement(departement(10L));
+        Officier officier = new Officier();
+        officier.setId(4L);
+        officier.setDepartement(departement(departementOfficier));
+
+        when(repository.existsById(1L)).thenReturn(true);
+        when(repository.findByDepartement_ChefDepartement_Id(eq(3L), any())).thenReturn(List.of(affaire));
+        when(repository.save(affaire)).thenReturn(affaire);
+        when(employes.findById(3L)).thenReturn(Optional.of(chef));
+        when(employes.findById(4L)).thenReturn(Optional.of(officier));
+        return officier;
+    }
+
+    private static Departement departement(Long id) {
+        Departement departement = new Departement();
+        departement.setId(id);
+        return departement;
     }
 
     private void connecter(Employe employe, Long id) {

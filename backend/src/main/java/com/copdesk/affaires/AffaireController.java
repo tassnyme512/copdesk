@@ -108,4 +108,10 @@ public class AffaireController {
     public AffaireDetail creer(@Valid @RequestBody NouvelleAffaire demande) {
         return service.creer(demande);
     }
+
+    @PutMapping("/{id}/officiers/{officierId}")
+    @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
+    public AffaireDetail affecter(@PathVariable Long id, @PathVariable Long officierId) {
+        return service.affecter(id, officierId);
+    }
 }
