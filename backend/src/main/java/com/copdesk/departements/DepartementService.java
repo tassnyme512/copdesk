@@ -22,10 +22,14 @@ public class DepartementService {
     private final EmployeRepository employeRepository;
     private final CommissariatRepository commissariatRepository;
 
+    private final Nomination nomination;
+
     public DepartementService(
+            Nomination nomination,
             DepartementRepository repository,
             EmployeRepository employeRepository,
             CommissariatRepository commissariatRepository) {
+        this.nomination = nomination;
         this.repository = repository;
         this.employeRepository = employeRepository;
         this.commissariatRepository = commissariatRepository;
@@ -111,13 +115,12 @@ public class DepartementService {
                         "Employé introuvable."
                 ));
 
-        if (!(employe instanceof ChefDepartement nouveauChef)) {
+        if (!(employe instanceof Officier) && !(employe instanceof ChefDepartement)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Seul un employé de type Chef de département peut être désigné."
+                    "Seul un officier du département peut être désigné chef."
             );
         }
-
         if (employe.getDepartement() == null
                 || !employe.getDepartement().getId().equals(departementId)) {
             throw new ResponseStatusException(
@@ -136,14 +139,15 @@ public class DepartementService {
                     );
                 });
 
-        ChefDepartement ancienChef = departement.getChefDepartement();
-        if (ancienChef != null && ancienChef.getId().equals(nouveauChef.getId())) {
-                    return departement;
+        Long ancienChefId = departement.getChefDepartementId();
+        if (employeId.equals(ancienChefId)) {
+            return departement;
         }
-        ChefCommissariat.designerChefDepartement(departement, employe);
-        if (ancienChef != null) {
-            employeRepository.save(ancienChef);
-        }
+        nomination.preparer(departementId, ancienChefId, employeId);
+        // Le contexte JPA a été vidé : on relit les deux objets avec leur nouveau type.
+        departement = getDepartementById(departementId);
+        ChefDepartement nouveauChef = (ChefDepartement) employeRepository.findById(employeId).orElseThrow();
+        ChefCommissariat.designerChefDepartement(departement, nouveauChef);
         try {
             employeRepository.save(nouveauChef);
             return repository.saveAndFlush(departement);

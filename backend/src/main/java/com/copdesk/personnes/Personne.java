@@ -1,5 +1,7 @@
 package com.copdesk.personnes;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,6 +32,21 @@ public class Personne {
     @Column(length = 255)
     private String adresse;
 
+    @Column(name = "type_identite", nullable = false, length = 10)
+    private String type = "PHYSIQUE";
+
+    @Column(name = "date_naissance")
+    private LocalDate dateNaissance;
+
+    @Column(length = 30)
+    private String nationalite;
+
+    @Column(length = 150)
+    private String email;
+
+    @Column(length = 1000)
+    private String observations;
+
     protected Personne() {
     }
 
@@ -49,6 +66,19 @@ public class Personne {
         this.adresse = adresse;
     }
 
+    public void completer(String type, LocalDate dateNaissance, String nationalite, String email, String observations) {
+        this.type = "MORALE".equals(type) ? "MORALE" : "PHYSIQUE";
+        this.dateNaissance = dateNaissance;
+        this.nationalite = nationalite;
+        this.email = email;
+        this.observations = observations;
+    }
+
+    public String getType() { return type; }
+    public LocalDate getDateNaissance() { return dateNaissance; }
+    public String getNationalite() { return nationalite; }
+    public String getEmail() { return email; }
+    public String getObservations() { return observations; }
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public String getPrenom() { return prenom; }

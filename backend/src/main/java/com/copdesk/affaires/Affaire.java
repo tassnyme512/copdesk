@@ -1,5 +1,12 @@
 package com.copdesk.affaires;
 
+import com.copdesk.employes.Employe;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import java.util.LinkedHashSet;
+import java.util.Objects;
+import java.util.Set;
+
 import com.copdesk.departements.Departement;
 import com.copdesk.employes.Officier;
 import jakarta.persistence.Column;
@@ -58,11 +65,43 @@ public class Affaire {
     @JoinColumn(name = "departement_id")
     private Departement departement;
 
-    /** Les officiers chargés de l'affaire : une ligne de « affaire_officier » par officier. */
-    @ManyToMany(fetch = FetchType.EAGER)
+    /** Les officiers chargés de l'affaire. */
+    @ManyToMany
     @JoinTable(
             name = "affaire_officier",
             joinColumns = @JoinColumn(name = "affaire_id"),
             inverseJoinColumns = @JoinColumn(name = "officier_id"))
     private Set<Officier> officiers = new LinkedHashSet<>();
+    private Set<Employe> officiers = new LinkedHashSet<>();
+
+    public boolean estConfieeA(Long employeId) {
+        return officiers.stream().anyMatch(o -> Objects.equals(o.getId(), employeId));
+    }
+
+    /** Une affaire clôturée ou archivée ne se modifie plus. */
+    public void verifierOuverte() {
+        if (statut != StatutAffaire.OUVERTE && statut != StatutAffaire.EN_ENQUETE) {
+            throw new IllegalStateException("Cette affaire est clôturée : elle ne peut plus être modifiée.");
+        }
+    }
+
+    /** La première enquête fait passer l'affaire « En enquête ». */
+    public void noterProcedure(TypeProcedure type) {
+        verifierOuverte();
+        if (type == TypeProcedure.ENQUETE) {
+            statut = StatutAffaire.EN_ENQUETE;
+        }
+    }
+
+    public void cloturer() {
+        verifierOuverte();
+        statut = StatutAffaire.CLOTUREE;
+    }
+
+    public void archiver() {
+        if (statut != StatutAffaire.CLOTUREE) {
+            throw new IllegalStateException("Seule une affaire clôturée peut être archivée.");
+        }
+        statut = StatutAffaire.ARCHIVEE;
+    }
 }

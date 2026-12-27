@@ -1,0 +1,46 @@
+.ecran-titre { margin: 24px 0 16px; }
+.carte { margin-block-end: 16px; padding: 20px; border: 1px solid var(--bordure); border-radius: 18px; background: var(--carte); overflow-x: auto; }
+.carte h2 { margin: 0 0 12px; font-size: 18px; }
+.liste { width: 100%; border-collapse: collapse; }
+.liste :is(th, td) { padding: 10px; border-bottom: 1px solid var(--bordure); text-align: start; }
+.liste a { color: var(--principal-clair); }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.saisie { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texte-discret); }
+.saisie :is(input, select, textarea) { padding: 10px; border: 1px solid var(--bordure); border-radius: var(--rayon); background-color: rgb(255 255 255 / 8%); color: var(--texte); font: inherit; }
+.rangee { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-block: 12px; }
+.chiffre { display: block; font-size: 36px; font-weight: 700; }
+.message-erreur { color: var(--danger-clair); }
+.grille dd { margin: 4px 0 0; }
+.grille dt { font-size: 13px; color: var(--texte-discret); }
+a.bouton { display: inline-block; text-decoration: none; }
+.chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.sous-titre { margin: 0 0 18px; color: var(--texte-discret); }
+.deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.barre-valeur { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-block-end: 12px; }
+.barre-valeur meter { grid-column: 1 / -1; width: 100%; height: 10px; }
+.detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+@media (width < 1000px) { .detail { grid-template-columns: 1fr; } }
+.onglet { text-decoration: none; }
+.onglet--actif { background: rgb(61 139 255 / 22%); color: var(--principal-clair); }
+.barre-valeur meter { appearance: none; border: 0; border-radius: 4px; background: rgb(255 255 255 / 10%); }
+.barre-valeur meter::-webkit-meter-bar { background: rgb(255 255 255 / 10%); border: 0; }
+.barre-valeur meter::-webkit-meter-optimum-value { background: var(--principal); border-radius: 4px; }
+.barre-valeur meter::-moz-meter-bar { background: var(--principal); }
+
+/* Même apparence que la barre de recherche des affaires, pour tous les champs */
+.champ-recherche, .saisie :is(input, select, textarea) { min-height: 48px; border: 1px solid var(--bordure-forte); border-radius: 12px; background-color: var(--verre); color: var(--texte); }
+.champ-recherche { display: flex; flex: 1 1 280px; max-width: 520px; align-items: center; gap: 10px; padding-inline: 15px; color: var(--texte-discret); }
+.champ-recherche svg { flex: none; }
+.champ-recherche input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; color: var(--texte); }
+.champ-recherche:focus-within, .saisie :is(input, select, textarea):focus { outline: none; border-color: var(--principal); box-shadow: 0 0 0 3px rgb(61 139 255 / 30%); }
+.saisie :is(input, select, textarea) { padding-inline: 15px; }
+.saisie input::placeholder, .champ-recherche input::placeholder { color: rgb(181 194 216 / 60%); }
+.rangee { align-items: center; }
+form.rangee { align-items: end; }
+.rangee > .bouton { min-height: 48px; display: inline-flex; align-items: center; border-radius: 12px; }
+.rangee > a.bouton:last-child:not(.onglet, :first-child) { margin-inline-start: auto; }
+form.rangee > .saisie:first-child { flex: 1 1 280px; max-width: 520px; }
+.aide { margin-block-start: 12px; }
+.barre-onglets { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-block-end: 16px; padding: 3px; border: 1px solid var(--bordure-forte); border-radius: 14px; background: var(--verre); }
+.barre-onglets .onglet { min-width: 130px; padding: 9px 18px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--texte-discret); text-align: center; }
+.barre-onglets .onglet--actif { border-color: var(--principal); background: rgb(61 139 255 / 28%); color: var(--texte); }
