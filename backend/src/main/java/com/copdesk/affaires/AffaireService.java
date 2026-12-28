@@ -17,6 +17,7 @@ import com.copdesk.personnes.ImplicationRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -81,7 +82,7 @@ public class AffaireService {
                 .toList();
     }
 
-    /** Le chef crée une affaire « Ouverte » dans son département. */
+    /** Le chef crée une affaire « Ouverte » dans son département. Le numéro de PV est donné par le serveur. */
     @Transactional
     public AffaireDetail creer(NouvelleAffaire demande, String login) {
         Compte compte = acces.compte(login);
@@ -91,11 +92,7 @@ public class AffaireService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous n'avez pas de département.");
         }
 
-        String reference = demande.reference().trim();
-        if (repository.existsByReference(reference)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette référence existe déjà.");
-        }
-
+        String reference = nouvelleReference();
         Affaire affaire = new Affaire();
         affaire.setReference(reference);
         affaire.setDescription(demande.description().trim());
@@ -104,9 +101,21 @@ public class AffaireService {
         affaire.setCommissariatId(departement.getCommissariatId());
         affaire.setCreateurId(chef.getId());
         affaire.setDepartement(departement);
-        repository.save(affaire);
+        try {
+            repository.saveAndFlush(affaire);
+        } catch (DataIntegrityViolationException e) {
+            // Deux chefs ont créé une affaire au même instant : la base refuse le numéro en double.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce numéro vient d'être pris. Réessayez.");
+        }
         audit.enregistrer(ActionAudit.AFFAIRE_CREEE, "Affaire " + reference + " créée");
         return versDetail(affaire, compte);
+    }
+
+    /** Le numéro suivant de l'année : « PV-2026-004 » après « PV-2026-003 ». Il repart à 001 chaque année. */
+    private String nouvelleReference() {
+        int annee = LocalDate.now().getYear();
+        int numero = repository.dernierNumero(String.valueOf(annee)) + 1;
+        return "PV-%d-%03d".formatted(annee, numero);
     }
 
     /** Le chef confie une affaire à un officier de son département. */

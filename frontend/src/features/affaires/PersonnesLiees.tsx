@@ -1,15 +1,10 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { lierPersonne } from '@/services/affairesService';
+import { Link, useLocation } from 'react-router';
 import type { AffaireDetail } from '@/services/affairesService';
-import { listerPersonnes } from '@/services/personnesService';
-import type { Personne } from '@/services/personnesService';
 import { useAuth } from '@/shared/auth';
-import { TYPES_PERSONNE } from '@/shared/constants/enums';
-import type { TypePersonne } from '@/shared/constants/enums';
 import { Bouton } from '@/shared/ui';
+import { FormulaireLien } from './FormulaireLien';
 
 interface PersonnesLieesProps {
   affaire: AffaireDetail;
@@ -17,39 +12,16 @@ interface PersonnesLieesProps {
   onLiee: () => Promise<void>;
 }
 
-/** Les personnes impliquées dans l'affaire, et le formulaire pour en lier une autre. */
+/** Les personnes impliquées dans l'affaire, et le bouton pour en lier une autre. */
 export function PersonnesLiees({ affaire, onLiee }: PersonnesLieesProps) {
   const { t } = useTranslation();
   const role = useAuth().utilisateur?.role;
-  /** null = le formulaire est fermé. */
-  const [personnes, setPersonnes] = useState<Personne[] | null>(null);
-  const [personneId, setPersonneId] = useState('');
-  const [type, setType] = useState<TypePersonne>('SUSPECT');
-  const [remarque, setRemarque] = useState('');
-  const [erreur, setErreur] = useState('');
+  /** Laissé par la page « Nouvelle personne » : la personne créée pour cette affaire. */
+  const creee: number | undefined = useLocation().state?.personneId;
+  const [ouvert, setOuvert] = useState(creee !== undefined && !affaire.personnes.some((p) => p.id === creee));
 
   const voitFiches = role === 'OFFICIER' || role === 'CHEF_DEPARTEMENT';
   const peutLier = affaire.peutTraiter || affaire.peutAffecter;
-
-  const ouvrir = () => {
-    setErreur('');
-    listerPersonnes()
-      .then(setPersonnes)
-      .catch((e: Error) => setErreur(e.message));
-  };
-
-  const lier = (e: FormEvent) => {
-    e.preventDefault();
-    setErreur('');
-    lierPersonne(affaire.id, Number(personneId), type, remarque)
-      .then(onLiee)
-      .then(() => {
-        setPersonnes(null);
-        setPersonneId('');
-        setRemarque('');
-      })
-      .catch((e: Error) => setErreur(e.message));
-  };
 
   return (
     <section className="af-panneau">
@@ -75,46 +47,19 @@ export function PersonnesLiees({ affaire, onLiee }: PersonnesLieesProps) {
           </li>
         ))}
       </ul>
-      {erreur && (
-        <p className="af-erreur" role="alert">
-          {erreur}
-        </p>
-      )}
 
-      {peutLier && !personnes && (
-        <Bouton variante="secondaire" onClick={ouvrir}>
+      {peutLier && !ouvert && (
+        <Bouton variante="secondaire" onClick={() => setOuvert(true)}>
           {t('app.lierPersonne')}
         </Bouton>
       )}
-      {peutLier && personnes && (
-        <form className="rangee" onSubmit={lier}>
-          <label className="saisie">
-            {t('app.personne')}
-            <select required value={personneId} onChange={(e) => setPersonneId(e.target.value)}>
-              <option value="">—</option>
-              {personnes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.prenom} {p.nom}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="saisie">
-            {t('app.role')}
-            <select value={type} onChange={(e) => setType(e.target.value as TypePersonne)}>
-              {TYPES_PERSONNE.map((r) => (
-                <option key={r} value={r}>
-                  {t(`app.rolesPersonne.${r}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="saisie">
-            {t('plus.remarque')}
-            <input maxLength={500} value={remarque} onChange={(e) => setRemarque(e.target.value)} />
-          </label>
-          <Bouton type="submit">{t('app.ajouter')}</Bouton>
-        </form>
+      {peutLier && ouvert && (
+        <FormulaireLien
+          affaire={affaire}
+          personneId={creee}
+          onLiee={() => onLiee().then(() => setOuvert(false))}
+          onAnnuler={() => setOuvert(false)}
+        />
       )}
     </section>
   );
