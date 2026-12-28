@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { creerPersonne, lirePersonne, modifierPersonne } from '@/services/personnesService';
 import type { Personne, SaisiePersonne } from '@/services/personnesService';
 import { Bouton, Ecran } from '@/shared/ui';
@@ -39,6 +39,8 @@ function versSaisie(p: Personne | null): SaisiePersonne {
 function Formulaire({ personne }: { personne: Personne | null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  /** L'adresse d'une affaire, si on crée la personne pour la lier à cette affaire. */
+  const retour: string | undefined = useLocation().state?.retour;
   const [saisie, setSaisie] = useState(() => versSaisie(personne));
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
@@ -51,7 +53,8 @@ function Formulaire({ personne }: { personne: Personne | null }) {
       // Une personne morale n'a pas de prénom : la table l'exige, on reprend le nom.
       const donnees = { ...saisie, prenom: morale ? saisie.nom : saisie.prenom };
       const p = personne ? await modifierPersonne(personne.id, donnees) : await creerPersonne(donnees);
-      navigate(`/personnes/${p.id}`);
+      if (retour) navigate(retour, { replace: true, state: { personneId: p.id } });
+      else navigate(`/personnes/${p.id}`);
     } catch (refus) {
       setErreur((refus as Error).message);
       setEnvoi(false);

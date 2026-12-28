@@ -24,10 +24,12 @@ import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import com.copdesk.personnes.ImplicationRepository;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.server.ResponseStatusException;
 
 class AffaireServiceTest {
@@ -83,21 +85,29 @@ class AffaireServiceTest {
     void uneNouvelleAffaireEstOuverteDansLeDepartementDuChef() {
         connecter(new ChefDepartement(), 3L, 10L);
 
-        AffaireDetail affaire = service.creer(new NouvelleAffaire(" PV-2026-050 ", "Vol"), LOGIN);
+        AffaireDetail affaire = service.creer(new NouvelleAffaire(" Vol "), LOGIN);
 
-        assertThat(affaire.reference()).isEqualTo("PV-2026-050");
+        assertThat(affaire.description()).isEqualTo("Vol");
         assertThat(affaire.statut()).isEqualTo(StatutAffaire.OUVERTE);
         assertThat(affaire.departement()).isEqualTo("Département 10");
         verify(audit).enregistrer(any(), anyString());
     }
 
     @Test
-    void uneReferenceDejaUtiliseeEstRefusee() {
+    void leNumeroSuitLeDernierDeLAnnee() {
         connecter(new ChefDepartement(), 3L, 10L);
-        when(repository.existsByReference("PV-2026-001")).thenReturn(true);
+        String annee = String.valueOf(LocalDate.now().getYear());
+        when(repository.dernierNumero(annee)).thenReturn(12);
 
-        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("PV-2026-001", "Vol"), LOGIN))
-                .hasMessageContaining("409");
+        assertThat(service.creer(new NouvelleAffaire("Vol"), LOGIN).reference()).isEqualTo("PV-" + annee + "-013");
+    }
+
+    @Test
+    void unNumeroPrisAuMemeInstantEstRefuse() {
+        connecter(new ChefDepartement(), 3L, 10L);
+        when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("double"));
+
+        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("Vol"), LOGIN)).hasMessageContaining("409");
     }
 
     @Test

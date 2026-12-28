@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import i18n from 'i18next';
+import { ErreurApi } from '@/services/api';
 import { lireUtilisateur, seConnecter, seDeconnecter } from '@/services/authService';
 import type { Utilisateur } from '@/services/authService';
 
@@ -30,6 +31,25 @@ export function FournisseurAuth({ children }: { children: ReactNode }) {
       .catch(() => setUtilisateur(null))
       .finally(() => setChargement(false));
   }, []);
+
+  // Tous les onglets partagent la même session. Si une autre personne s'est connectée (ou si la session
+  // est fermée) dans un autre onglet, celui-ci repart de zéro au lieu de garder l'ancien nom et l'ancien rôle.
+  const login = utilisateur?.login;
+  useEffect(() => {
+    if (!login) return;
+    const recommencer = () => window.location.replace('/connexion'); // connecté : /connexion mène à l'accueil du rôle
+    const verifier = () => {
+      lireUtilisateur()
+        .then((u) => {
+          if (u.login !== login) recommencer();
+        })
+        .catch((e) => {
+          if (e instanceof ErreurApi && e.statut === 401) recommencer();
+        });
+    };
+    window.addEventListener('focus', verifier);
+    return () => window.removeEventListener('focus', verifier);
+  }, [login]);
 
   function appliquer(u: Utilisateur) {
     setUtilisateur(u);
