@@ -1,12 +1,11 @@
 package com.copdesk.comptes;
 
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Tâche 1.11 : lire son profil, changer son mot de passe et sa langue. */
 @Service
@@ -32,7 +31,7 @@ public class ProfilService {
     public void changerMotDePasse(String login, ChangementMotDePasse demande) {
         Compte compte = compte(login);
         if (!encodeur.matches(demande.actuel(), compte.getMotDePasseHash())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mot de passe actuel incorrect");
+            throw new IllegalArgumentException("Mot de passe actuel incorrect");
         }
         compte.setMotDePasseHash(encodeur.encode(demande.nouveau()));
         audit.enregistrer(ActionAudit.MOT_DE_PASSE_MODIFIE, "Mot de passe changé depuis « Mon profil »");
@@ -46,6 +45,6 @@ public class ProfilService {
 
     private Compte compte(String login) {
         return comptes.findByLogin(login)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Compte introuvable : reconnectez-vous."));
     }
 }

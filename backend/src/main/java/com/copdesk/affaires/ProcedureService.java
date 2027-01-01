@@ -11,10 +11,8 @@ import com.copdesk.personnes.PersonneRepository;
 import com.copdesk.personnes.TypePersonne;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProcedureService {
@@ -46,7 +44,7 @@ public class ProcedureService {
     public ProcedureResume enregistrer(Long affaireId, NouvelleProcedure demande, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = affaires.trouverPourLOfficier(affaireId, compte);
-        AffaireService.verifier(affaire::verifierOuverte);
+        affaire.verifierOuverte(); // IllegalStateException si elle est clôturée
         verifierPersonne(affaireId, demande);
 
         // Le premier rapport d'enquête fait passer l'affaire de « Ouverte » à « En enquête ».
@@ -86,7 +84,7 @@ public class ProcedureService {
                 .filter(personne -> !arrestation || personne.getRole().equals(TypePersonne.SUSPECT.name()))
                 .anyMatch(personne -> personne.getId().equals(demande.personneId()));
         if (!valide) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, arrestation
+            throw new IllegalArgumentException(arrestation
                     ? "Choisissez un suspect de l'affaire."
                     : "Choisissez une personne de l'affaire.");
         }

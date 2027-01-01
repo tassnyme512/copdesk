@@ -1,5 +1,7 @@
 package com.copdesk.affaires;
 
+import org.springframework.security.access.AccessDeniedException;
+import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.affaires.dto.NouvelleAffaire;
@@ -37,10 +39,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AffaireService {
@@ -170,7 +170,7 @@ public class AffaireService {
         Employe chef = compte.getEmploye();
         Departement departement = chef.getDepartement();
         if (departement == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous n'avez pas de département.");
+            throw new AccessDeniedException("Vous n'avez pas de département.");
         }
 
         String reference = nouvelleReference();
@@ -186,7 +186,7 @@ public class AffaireService {
             repository.saveAndFlush(affaire);
         } catch (DataIntegrityViolationException e) {
             // Deux chefs ont créé une affaire au même instant : la base refuse le numéro en double.
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce numéro vient d'être pris. Réessayez.");
+            throw new IllegalStateException("Ce numéro vient d'être pris. Réessayez.");
         }
         audit.enregistrer(ActionAudit.AFFAIRE_CREEE, "Affaire " + reference + " créée");
         return versDetail(affaire, compte);
@@ -205,13 +205,12 @@ public class AffaireService {
         Compte compte = acces.compte(login);
         Affaire affaire = trouverPourLeChef(id, compte);
         Employe officier = employes.findById(officierId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Officier introuvable."));
+                .orElseThrow(() -> new EntityNotFoundException("Officier introuvable."));
 
         if (!(officier instanceof Officier)
                 || officier.getDepartement() == null
                 || !Objects.equals(officier.getDepartement().getId(), affaire.getDepartement().getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Choisissez un officier de votre département.");
+            throw new IllegalArgumentException("Choisissez un officier de votre département.");
         }
 
         affaire.getOfficiers().add(officier); // @Transactional enregistre ce changement
@@ -237,7 +236,7 @@ public class AffaireService {
     public AffaireDetail cloturer(Long id, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = trouverPourLOfficier(id, compte);
-        verifier(affaire::cloturer);
+        affaire.cloturer();
         audit.enregistrer(ActionAudit.AFFAIRE_CLOTUREE, "Affaire " + affaire.getReference() + " clôturée");
         return versDetail(affaire, compte);
     }
@@ -250,7 +249,7 @@ public class AffaireService {
         if (!estTraitant(affaire, compte) && !estChefDe(affaire, compte)) {
             throw refus();
         }
-        verifier(affaire::archiver);
+        affaire.archiver();
         audit.enregistrer(ActionAudit.AFFAIRE_ARCHIVEE, "Affaire " + affaire.getReference() + " archivée");
         return versDetail(affaire, compte);
     }
@@ -263,13 +262,13 @@ public class AffaireService {
         if (!estTraitant(affaire, compte) && !estChefDe(affaire, compte)) {
             throw refus();
         }
-        verifier(affaire::verifierOuverte);
+        affaire.verifierOuverte();
     }
 
     /** Une affaire, si la personne a le droit de la voir : 404 si elle n'existe pas, 403 si elle n'est pas à elle. */
     Affaire trouver(Long id, Compte compte) {
         Affaire affaire = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Affaire introuvable."));
+                .orElseThrow(() -> new EntityNotFoundException("Affaire introuvable."));
         if (!visible(affaire, compte, partagees(compte))) {
             throw refus();
         }
@@ -291,17 +290,8 @@ public class AffaireService {
         if (!estChefDe(affaire, compte)) {
             throw refus();
         }
-        verifier(affaire::verifierOuverte);
+        affaire.verifierOuverte();
         return affaire;
-    }
-
-    /** Les règles de statut sont dans Affaire : si l'une d'elles refuse, on répond 409. */
-    static void verifier(Runnable regle) {
-        try {
-            regle.run();
-        } catch (IllegalStateException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
-        }
     }
 
     private AffaireDetail versDetail(Affaire affaire, Compte compte) {
@@ -375,7 +365,7 @@ public class AffaireService {
         return compte.getRole() == RoleCompte.OFFICIER && affaire.estConfieeA(compte.getEmploye().getId());
     }
 
-    private static ResponseStatusException refus() {
-        return new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous n'avez pas accès à cette affaire.");
+    private static AccessDeniedException refus() {
+        return new AccessDeniedException("Vous n'avez pas accès à cette affaire.");
     }
 }

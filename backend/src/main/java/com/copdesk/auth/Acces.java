@@ -1,13 +1,13 @@
 package com.copdesk.auth;
 
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import com.copdesk.commissariats.CommissariatRepository;
 import com.copdesk.comptes.Compte;
 import com.copdesk.comptes.CompteRepository;
 import com.copdesk.employes.Grades;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Qui est connecté, et quel est son périmètre. Le serveur ne fait jamais confiance au navigateur pour cela. */
 @Service
@@ -24,7 +24,7 @@ public class Acces {
     @Transactional(readOnly = true)
     public Compte compte(String login) {
         return comptes.findByLogin(login)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Compte introuvable : reconnectez-vous."));
     }
 
     /** Le grade de la personne lui permet-il de voir les données sensibles (CIN, téléphone…) ? */
@@ -39,7 +39,7 @@ public class Acces {
         var employe = compte(login).getEmploye();
         return commissariats.idDirigePar(employe.getId()).orElseGet(() -> {
             if (employe.getDepartement() == null) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Aucun commissariat n'est rattaché à ce compte.");
+                throw new AccessDeniedException("Aucun commissariat n'est rattaché à ce compte.");
             }
             return employe.getDepartement().getCommissariatId();
         });

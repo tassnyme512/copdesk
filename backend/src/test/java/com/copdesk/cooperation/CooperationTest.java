@@ -28,9 +28,9 @@ import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Chaque chef n'agit que pour son propre commissariat, trouvé à partir de son login. */
 class CooperationTest {
@@ -125,8 +125,7 @@ class CooperationTest {
 
         assertThatThrownBy(() -> cooperation.repondre(
                         7L, connexion("CC-001"), new ReponseRequest(true, null)))
-                .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("409");
+                .isInstanceOf(IllegalStateException.class);
         assertThat(demande.getStatut()).isEqualTo(StatutDemande.EN_ATTENTE);
         verify(audit, never()).enregistrer(anyString(), anyString());
     }
@@ -146,7 +145,6 @@ class CooperationTest {
         connecter("CC-009", 19L, null);
 
         assertThatThrownBy(() -> cooperation.lister(connexion("CC-009")))
-                .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("403");
+                .isInstanceOf(AccessDeniedException.class);
     }
 }

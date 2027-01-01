@@ -58,7 +58,7 @@ class ProcedureServiceTest {
         affaire.setStatut(StatutAffaire.CLOTUREE);
 
         assertThatThrownBy(() -> service.enregistrer(1L, demande(TypeProcedure.PLAINTE), "moi"))
-                .hasMessageContaining("409");
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -101,9 +101,9 @@ class ProcedureServiceTest {
         when(implications.trouverPersonnesDe(1L)).thenReturn(liees);
 
         assertThatThrownBy(() -> service.enregistrer(
-                1L, new NouvelleProcedure(TypeProcedure.ARRESTATION, "Texte", 8L), "moi")).hasMessageContaining("400");
+                1L, new NouvelleProcedure(TypeProcedure.ARRESTATION, "Texte", 8L), "moi")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.enregistrer(1L, demande(TypeProcedure.ARRESTATION), "moi"))
-                .hasMessageContaining("400");
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private static PersonneLieeLigne personne(Long id, String role) {

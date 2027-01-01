@@ -1,5 +1,6 @@
 package com.copdesk.cooperation;
 
+import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
 
@@ -20,10 +21,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Demandes de coopération (tâches 5.7 à 5.10).
@@ -89,15 +88,15 @@ public class CooperationService {
     public DemandeResume envoyer(Long commissariatId, NouvelleDemandeRequest requete) {
         Commissariat emetteur = trouverCommissariat(commissariatId);
         if (Objects.equals(requete.commissariatDestinataireId(), commissariatId)) {
-            throw erreur(HttpStatus.BAD_REQUEST, "Un commissariat ne peut pas s'envoyer une demande.");
+            throw new IllegalArgumentException("Un commissariat ne peut pas s'envoyer une demande.");
         }
         Commissariat destinataire = commissariats.findById(requete.commissariatDestinataireId())
-                .orElseThrow(() -> erreur(HttpStatus.BAD_REQUEST, "Commissariat destinataire introuvable."));
+                .orElseThrow(() -> new IllegalArgumentException("Commissariat destinataire introuvable."));
         Affaire affaire = affaires.findById(requete.affaireId())
                 .filter(a -> Objects.equals(a.getCommissariatId(), commissariatId))
-                .orElseThrow(() -> erreur(HttpStatus.BAD_REQUEST, "Cette affaire n'appartient pas à votre commissariat."));
+                .orElseThrow(() -> new IllegalArgumentException("Cette affaire n'appartient pas à votre commissariat."));
         Long initiateurId = repository.chefDuCommissariat(commissariatId)
-                .orElseThrow(() -> erreur(HttpStatus.CONFLICT, "Ce commissariat n'a pas de chef pour signer la demande."));
+                .orElseThrow(() -> new IllegalStateException("Ce commissariat n'a pas de chef pour signer la demande."));
 
         DemandeCooperation demande = new DemandeCooperation();
         demande.setDateDemande(LocalDate.now());
@@ -116,13 +115,12 @@ public class CooperationService {
     @Transactional
     public DemandeResume repondre(Long commissariatId, Long demandeId, ReponseRequest reponse) {
         DemandeCooperation demande = trouverDemande(demandeId);
-        appliquer(() -> {
-            if (reponse.accepter()) {
-                demande.accepter(commissariatId, LocalDate.now());
-            } else {
-                demande.refuser(commissariatId, reponse.motifRefus(), LocalDate.now());
-            }
-        });
+        // Les règles sont dans DemandeCooperation : IllegalStateException ou IllegalArgumentException (voir GestionErreurs)
+        if (reponse.accepter()) {
+            demande.accepter(commissariatId, LocalDate.now());
+        } else {
+            demande.refuser(commissariatId, reponse.motifRefus(), LocalDate.now());
+        }
         audit.enregistrer(
                 reponse.accepter() ? ActionAudit.DEMANDE_ACCEPTEE : ActionAudit.DEMANDE_REFUSEE,
                 "Demande " + demande.getReference() + " du " + demande.getCommissariatEmetteur().getNom());
@@ -135,11 +133,9 @@ public class CooperationService {
         DemandeCooperation demande = trouverDemande(demandeId);
         Set<Departement> choisis = new LinkedHashSet<>(departements.findAllById(departementIds));
         if (choisis.size() != new LinkedHashSet<>(departementIds).size()) {
-            throw erreur(HttpStatus.BAD_REQUEST, "Un des départements choisis n'existe pas.");
+            throw new IllegalArgumentException("Un des départements choisis n'existe pas.");
         }
-        appliquer(() -> {
-            demande.choisirDepartements(commissariatId, choisis);
-        });
+        demande.choisirDepartements(commissariatId, choisis);
         audit.enregistrer(ActionAudit.DEPARTEMENTS_CHOISIS, "Demande " + demande.getReference() + " : "
                 + choisis.stream().map(Departement::getNom).collect(Collectors.joining(", ")));
         return DemandeResume.depuis(demande, commissariatId);
@@ -150,8 +146,8 @@ public class CooperationService {
     public DemandeResume transferer(Long commissariatId, Long demandeId, Long departementId) {
         DemandeCooperation demande = trouverDemande(demandeId);
         Departement departement = departements.findById(departementId)
-                .orElseThrow(() -> erreur(HttpStatus.BAD_REQUEST, "Département introuvable."));
-        appliquer(() -> demande.transfererAffaire(commissariatId, departement));
+                .orElseThrow(() -> new IllegalArgumentException("Département introuvable."));
+        demande.transfererAffaire(commissariatId, departement);
         audit.enregistrer(ActionAudit.AFFAIRE_TRANSFEREE, "Affaire " + demande.getAffaire().getReference()
                 + " transférée au " + demande.getCommissariatDestinataire().getNom() + " (" + departement.getNom() + ")");
         return DemandeResume.depuis(demande, commissariatId);
@@ -159,26 +155,12 @@ public class CooperationService {
 
     private Commissariat trouverCommissariat(Long commissariatId) {
         return commissariats.findById(commissariatId)
-                .orElseThrow(() -> erreur(HttpStatus.NOT_FOUND, "Commissariat introuvable."));
+                .orElseThrow(() -> new EntityNotFoundException("Commissariat introuvable."));
     }
 
     private DemandeCooperation trouverDemande(Long demandeId) {
         return repository.findById(demandeId)
-                .orElseThrow(() -> erreur(HttpStatus.NOT_FOUND, "Demande introuvable."));
+                .orElseThrow(() -> new EntityNotFoundException("Demande introuvable."));
     }
 
-    /** Traduit les règles de DemandeCooperation en réponses HTTP : 400 donnée invalide, 409 action interdite. */
-    private static void appliquer(Runnable regle) {
-        try {
-            regle.run();
-        } catch (IllegalArgumentException e) {
-            throw erreur(HttpStatus.BAD_REQUEST, e.getMessage());
-        } catch (IllegalStateException e) {
-            throw erreur(HttpStatus.CONFLICT, e.getMessage());
-        }
-    }
-
-    private static ResponseStatusException erreur(HttpStatus statut, String message) {
-        return new ResponseStatusException(statut, message);
-    }
 }

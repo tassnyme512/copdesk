@@ -60,7 +60,7 @@ export function PageModifierCompte() {
       navigate('/comptes', { state: { message: t('modifierCompte.enregistre', { login: c.login }) } });
     } catch (err) {
       const statut = err instanceof ErreurApi ? err.statut : 0;
-      setErreur(t(statut === 409 ? 'modifierCompte.erreurs.soiMeme' : 'modifierCompte.erreurs.serveur'));
+      setErreur(t(statut === 400 ? 'modifierCompte.erreurs.soiMeme' : 'modifierCompte.erreurs.serveur'));
     } finally {
       setEnvoi(false);
     }

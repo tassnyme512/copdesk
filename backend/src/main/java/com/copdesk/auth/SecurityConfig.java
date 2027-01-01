@@ -35,6 +35,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.spa())
                 .authorizeHttpRequests(routes -> routes
                         .requestMatchers("/api/sante", "/api/auth/csrf", "/api/auth/connexion").permitAll()
+                        // Swagger : la page est libre ; les appels protégés demandent de se connecter d'abord
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(erreurs -> erreurs
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
