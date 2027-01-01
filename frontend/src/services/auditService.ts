@@ -17,5 +17,5 @@ export interface PageAudit {
   total: number;
 }
 
-/** GET /api/audit (tâche 1.13), réservé à l'administrateur. Les plus récentes en premier. */
-export const lireJournal = (page = 0, taille = 200) => api<PageAudit>(`/audit?page=${page}&taille=${taille}`);
+/** GET /api/audits (tâche 1.13), réservé à l'administrateur. Les plus récentes en premier. */
+export const lireJournal = (page = 0, taille = 200) => api<PageAudit>(`/audits?page=${page}&taille=${taille}`);

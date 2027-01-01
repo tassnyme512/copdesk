@@ -1,5 +1,6 @@
 package com.copdesk.affaires;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.affaires.dto.AffaireDetail;
@@ -8,7 +9,7 @@ import com.copdesk.affaires.dto.NouvelleAffaire;
 import com.copdesk.affaires.dto.PageAffaires;
 import com.copdesk.affaires.dto.OfficierResume;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.auth.Acces;
 import com.copdesk.comptes.Compte;
 import com.copdesk.commissariats.Commissariat;
@@ -22,7 +23,6 @@ import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import com.copdesk.personnes.ImplicationRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Join;
@@ -43,42 +43,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class AffaireService {
+@RequiredArgsConstructor
+public class AffaireServiceImpl implements IAffaireService {
 
     private final AffaireRepository repository;
     private final EmployeRepository employes;
     private final ImplicationRepository implications;
     private final Acces acces;
-    private final AuditService audit;
+    private final IAuditService audit;
     private final DemandeCooperationRepository cooperations;
     private final CommissariatRepository commissariats;
-
-    public AffaireService(
-            AffaireRepository repository,
-            EmployeRepository employes,
-            ImplicationRepository implications,
-            Acces acces,
-            AuditService audit,
-            DemandeCooperationRepository cooperations,
-            CommissariatRepository commissariats) {
-        this.cooperations = cooperations;
-        this.commissariats = commissariats;
-        this.repository = repository;
-        this.employes = employes;
-        this.implications = implications;
-        this.acces = acces;
-        this.audit = audit;
-    }
+    /** Pour la liste des départements présents dans les affaires visibles. */
+    private final EntityManager entityManager;
 
     /** Les plus récentes en premier. */
     private static final Sort TRI = Sort.by(Sort.Order.desc("dateCreation"), Sort.Order.desc("id"));
 
-    /** Pour la liste des départements présents dans les affaires visibles. */
-    @PersistenceContext
-    private EntityManager entityManager;
-
     /** Les affaires que la personne connectée a le droit de voir : la base fait le tri (voir Perimetre). */
     @Transactional(readOnly = true)
+    @Override
     public List<AffaireResume> lister(String login) {
         return repository.findAll(perimetre(acces.compte(login)), TRI).stream()
                 .map(AffaireResume::depuis)
@@ -87,6 +70,7 @@ public class AffaireService {
 
     /** Une page de la liste des affaires, filtrée et paginée par la base. */
     @Transactional(readOnly = true)
+    @Override
     public PageAffaires page(
             String login, int page, int taille, String recherche, StatutAffaire statut, String departement) {
         Specification<Affaire> perimetre = perimetre(acces.compte(login));
@@ -137,16 +121,15 @@ public class AffaireService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public AffaireDetail consulter(Long id, String login) {
         Compte compte = acces.compte(login);
         return versDetail(trouver(id, compte), compte);
     }
 
-    public record Suivi(Long officierId, String officier, List<AffaireResume> affaires) {
-    }
-
     /** Le chef suit l'avancement des affaires de chaque officier de son département. */
     @Transactional(readOnly = true)
+    @Override
     public List<Suivi> suivi(String login) {
         Compte compte = acces.compte(login);
         Departement departement = compte.getEmploye().getDepartement();
@@ -165,6 +148,7 @@ public class AffaireService {
 
     /** Le chef crée une affaire « Ouverte » dans son département. Le numéro de PV est donné par le serveur. */
     @Transactional
+    @Override
     public AffaireDetail creer(NouvelleAffaire demande, String login) {
         Compte compte = acces.compte(login);
         Employe chef = compte.getEmploye();
@@ -201,6 +185,7 @@ public class AffaireService {
 
     /** Le chef confie une affaire à un officier de son département. */
     @Transactional
+    @Override
     public AffaireDetail affecter(Long id, Long officierId, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = trouverPourLeChef(id, compte);
@@ -221,6 +206,7 @@ public class AffaireService {
 
     /** Le chef retire un officier d'une affaire. */
     @Transactional
+    @Override
     public AffaireDetail retirer(Long id, Long officierId, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = trouverPourLeChef(id, compte);
@@ -233,6 +219,7 @@ public class AffaireService {
 
     /** L'officier clôture une affaire « En enquête ». */
     @Transactional
+    @Override
     public AffaireDetail cloturer(Long id, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = trouverPourLOfficier(id, compte);
@@ -243,6 +230,7 @@ public class AffaireService {
 
     /** L'officier chargé de l'affaire, ou le chef du département, l'archive. Rien n'est supprimé. */
     @Transactional
+    @Override
     public AffaireDetail archiver(Long id, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = trouver(id, compte);
@@ -256,6 +244,7 @@ public class AffaireService {
 
     /** Pour lier une personne (lot 4) : l'officier chargé de l'affaire ou le chef du département. */
     @Transactional(readOnly = true)
+    @Override
     public void exigerDroitDeLier(Long id, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = trouver(id, compte);
@@ -266,7 +255,8 @@ public class AffaireService {
     }
 
     /** Une affaire, si la personne a le droit de la voir : 404 si elle n'existe pas, 403 si elle n'est pas à elle. */
-    Affaire trouver(Long id, Compte compte) {
+    @Override
+    public Affaire trouver(Long id, Compte compte) {
         Affaire affaire = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Affaire introuvable."));
         if (!visible(affaire, compte, partagees(compte))) {
@@ -276,7 +266,8 @@ public class AffaireService {
     }
 
     /** Une affaire confiée à cet officier. */
-    Affaire trouverPourLOfficier(Long id, Compte compte) {
+    @Override
+    public Affaire trouverPourLOfficier(Long id, Compte compte) {
         Affaire affaire = trouver(id, compte);
         if (!estTraitant(affaire, compte)) {
             throw refus();

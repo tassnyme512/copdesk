@@ -16,11 +16,11 @@ import com.copdesk.employes.Officier;
 @RequestMapping("/api/departements")
 public class DepartementController {
 
-    private final DepartementService service;
+    private final IDepartementService service;
 
     private final Acces acces;
 
-    public DepartementController(DepartementService service, Acces acces) {
+    public DepartementController(IDepartementService service, Acces acces) {
         this.acces = acces;
         this.service = service;
     }

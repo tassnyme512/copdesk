@@ -2,7 +2,6 @@ package com.copdesk.comptes;
 
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,20 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasRole('ADMINISTRATEUR')")
 public class CompteController {
 
-    private final CompteRepository comptes;
-    private final CompteService service;
+    private final ICompteService service;
 
-    public CompteController(CompteRepository comptes, CompteService service) {
-        this.comptes = comptes;
+    public CompteController(ICompteService service) {
         this.service = service;
     }
 
     /** GET /api/comptes : tous les comptes, triés par login, sans mot de passe. */
     @GetMapping
     public List<CompteResume> lister() {
-        return comptes.findAll(Sort.by("login")).stream()
-                .map(CompteResume::depuis)
-                .toList();
+        return service.lister();
     }
 
     /** GET /api/comptes/employes-sans-compte : les employés proposés dans « Nouveau compte » (tâche 1.9). */

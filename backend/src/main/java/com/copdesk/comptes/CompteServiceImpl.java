@@ -1,33 +1,36 @@
 package com.copdesk.comptes;
 
+import lombok.RequiredArgsConstructor;
 import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Les règles sur les comptes (tâches 1.9 et 1.10). */
 @Service
-public class CompteService {
+@RequiredArgsConstructor
+public class CompteServiceImpl implements ICompteService {
 
     private final CompteRepository comptes;
     private final EmployeRepository employes;
     private final PasswordEncoder encodeur;
-    private final AuditService audit;
+    private final IAuditService audit;
 
-    public CompteService(
-            CompteRepository comptes, EmployeRepository employes, PasswordEncoder encodeur, AuditService audit) {
-        this.comptes = comptes;
-        this.employes = employes;
-        this.encodeur = encodeur;
-        this.audit = audit;
+    /** Tous les comptes, triés par login, sans mot de passe. */
+    @Transactional(readOnly = true)
+    @Override
+    public List<CompteResume> lister() {
+        return comptes.findAll(Sort.by("login")).stream().map(CompteResume::depuis).toList();
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<EmployeSansCompte> employesSansCompte() {
         return comptes.employesSansCompte().stream().map(EmployeSansCompte::depuis).toList();
     }
@@ -37,6 +40,7 @@ public class CompteService {
      * Erreur 404 si l'employé n'existe pas, 409 s'il a déjà un compte ou si le login est pris.
      */
     @Transactional
+    @Override
     public CompteResume creer(NouveauCompte demande) {
         Employe employe = employes.findById(demande.employeId())
                 .orElseThrow(() -> new EntityNotFoundException("Employé introuvable"));
@@ -63,6 +67,7 @@ public class CompteService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public CompteResume lire(Long id) {
         return CompteResume.depuis(compte(id));
     }
@@ -74,6 +79,7 @@ public class CompteService {
      * sinon il pourrait se bloquer dehors.
      */
     @Transactional
+    @Override
     public CompteResume modifier(Long id, ModificationCompte demande, String loginConnecte) {
         Compte compte = compte(id);
         boolean soiMeme = compte.getLogin().equals(loginConnecte);

@@ -11,14 +11,14 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasRole('ADMINISTRATEUR')")
 public class StatistiquesController {
 
-    private final StatistiquesService service;
+    private final IStatistiquesService service;
 
-    public StatistiquesController(StatistiquesService service) {
+    public StatistiquesController(IStatistiquesService service) {
         this.service = service;
     }
 
     @GetMapping
-    public StatistiquesService.Statistiques consulter() {
+    public IStatistiquesService.Statistiques consulter() {
         return service.consulter();
     }
 }

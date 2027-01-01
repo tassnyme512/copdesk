@@ -1,7 +1,8 @@
 package com.copdesk.auth;
 
+import lombok.RequiredArgsConstructor;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.comptes.CompteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,20 +12,17 @@ import org.springframework.transaction.annotation.Transactional;
  * le compte est désactivé. Seul l'administrateur peut le réactiver (écran Modifier le compte).
  */
 @Service
-public class TentativesService {
+@RequiredArgsConstructor
+public class TentativesServiceImpl implements ITentativesService {
 
     static final int MAXIMUM = 3;
 
     private final CompteRepository comptes;
-    private final AuditService audit;
-
-    public TentativesService(CompteRepository comptes, AuditService audit) {
-        this.comptes = comptes;
-        this.audit = audit;
-    }
+    private final IAuditService audit;
 
     /** Un mauvais mot de passe pour ce login. Ne fait rien si le login n'existe pas. */
     @Transactional
+    @Override
     public void echec(String login) {
         comptes.findByLogin(login).filter(c -> c.isActif()).ifPresent(compte -> {
             compte.setTentativesEchouees(compte.getTentativesEchouees() + 1);
@@ -38,6 +36,7 @@ public class TentativesService {
 
     /** Une connexion réussie remet le compteur à 0. */
     @Transactional
+    @Override
     public void succes(String login) {
         comptes.findByLogin(login).ifPresent(compte -> compte.setTentativesEchouees(0));
     }

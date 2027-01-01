@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 import com.copdesk.affaires.Affaire;
 import com.copdesk.affaires.AffaireRepository;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.auth.Acces;
 import com.copdesk.commissariats.Commissariat;
 import com.copdesk.commissariats.CommissariatRepository;
@@ -44,7 +44,7 @@ class CooperationTest {
     private CommissariatRepository commissariats;
     private AffaireRepository affaires;
     private CompteRepository comptes;
-    private AuditService audit;
+    private IAuditService audit;
     private CooperationController cooperation;
 
     @BeforeEach
@@ -53,9 +53,9 @@ class CooperationTest {
         commissariats = mock(CommissariatRepository.class);
         affaires = mock(AffaireRepository.class);
         comptes = mock(CompteRepository.class);
-        audit = mock(AuditService.class);
+        audit = mock(IAuditService.class);
         cooperation = new CooperationController(
-                new CooperationService(demandes, commissariats, affaires, mock(DepartementRepository.class), audit),
+                new CooperationServiceImpl(demandes, commissariats, affaires, mock(DepartementRepository.class), audit),
                 new Acces(comptes, commissariats));
         connecter("CC-001", CHEF_TUNIS, TUNIS);
         connecter("CC-002", CHEF_SFAX, SFAX);

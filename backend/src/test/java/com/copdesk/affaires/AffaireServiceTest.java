@@ -14,7 +14,7 @@ import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.affaires.dto.NouvelleAffaire;
 import com.copdesk.affaires.dto.OfficierResume;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.auth.Acces;
 import com.copdesk.commissariats.CommissariatRepository;
 import com.copdesk.comptes.Compte;
@@ -26,6 +26,7 @@ import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import com.copdesk.personnes.ImplicationRepository;
+import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -41,17 +42,17 @@ class AffaireServiceTest {
     private AffaireRepository repository;
     private EmployeRepository employes;
     private Acces acces;
-    private AuditService audit;
-    private AffaireService service;
+    private IAuditService audit;
+    private IAffaireService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(AffaireRepository.class);
         employes = mock(EmployeRepository.class);
         acces = mock(Acces.class);
-        audit = mock(AuditService.class);
-        service = new AffaireService(repository, employes, mock(ImplicationRepository.class), acces, audit,
-                mock(DemandeCooperationRepository.class), mock(CommissariatRepository.class));
+        audit = mock(IAuditService.class);
+        service = new AffaireServiceImpl(repository, employes, mock(ImplicationRepository.class), acces, audit,
+                mock(DemandeCooperationRepository.class), mock(CommissariatRepository.class), mock(EntityManager.class));
     }
 
     // La liste est triée par la base (Perimetre) ; ici on vérifie la même règle sur une affaire ouverte seule.

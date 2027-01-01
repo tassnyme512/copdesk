@@ -37,6 +37,6 @@ public interface DemandeCooperationRepository extends JpaRepository<DemandeCoope
     List<Affaire> affairesDuCommissariat(@Param("commissariatId") Long commissariatId);
 
     /** Le chef d'un commissariat : il signe la demande tant que la connexion (1.6) n'existe pas. */
-    @Query(value = "select chef_id from commissariat where id = :commissariatId", nativeQuery = true)
+    @Query("select c.chef.id from Commissariat c where c.id = :commissariatId")
     Optional<Long> chefDuCommissariat(@Param("commissariatId") Long commissariatId);
 }

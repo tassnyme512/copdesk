@@ -24,9 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/affaires")
 public class AffaireController {
 
-    private final AffaireService service;
+    private final IAffaireService service;
 
-    public AffaireController(AffaireService service) {
+    public AffaireController(IAffaireService service) {
         this.service = service;
     }
 
@@ -55,7 +55,7 @@ public class AffaireController {
     /** Le chef de département suit l'avancement des affaires de chaque officier. */
     @GetMapping("/suivi")
     @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")
-    public List<AffaireService.Suivi> suivi(Authentication connexion) {
+    public List<IAffaireService.Suivi> suivi(Authentication connexion) {
         return service.suivi(connexion.getName());
     }
 

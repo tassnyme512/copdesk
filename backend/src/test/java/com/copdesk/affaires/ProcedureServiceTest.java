@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.copdesk.affaires.dto.NouvelleProcedure;
 import com.copdesk.affaires.dto.ProcedureResume;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.auth.Acces;
 import com.copdesk.comptes.Compte;
 import com.copdesk.employes.Officier;
@@ -27,7 +27,7 @@ class ProcedureServiceTest {
     private PersonneRepository personnes;
     private ImplicationRepository implications;
     private Affaire affaire;
-    private ProcedureService service;
+    private IProcedureService service;
 
     @BeforeEach
     void setUp() {
@@ -45,12 +45,12 @@ class ProcedureServiceTest {
         compte.setEmploye(karim);
         Acces acces = mock(Acces.class);
         when(acces.compte("moi")).thenReturn(compte);
-        AffaireService affaires = mock(AffaireService.class);
+        IAffaireService affaires = mock(IAffaireService.class);
         when(affaires.trouverPourLOfficier(1L, compte)).thenReturn(affaire);
 
         implications = mock(ImplicationRepository.class);
-        service = new ProcedureService(
-                repository, personnes, implications, affaires, acces, mock(AuditService.class));
+        service = new ProcedureServiceImpl(
+                repository, personnes, implications, affaires, acces, mock(IAuditService.class));
     }
 
     @Test

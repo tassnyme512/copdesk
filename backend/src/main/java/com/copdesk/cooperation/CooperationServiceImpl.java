@@ -1,8 +1,9 @@
 package com.copdesk.cooperation;
 
+import lombok.RequiredArgsConstructor;
 import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 
 import com.copdesk.affaires.Affaire;
 import com.copdesk.affaires.AffaireRepository;
@@ -30,29 +31,18 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>{@code commissariatId} = le commissariat du chef connecté, lu dans son compte par le contrôleur.
  */
 @Service
-public class CooperationService {
+@RequiredArgsConstructor
+public class CooperationServiceImpl implements ICooperationService {
 
     private final DemandeCooperationRepository repository;
     private final CommissariatRepository commissariats;
     private final AffaireRepository affaires;
     private final DepartementRepository departements;
-    private final AuditService audit;
-
-    public CooperationService(
-            DemandeCooperationRepository repository,
-            CommissariatRepository commissariats,
-            AffaireRepository affaires,
-            DepartementRepository departements,
-            AuditService audit) {
-        this.audit = audit;
-        this.repository = repository;
-        this.commissariats = commissariats;
-        this.affaires = affaires;
-        this.departements = departements;
-    }
+    private final IAuditService audit;
 
     /** 5.7 : les demandes envoyées et reçues par un commissariat. */
     @Transactional(readOnly = true)
+    @Override
     public List<DemandeResume> lister(Long commissariatId) {
         trouverCommissariat(commissariatId);
         return repository.trouverPourCommissariat(commissariatId).stream()
@@ -61,6 +51,7 @@ public class CooperationService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<Choix> commissariats() {
         return commissariats.findAll(Sort.by("nom")).stream()
                 .map(c -> new Choix(c.getId(), c.getNom()))
@@ -68,6 +59,7 @@ public class CooperationService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<Choix> affairesDuCommissariat(Long commissariatId) {
         trouverCommissariat(commissariatId);
         return repository.affairesDuCommissariat(commissariatId).stream()
@@ -76,6 +68,7 @@ public class CooperationService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<Choix> departementsDuCommissariat(Long commissariatId) {
         return departements.findAll(Sort.by("nom")).stream()
                 .filter(d -> Objects.equals(d.getCommissariatId(), commissariatId))
@@ -85,6 +78,7 @@ public class CooperationService {
 
     /** 5.8 : la demande part avec le statut « En attente ». */
     @Transactional
+    @Override
     public DemandeResume envoyer(Long commissariatId, NouvelleDemandeRequest requete) {
         Commissariat emetteur = trouverCommissariat(commissariatId);
         if (Objects.equals(requete.commissariatDestinataireId(), commissariatId)) {
@@ -113,6 +107,7 @@ public class CooperationService {
 
     /** 5.9 : accepter, ou refuser avec un motif. */
     @Transactional
+    @Override
     public DemandeResume repondre(Long commissariatId, Long demandeId, ReponseRequest reponse) {
         DemandeCooperation demande = trouverDemande(demandeId);
         // Les règles sont dans DemandeCooperation : IllegalStateException ou IllegalArgumentException (voir GestionErreurs)
@@ -129,6 +124,7 @@ public class CooperationService {
 
     /** 5.10 : les départements impliqués, après l'acceptation. */
     @Transactional
+    @Override
     public DemandeResume choisirDepartements(Long commissariatId, Long demandeId, List<Long> departementIds) {
         DemandeCooperation demande = trouverDemande(demandeId);
         Set<Departement> choisis = new LinkedHashSet<>(departements.findAllById(departementIds));
@@ -143,6 +139,7 @@ public class CooperationService {
 
     /** F5 : l'émetteur transfère l'affaire au commissariat qui a accepté la demande. */
     @Transactional
+    @Override
     public DemandeResume transferer(Long commissariatId, Long demandeId, Long departementId) {
         DemandeCooperation demande = trouverDemande(demandeId);
         Departement departement = departements.findById(departementId)

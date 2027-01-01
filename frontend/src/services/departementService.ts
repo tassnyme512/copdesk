@@ -19,7 +19,7 @@ export interface CommissariatChoix {
 
 /** Tous les commissariats (administrateur), pour créer un département au bon endroit. */
 export async function getCommissariats(): Promise<CommissariatChoix[]> {
-  const response = await fetchSecurise("/api/commissariat/tous");
+  const response = await fetchSecurise("/api/commissariats");
   await verifierReponse(response, "Impossible de charger les commissariats.");
   return response.json();
 }
