@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -36,12 +37,15 @@ public class AuthController {
     private final AuthenticationManager authentification;
     private final CompteRepository comptes;
     private final AuditService audit;
+    private final TentativesService tentatives;
     private final SecurityContextRepository sessions = new HttpSessionSecurityContextRepository();
 
-    public AuthController(AuthenticationManager authentification, CompteRepository comptes, AuditService audit) {
+    public AuthController(AuthenticationManager authentification, CompteRepository comptes, AuditService audit,
+            TentativesService tentatives) {
         this.authentification = authentification;
         this.comptes = comptes;
         this.audit = audit;
+        this.tentatives = tentatives;
     }
 
     /**
@@ -65,6 +69,9 @@ public class AuthController {
             resultat = authentification.authenticate(
                     new UsernamePasswordAuthenticationToken(demande.login(), demande.motDePasse()));
         } catch (AuthenticationException e) {
+            if (e instanceof BadCredentialsException) {
+                tentatives.echec(demande.login()); // au 3e échec d'affilée, le compte est bloqué
+            }
             // Mauvais mot de passe, login inconnu ou compte désactivé : même réponse,
             // pour ne pas dire à un intrus quels logins existent.
             audit.enregistrer(ActionAudit.CONNEXION_REFUSEE, "Tentative avec le login « " + abrege(demande.login()) + " »");
@@ -80,6 +87,7 @@ public class AuthController {
         contexte.setAuthentication(resultat);
         SecurityContextHolder.setContext(contexte);
         sessions.saveContext(contexte, requete, reponse);
+        tentatives.succes(resultat.getName());
         audit.enregistrer(ActionAudit.CONNEXION, "Connexion réussie");
 
         return comptes.findByLogin(resultat.getName())

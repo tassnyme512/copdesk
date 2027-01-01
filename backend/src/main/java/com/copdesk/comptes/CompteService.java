@@ -92,6 +92,9 @@ public class CompteService {
             audit.enregistrer(demande.actif() ? ActionAudit.COMPTE_ACTIVE : ActionAudit.COMPTE_DESACTIVE,
                     "Compte " + qui + (demande.actif() ? " réactivé" : " désactivé"));
             compte.setActif(demande.actif());
+            if (demande.actif()) {
+                compte.setTentativesEchouees(0); // réactiver débloque aussi le compte
+            }
         }
         compte.setLangue(demande.langue());
         return CompteResume.depuis(compte);

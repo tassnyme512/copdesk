@@ -1,5 +1,6 @@
 package com.copdesk.auth;
 
+import com.copdesk.comptes.CompteRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 /**
@@ -28,7 +30,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filtres(HttpSecurity http) throws Exception {
+    SecurityFilterChain filtres(HttpSecurity http, CompteRepository comptes) throws Exception {
         return http
                 .csrf(csrf -> csrf.spa())
                 .authorizeHttpRequests(routes -> routes
@@ -36,6 +38,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(erreurs -> erreurs
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                // Ferme la session d'un compte désactivé pendant qu'il était connecté.
+                .addFilterBefore(new CompteActifFilter(comptes), AuthorizationFilter.class)
                 .build();
     }
 

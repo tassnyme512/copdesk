@@ -224,6 +224,7 @@
     "mesRecentes": "Mes affaires récentes"
   },
   "affaires": {
+    "titreToutes": "Affaires",
     "titre": "Mes affaires",
     "sousTitre": "Suivi et gestion de vos dossiers",
     "onglets": "Affaires et personnes",

@@ -21,14 +21,17 @@ export function PagePersonnes() {
     <Ecran titre={t('app.personnes')} erreur={erreur}>
       <div className="rangee">
         <ChampRecherche texte={t('app.indicePersonne')} valeur={recherche} onChange={setRecherche} />
-        <label className="saisie">
-          {t('app.statutPersonne')}
-          <select value={statut} onChange={(e) => setStatut(e.target.value as typeof statut)}>
+        <div className="saisie">
+          <select
+            aria-label={t('app.statutPersonne')}
+            value={statut}
+            onChange={(e) => setStatut(e.target.value as typeof statut)}
+          >
             <option value="tous">{t('app.toutesPersonnes')}</option>
             <option value="actif">{t('app.personneActive')}</option>
             <option value="archivee">{t('app.personneArchivee')}</option>
           </select>
-        </label>
+        </div>
         <Link className="bouton bouton--principal" to="/personnes/nouveau">{t('app.nouvellePersonne')}</Link>
       </div>
       <section className="carte">

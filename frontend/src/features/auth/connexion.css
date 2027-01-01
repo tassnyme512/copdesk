@@ -336,7 +336,8 @@
 :root .connexion__contenu { margin-block-start: 32px; }
 :root .connexion__presentation { padding-block-start: 90px; }
 :root .connexion__titre { text-transform: uppercase; line-height: 70px; }
-:root .connexion__panneau .connexion__bouton { height: auto; padding: 12px 18px; border-radius: var(--rayon); background: var(--principal); color: #fff; font: inherit; font-size: 14px; font-weight: 600; text-transform: none; }
+/* Bouton doré de la maquette « m1-login-fr » (et non bleu). */
+:root .connexion__panneau .connexion__bouton { height: 60px; padding: 0 18px; border-radius: 10px; background: linear-gradient(90deg, #f3d76c, #d9b13b); color: var(--sur-couleur); font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; text-transform: uppercase; }
 @media (width < 1000px) {
   :root .connexion { padding-inline: 16px; }
   :root .connexion__presentation { padding-block-start: 0; }

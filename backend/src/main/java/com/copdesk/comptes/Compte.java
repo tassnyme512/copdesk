@@ -37,6 +37,10 @@ public class Compte {
     @Column(nullable = false, length = 2)
     private String langue = "fr";
 
+    /** Mauvais mots de passe d'affilée. À 3, le compte est désactivé (bloqué). */
+    @Column(name = "tentatives_echouees", nullable = false)
+    private int tentativesEchouees;
+
     /** Un employé a au plus un compte. */
     @OneToOne(optional = false)
     @JoinColumn(name = "employe_id", nullable = false, unique = true)
