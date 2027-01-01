@@ -22,7 +22,7 @@ copdesk/
 └── README.md
 ```
 
-Règle principale : une fonctionnalité = un dossier. Le détail est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Le backend suit les couches du cours dans `tn.fst.spring.copdesk` : `entity`, `repository`, `service` (+ `impl`), `controller`, `dto`, `security`, `aspect`, `exception`, `config`. Le frontend range une fonctionnalité par dossier. Le détail est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), et le diagramme de classes dans [docs/diagramme_classes_v8.png](docs/diagramme_classes_v8.png).
 
 ## Démarrer le projet
 
