@@ -4,9 +4,25 @@ export interface Departement {
   nom: string;
   description: string | null;
   chefDepartementId?: number | null;
+  commissariatId?: number | null;
 }
 
-export type DepartementInput = Pick<Departement, "nom" | "description">;
+export type DepartementInput = Pick<Departement, "nom" | "description"> & {
+  /** Obligatoire à la création : le commissariat du nouveau département. */
+  commissariatId?: number | null;
+};
+
+export interface CommissariatChoix {
+  id: number;
+  nom: string;
+}
+
+/** Tous les commissariats (administrateur), pour créer un département au bon endroit. */
+export async function getCommissariats(): Promise<CommissariatChoix[]> {
+  const response = await fetchSecurise("/api/commissariat/tous");
+  await verifierReponse(response, "Impossible de charger les commissariats.");
+  return response.json();
+}
 export interface DesignationChefInput {
   employeId: number;
 }

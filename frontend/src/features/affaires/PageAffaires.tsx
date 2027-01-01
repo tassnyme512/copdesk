@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { archiverAffaire, listerAffaires } from '@/services/affairesService';
-import type { Affaire } from '@/services/affairesService';
+import { archiverAffaire, pageAffaires } from '@/services/affairesService';
+import type { Affaire, PageAffaires as Resultat } from '@/services/affairesService';
 import { useAuth } from '@/shared/auth';
 import { STATUTS_AFFAIRE } from '@/shared/constants/enums';
 import type { StatutAffaire } from '@/shared/constants/enums';
@@ -33,13 +33,13 @@ function Filtre({ className, libelle, valeur, onChange, children }: FiltreProps)
   );
 }
 
-/** Les affaires que l'utilisateur connecté a le droit de voir : le backend fait le tri. */
+/** Les affaires que l'utilisateur connecté a le droit de voir : la base trie, filtre et pagine. */
 export function PageAffaires() {
   const { t, i18n } = useTranslation();
   const role = useAuth().utilisateur?.role;
   const langue = i18n.resolvedLanguage === 'ar' ? 'ar' : 'fr';
 
-  const [affaires, setAffaires] = useState<Affaire[]>([]);
+  const [resultat, setResultat] = useState<Resultat | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(false);
 
@@ -50,26 +50,40 @@ export function PageAffaires() {
   const [statut, setStatut] = useState<StatutAffaire | ''>('');
   const [departement, setDepartement] = useState('');
   const [page, setPage] = useState(1);
+  /** Change après chaque archivage, pour recharger la page. */
+  const [version, setVersion] = useState(0);
 
-  // Demande les affaires au backend, une seule fois, à l'ouverture de la page
+  // Demande la page au serveur à chaque changement de filtre ; la recherche attend la fin de la frappe.
   useEffect(() => {
-    listerAffaires()
-      .then(setAffaires)
-      .catch(() => setErreur(true))
-      .finally(() => setChargement(false));
-  }, []);
+    let annule = false;
+    const minuteur = setTimeout(() => {
+      pageAffaires({ page, taille: TAILLE_PAGE, recherche, statut, departement })
+        .then((r) => {
+          if (!annule) {
+            setResultat(r);
+            setErreur(false);
+          }
+        })
+        .catch(() => !annule && setErreur(true))
+        .finally(() => !annule && setChargement(false));
+    }, recherche ? 300 : 0);
+    return () => {
+      annule = true;
+      clearTimeout(minuteur);
+    };
+  }, [page, recherche, statut, departement, version]);
 
   const archiver = () => {
     if (!aArchiver) return;
     archiverAffaire(aArchiver.id)
-      .then(() => listerAffaires())
-      .then(setAffaires)
+      .then(() => setVersion((v) => v + 1))
       .catch(() => setErreur(true))
       .finally(() => setAArchiver(null));
   };
 
-  /** Les départements présents dans la liste, sans doublon ni valeur vide. */
-  const departements = [...new Set(affaires.map((a) => a.departement))].filter((d) => d !== null);
+  const affaires = resultat?.affaires ?? [];
+  const departements = resultat?.departements ?? [];
+  const compter = (cle: StatutAffaire | 'TOUS') => resultat?.compteurs[cle] ?? 0;
 
   /** Changer un filtre ramène toujours à la première page. */
   const filtrer = (changer: () => void) => {
@@ -77,17 +91,9 @@ export function PageAffaires() {
     setPage(1);
   };
 
-  const texte = recherche.trim().toLowerCase();
-  const filtrees = affaires.filter(
-    (a) =>
-      (a.reference.toLowerCase().includes(texte) || a.description.toLowerCase().includes(texte)) &&
-      (statut === '' || a.statut === statut) &&
-      (departement === '' || a.departement === departement),
-  );
-
-  const nbPages = Math.max(1, Math.ceil(filtrees.length / TAILLE_PAGE));
+  const total = resultat?.total ?? 0;
+  const nbPages = Math.max(1, Math.ceil(total / TAILLE_PAGE));
   const debut = (page - 1) * TAILLE_PAGE;
-  const visibles = filtrees.slice(debut, debut + TAILLE_PAGE);
 
   return (
     <Cadre
@@ -104,7 +110,7 @@ export function PageAffaires() {
       <div className="af-outils">
         <nav className="af-onglets" aria-label={t('affaires.onglets')}>
           <Link to="/affaires" className="af-onglet" aria-current="page">
-            {t('affaires.ongletAffaires', { n: affaires.length })}
+            {t('affaires.ongletAffaires', { n: compter('TOUS') })}
           </Link>
           {(role === 'OFFICIER' || role === 'CHEF_DEPARTEMENT') && (
             <Link to="/personnes" className="af-onglet">
@@ -160,7 +166,7 @@ export function PageAffaires() {
           aria-pressed={statut === ''}
           onClick={() => filtrer(() => setStatut(''))}
         >
-          {t('affaires.filtres.tous')} {affaires.length}
+          {t('affaires.filtres.tous')} {compter('TOUS')}
         </button>
         {STATUTS_AFFAIRE.map((s) => (
           <button
@@ -172,7 +178,7 @@ export function PageAffaires() {
           >
             {/* « pastille--… » donne au point la même couleur que PastilleStatut */}
             <span className={`af-point pastille--${s}`} aria-hidden="true" />
-            {t(`statuts.${s}`)} {affaires.filter((a) => a.statut === s).length}
+            {t(`statuts.${s}`)} {compter(s)}
           </button>
         ))}
       </div>
@@ -187,7 +193,7 @@ export function PageAffaires() {
         {!chargement && !erreur && (
           <>
             <TableauAffaires
-              affaires={visibles}
+              affaires={affaires}
               avecOfficiers={role === 'CHEF_DEPARTEMENT'}
               onArchiver={role === 'OFFICIER' || role === 'CHEF_DEPARTEMENT' ? setAArchiver : undefined}
             />
@@ -195,9 +201,9 @@ export function PageAffaires() {
             <div className="af-pied">
               <p role="status">
                 {t('affaires.affichage', {
-                  debut: filtrees.length === 0 ? 0 : debut + 1,
-                  fin: debut + visibles.length,
-                  total: filtrees.length,
+                  debut: total === 0 ? 0 : debut + 1,
+                  fin: debut + affaires.length,
+                  total,
                 })}
               </p>
               <nav className="af-pagination" aria-label={t('affaires.pagination.titre')}>

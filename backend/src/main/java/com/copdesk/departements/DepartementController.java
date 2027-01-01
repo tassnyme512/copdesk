@@ -55,10 +55,13 @@ public class DepartementController {
     @PreAuthorize("hasRole('ADMINISTRATEUR')")
     @PostMapping
     public ResponseEntity<Departement> createDepartement(
-            @RequestBody Departement departement) {
+            @RequestBody NouveauDepartement demande) {
 
+        Departement departement = new Departement();
+        departement.setNom(demande.nom());
+        departement.setDescription(demande.description());
         Departement nouveau =
-                service.createDepartement(departement);
+                service.createDepartement(departement, demande.commissariatId());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(nouveau);
@@ -90,5 +93,9 @@ public class DepartementController {
 
         service.deleteDepartement(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Un nouveau département : son nom, sa description et le commissariat auquel il appartient. */
+    public record NouveauDepartement(String nom, String description, Long commissariatId) {
     }
 }

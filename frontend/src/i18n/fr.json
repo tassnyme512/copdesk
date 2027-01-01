@@ -589,7 +589,8 @@
     "aucunChefPossible": "Aucun officier dans ce département.",
     "confirmerSuppression": "Supprimer « {{nom}} » ?",
     "confirmerRetrait": "Retirer « {{nom}} » du département ?",
-    "confirmerChef": "Désigner {{nom}} comme chef ? L’ancien chef redeviendra officier."
+    "confirmerChef": "Désigner {{nom}} comme chef ? L’ancien chef redeviendra officier.",
+    "commissariat": "Commissariat"
   },
   "plus": {
     "redigePar": "Rédigé par {{nom}}",

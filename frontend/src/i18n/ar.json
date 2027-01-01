@@ -589,7 +589,8 @@
     "aucunChefPossible": "لا يوجد ضابط في هذا القسم.",
     "confirmerSuppression": "هل تريد حذف « {{nom}} »؟",
     "confirmerRetrait": "هل تريد سحب « {{nom}} » من القسم؟",
-    "confirmerChef": "تعيين {{nom}} رئيسا للقسم؟ يعود الرئيس السابق ضابطا."
+    "confirmerChef": "تعيين {{nom}} رئيسا للقسم؟ يعود الرئيس السابق ضابطا.",
+    "commissariat": "المركز"
   },
   "plus": {
     "redigePar": "حرره {{nom}}",

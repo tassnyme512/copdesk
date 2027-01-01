@@ -49,8 +49,8 @@ public class DepartementService {
                 ));
     }
 
-    // Ajouter un département
-    public Departement createDepartement(Departement departement) {
+    // Ajouter un département dans le commissariat choisi par l'administrateur
+    public Departement createDepartement(Departement departement, Long commissariatId) {
         if (departement == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -61,10 +61,17 @@ public class DepartementService {
         Departement nouveauDepartement = new Departement();
         nouveauDepartement.setNom(departement.getNom().trim());
         nouveauDepartement.setDescription(departement.getDescription());
+        if (commissariatId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Choisissez le commissariat du département."
+            );
+        }
         nouveauDepartement.setCommissariat(
-                commissariatRepository.findFirstByOrderByIdAsc()
-                        .orElseThrow(() -> new IllegalStateException(
-                                "Aucun commissariat n'est configuré."
+                commissariatRepository.findById(commissariatId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Commissariat introuvable."
                         ))
         );
         return repository.save(nouveauDepartement);

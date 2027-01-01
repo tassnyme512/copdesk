@@ -3,6 +3,7 @@ package com.copdesk.affaires;
 import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.affaires.dto.NouvelleAffaire;
+import com.copdesk.affaires.dto.PageAffaires;
 import com.copdesk.affaires.dto.OfficierResume;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
@@ -18,12 +19,24 @@ import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import com.copdesk.personnes.ImplicationRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Root;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,15 +70,70 @@ public class AffaireService {
         this.audit = audit;
     }
 
-    /** Les affaires que la personne connectée a le droit de voir. */
+    /** Les plus récentes en premier. */
+    private static final Sort TRI = Sort.by(Sort.Order.desc("dateCreation"), Sort.Order.desc("id"));
+
+    /** Pour la liste des départements présents dans les affaires visibles. */
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    /** Les affaires que la personne connectée a le droit de voir : la base fait le tri (voir Perimetre). */
     @Transactional(readOnly = true)
     public List<AffaireResume> lister(String login) {
-        Compte compte = acces.compte(login);
-        Set<Long> partagees = partagees(compte);
-        return repository.findAllByOrderByDateCreationDescIdDesc().stream()
-                .filter(affaire -> visible(affaire, compte, partagees))
+        return repository.findAll(perimetre(acces.compte(login)), TRI).stream()
                 .map(AffaireResume::depuis)
                 .toList();
+    }
+
+    /** Une page de la liste des affaires, filtrée et paginée par la base. */
+    @Transactional(readOnly = true)
+    public PageAffaires page(
+            String login, int page, int taille, String recherche, StatutAffaire statut, String departement) {
+        Specification<Affaire> perimetre = perimetre(acces.compte(login));
+        int numero = Math.max(page, 1);
+        int taillePage = Math.min(Math.max(taille, 1), 100);
+        Page<Affaire> resultat = repository.findAll(
+                perimetre.and(Perimetre.filtres(recherche, statut, departement)),
+                PageRequest.of(numero - 1, taillePage, TRI));
+
+        Map<String, Long> compteurs = new LinkedHashMap<>();
+        compteurs.put("TOUS", repository.count(perimetre));
+        for (StatutAffaire s : StatutAffaire.values()) {
+            compteurs.put(s.name(), repository.count(perimetre.and(Perimetre.statut(s))));
+        }
+        return new PageAffaires(
+                resultat.getContent().stream().map(AffaireResume::depuis).toList(),
+                resultat.getTotalElements(),
+                numero,
+                taillePage,
+                compteurs,
+                departementsDe(perimetre));
+    }
+
+    /** Les noms des départements des affaires visibles, sans doublon, calculés par la base. */
+    private List<String> departementsDe(Specification<Affaire> perimetre) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<String> requete = cb.createQuery(String.class);
+        Root<Affaire> racine = requete.from(Affaire.class);
+        Join<Affaire, Departement> departement = racine.join("departement");
+        requete.select(departement.get("nom"))
+                .distinct(true)
+                .where(perimetre.toPredicate(racine, requete, cb))
+                .orderBy(cb.asc(departement.get("nom")));
+        return entityManager.createQuery(requete).getResultList();
+    }
+
+    /** La règle de visibilité sous forme de requête, selon le rôle. */
+    private Specification<Affaire> perimetre(Compte compte) {
+        Departement departement = compte.getEmploye().getDepartement();
+        return switch (compte.getRole()) {
+            case ADMINISTRATEUR -> Perimetre.toutes();
+            case CHEF_COMMISSARIAT -> Perimetre.commissariat(acces.commissariatId(compte.getLogin()), partagees(compte));
+            case CHEF_DEPARTEMENT -> departement == null
+                    ? Perimetre.aucune()
+                    : Perimetre.departement(departement.getId(), partagees(compte));
+            case OFFICIER -> Perimetre.officier(compte.getEmploye().getId());
+        };
     }
 
     @Transactional(readOnly = true)
@@ -85,7 +153,7 @@ public class AffaireService {
         if (departement == null) {
             return List.of();
         }
-        List<Affaire> affaires = repository.findAllByOrderByDateCreationDescIdDesc();
+        List<Affaire> affaires = repository.findAll(Perimetre.departement(departement.getId(), Set.of()), TRI);
         return employes.findAllByDepartement_Id(departement.getId()).stream()
                 .filter(Officier.class::isInstance)
                 .map(o -> new Suivi(o.getId(), o.getPrenom() + " " + o.getNom(), affaires.stream()

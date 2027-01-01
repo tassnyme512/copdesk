@@ -3,6 +3,7 @@ package com.copdesk.affaires;
 import com.copdesk.affaires.dto.AffaireDetail;
 import com.copdesk.affaires.dto.AffaireResume;
 import com.copdesk.affaires.dto.NouvelleAffaire;
+import com.copdesk.affaires.dto.PageAffaires;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,6 +38,18 @@ public class AffaireController {
     @GetMapping("/{id}")
     public AffaireDetail consulter(@PathVariable Long id, Authentication connexion) {
         return service.consulter(id, connexion.getName());
+    }
+
+    /** Une page de la liste, filtrée par la base : /api/affaires/page?page=1&taille=7&statut=OUVERTE&recherche=vol */
+    @GetMapping("/page")
+    public PageAffaires page(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "7") int taille,
+            @RequestParam(required = false) String recherche,
+            @RequestParam(required = false) StatutAffaire statut,
+            @RequestParam(required = false) String departement,
+            Authentication connexion) {
+        return service.page(connexion.getName(), page, taille, recherche, statut, departement);
     }
 
     /** Le chef de département suit l'avancement des affaires de chaque officier. */

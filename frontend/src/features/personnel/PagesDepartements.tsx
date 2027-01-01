@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router';
 import {
   creerDepartement,
   designerChefDepartement,
+  getCommissariats,
   getDepartement,
   getDepartements,
   getOfficiersDepartement,
@@ -24,15 +25,19 @@ const nomComplet = (e: Employe) => `${e.prenom} ${e.nom}`;
 export function DepartementAdmin() {
   const { t } = useTranslation();
   const admin = useAuth().utilisateur?.role === 'ADMINISTRATEUR';
-  const { donnees, erreur, agir } = useChargement(() => Promise.all([getDepartements(), getEmployes()]));
-  const [departements, employes] = donnees ?? [[], []];
+  const { donnees, erreur, agir } = useChargement(() =>
+    Promise.all([getDepartements(), getEmployes(), admin ? getCommissariats() : Promise.resolve([])]),
+  );
+  const [departements, employes, commissariats] = donnees ?? [[], [], []];
   const [nom, setNom] = useState('');
+  const [commissariatId, setCommissariatId] = useState('');
   const [description, setDescription] = useState('');
   const [aSupprimer, setASupprimer] = useState<Departement | null>(null);
 
   const creer = async (e: FormEvent) => {
     e.preventDefault();
-    if (await agir(() => creerDepartement({ nom, description: description || null }))) {
+    const choisi = Number(commissariatId || commissariats[0]?.id);
+    if (await agir(() => creerDepartement({ nom, description: description || null, commissariatId: choisi }))) {
       setNom('');
       setDescription('');
     }
@@ -51,6 +56,14 @@ export function DepartementAdmin() {
             {t('app.description')}
             <input value={description} onChange={(e) => setDescription(e.target.value)} />
           </label>
+          <label className="saisie">
+            {t('staff.commissariat')}
+            <select required value={commissariatId || commissariats[0]?.id || ''} onChange={(e) => setCommissariatId(e.target.value)}>
+              {commissariats.map((c) => (
+                <option key={c.id} value={c.id}>{c.nom}</option>
+              ))}
+            </select>
+          </label>
           <Bouton type="submit">{t('app.ajouter')}</Bouton>
         </form>
       )}
@@ -60,6 +73,7 @@ export function DepartementAdmin() {
             <tr>
               <th>{t('app.nom')}</th>
               <th>{t('app.description')}</th>
+              {admin && <th>{t('staff.commissariat')}</th>}
               <th>{t('staff.chef')}</th>
               <th>{t('staff.effectif')}</th>
               {admin && <th>{t('staff.actions')}</th>}
@@ -73,6 +87,7 @@ export function DepartementAdmin() {
                 <tr key={d.id}>
                   <td><Link to={`/departements/${d.id}`}>{d.nom}</Link></td>
                   <td>{d.description ?? '—'}</td>
+                  {admin && <td>{commissariats.find((c) => c.id === d.commissariatId)?.nom ?? '—'}</td>}
                   <td>{chef ? nomComplet(chef) : '—'}</td>
                   <td>{membres.length}</td>
                   {admin && (
