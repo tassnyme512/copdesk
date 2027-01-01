@@ -78,7 +78,7 @@ Les liens du diagramme sont de vraies associations (`@ManyToOne`, `@OneToOne`, `
 
 ### Où va chaque classe du diagramme
 
-Diagramme de référence : [version 7](diagramme_classes_v7.png). Toutes ces classes sont dans `entity/`.
+Diagramme de référence : [version 8](diagramme_classes_v8.png). Toutes ces classes sont dans `entity/`. Le diagramme est généré par Graphviz depuis `diagramme_classes_v8.dot` : après une modification, `dot -Tpng -Gdpi=120 docs/diagramme_classes_v8.dot -o docs/diagramme_classes_v8.png`.
 
 | Module | Classes | Énumérations |
 |---|---|---|

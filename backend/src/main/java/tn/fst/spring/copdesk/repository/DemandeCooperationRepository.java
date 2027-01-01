@@ -4,7 +4,6 @@ import tn.fst.spring.copdesk.entity.Affaire;
 import tn.fst.spring.copdesk.entity.DemandeCooperation;
 import tn.fst.spring.copdesk.entity.StatutDemande;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -37,8 +36,4 @@ public interface DemandeCooperationRepository extends JpaRepository<DemandeCoope
     /** Les affaires qu'un commissariat peut joindre à une demande : les siennes. */
     @Query("select a from Affaire a where a.commissariat.id = :commissariatId order by a.reference")
     List<Affaire> affairesDuCommissariat(@Param("commissariatId") Long commissariatId);
-
-    /** Le chef d'un commissariat : il signe la demande tant que la connexion (1.6) n'existe pas. */
-    @Query("select c.chef.id from Commissariat c where c.id = :commissariatId")
-    Optional<Long> chefDuCommissariat(@Param("commissariatId") Long commissariatId);
 }

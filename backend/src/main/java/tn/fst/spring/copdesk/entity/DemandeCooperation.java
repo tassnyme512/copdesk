@@ -56,8 +56,10 @@ public class DemandeCooperation {
     private Commissariat commissariatDestinataire;
 
     /** L'employé qui a envoyé la demande. */
-    @Column(name = "initiateur_id", nullable = false)
-    private Long initiateurId;
+    /** Le chef de commissariat qui a envoyé la demande (association « initie » du diagramme). */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "initiateur_id", nullable = false)
+    private ChefCommissariat initiateur;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "affaire_id", nullable = false)
