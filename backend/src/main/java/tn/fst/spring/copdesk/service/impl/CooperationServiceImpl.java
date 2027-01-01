@@ -6,6 +6,7 @@ import tn.fst.spring.copdesk.dto.NouvelleDemandeRequest;
 import tn.fst.spring.copdesk.dto.ReponseRequest;
 import tn.fst.spring.copdesk.entity.ActionAudit;
 import tn.fst.spring.copdesk.entity.Affaire;
+import tn.fst.spring.copdesk.entity.ChefCommissariat;
 import tn.fst.spring.copdesk.entity.Commissariat;
 import tn.fst.spring.copdesk.entity.DemandeCooperation;
 import tn.fst.spring.copdesk.entity.Departement;
@@ -95,8 +96,10 @@ public class CooperationServiceImpl implements ICooperationService {
         Affaire affaire = affaires.findById(requete.affaireId())
                 .filter(a -> Objects.equals(a.getCommissariatId(), commissariatId))
                 .orElseThrow(() -> new IllegalArgumentException("Cette affaire n'appartient pas à votre commissariat."));
-        Long initiateurId = repository.chefDuCommissariat(commissariatId)
-                .orElseThrow(() -> new IllegalStateException("Ce commissariat n'a pas de chef pour signer la demande."));
+        ChefCommissariat initiateur = emetteur.getChef();
+        if (initiateur == null) {
+            throw new IllegalStateException("Ce commissariat n'a pas de chef pour signer la demande.");
+        }
 
         DemandeCooperation demande = new DemandeCooperation();
         demande.setDateDemande(LocalDate.now());
@@ -105,7 +108,7 @@ public class CooperationServiceImpl implements ICooperationService {
         demande.setCommissariatEmetteur(emetteur);
         demande.setCommissariatDestinataire(destinataire);
         demande.setAffaire(affaire);
-        demande.setInitiateurId(initiateurId);
+        demande.setInitiateur(initiateur);
         DemandeCooperation enregistree = repository.save(demande);
         audit.enregistrer(ActionAudit.DEMANDE_ENVOYEE, "Demande " + enregistree.getReference() + " envoyée au " + destinataire.getNom());
         return DemandeResume.depuis(enregistree, commissariatId);

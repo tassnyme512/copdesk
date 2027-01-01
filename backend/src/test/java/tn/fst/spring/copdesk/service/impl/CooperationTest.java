@@ -73,8 +73,9 @@ class CooperationTest {
         when(comptes.findByLogin(login)).thenReturn(Optional.of(compte));
         when(commissariats.idDirigePar(employeId)).thenReturn(Optional.ofNullable(commissariatId));
         if (commissariatId != null) {
-            when(commissariats.findById(commissariatId)).thenReturn(Optional.of(commissariat(commissariatId)));
-            when(demandes.chefDuCommissariat(commissariatId)).thenReturn(Optional.of(employeId));
+            Commissariat commissariat = commissariat(commissariatId);
+            commissariat.setChef(chef);
+            when(commissariats.findById(commissariatId)).thenReturn(Optional.of(commissariat));
         }
     }
 
@@ -111,7 +112,7 @@ class CooperationTest {
         when(affaires.findById(5L)).thenReturn(Optional.of(affaire(TUNIS)));
         when(demandes.save(any(DemandeCooperation.class))).thenAnswer(i -> {
             DemandeCooperation demande = i.getArgument(0);
-            assertThat(demande.getInitiateurId()).isEqualTo(CHEF_TUNIS);
+            assertThat(demande.getInitiateur().getId()).isEqualTo(CHEF_TUNIS);
             assertThat(demande.estEnvoyeePar(TUNIS)).isTrue();
             return demande;
         });
