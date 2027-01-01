@@ -53,7 +53,7 @@ public class ImplicationServiceImpl implements IImplicationService {
                 .orElseThrow(() -> new IllegalArgumentException("Personne introuvable"));
         Affaire affaire = affaireRepository.findById(affaireId)
                 .orElseThrow(() -> new IllegalArgumentException("Affaire introuvable"));
-        if (implications.existsByAffaireIdAndPersonneId(affaireId, personneId)) {
+        if (implications.existsByAffaire_IdAndPersonne_Id(affaireId, personneId)) {
             throw new IllegalStateException("Cette personne est déjà liée à cette affaire");
         }
         return implications.save(new Implication(affaire, personne, typeRole, texte(remarque)));

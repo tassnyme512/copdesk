@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface ImplicationRepository extends JpaRepository<Implication, Long> {
 
-    boolean existsByAffaireIdAndPersonneId(Long affaireId, Long personneId);
+    boolean existsByAffaire_IdAndPersonne_Id(Long affaireId, Long personneId);
 
     @Query(value = """
             SELECT a.reference AS reference, a.description AS description,

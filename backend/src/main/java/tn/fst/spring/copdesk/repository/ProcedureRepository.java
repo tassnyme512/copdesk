@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ProcedureRepository extends JpaRepository<Procedure, Long> {
 
     /** L'historique d'une affaire, dans l'ordre des dates. */
-    List<Procedure> findByAffaireIdOrderByDateProcedureAscIdAsc(Long affaireId);
+    List<Procedure> findByAffaire_IdOrderByDateProcedureAscIdAsc(Long affaireId);
 }
