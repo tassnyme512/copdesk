@@ -278,12 +278,19 @@
       "obligatoire": "Ce champ est obligatoire",
       "erreur": "L’enregistrement a échoué. Vérifiez vos droits, puis réessayez."
     },
+    "lierPersonne": {
+      "changer": "Changer",
+      "dejaLiee": "Déjà liée",
+      "archivee": "Archivée",
+      "saisir": "Tapez un nom ou un CIN pour trouver la personne.",
+      "aucune": "Aucune personne trouvée. Vous pouvez l’ajouter avec « Nouvelle personne ».",
+      "autres": "Et {{n}} autres : précisez la recherche."
+    },
     "nouvelle": {
       "titre": "Nouvelle affaire",
-      "sousTitre": "L’affaire sera ouverte dans votre département",
+      "sousTitre": "L’affaire sera ouverte dans votre département, avec un numéro de PV automatique",
       "aide": "Décrivez les faits, le lieu et les circonstances…",
-      "creer": "Créer l’affaire",
-      "dejaUtilisee": "Ce numéro de PV existe déjà"
+      "creer": "Créer l’affaire"
     },
     "nonAffectee": "Non affectée",
     "affecter": {

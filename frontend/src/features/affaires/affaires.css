@@ -568,6 +568,34 @@
   margin-block-start: 16px;
 }
 
+/* ---------- Lier une personne ---------- */
+.af-lien {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.af-lien > :is(.af-carte, .af-liste, .champ-recherche, .grille) {
+  width: 100%;
+}
+
+.af-resultat {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.af-resultat:hover:enabled {
+  border-color: var(--principal);
+}
+
+.af-resultat:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .af-carte {
   display: flex;
   align-items: center;
