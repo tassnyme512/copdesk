@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.copdesk</groupId>
+    <groupId>tn.fst.spring</groupId>
     <artifactId>copdesk-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>copdesk-backend</name>
@@ -23,6 +23,11 @@
     </properties>
 
     <dependencies>
+        <!-- AOP : aspect de journalisation (tn.fst.spring.copdesk.aspect). Version gérée par Spring Boot. -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
         <!-- Routes de l'API -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
