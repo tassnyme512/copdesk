@@ -46,7 +46,7 @@ public class ImplicationController {
 
     /** GET /api/personnes/{id}/affaires : affaires liées à une personne, avec son rôle dans chacune. */
     @GetMapping("/api/personnes/{id}/affaires")
-    @PreAuthorize("hasAnyRole('OFFICIER', 'CHEF_DEPARTEMENT')")
+    @PreAuthorize("isAuthenticated()")
     public List<ImplicationService.AffaireLiee> affaires(@PathVariable Long id, Authentication connexion) {
         var visibles = affaires.lister(connexion.getName()).stream().map(a -> a.reference()).toList();
         return service.affairesDe(id).stream().filter(a -> visibles.contains(a.reference())).toList();

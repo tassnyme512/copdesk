@@ -29,6 +29,7 @@ export const MENUS: Record<RoleCompte, EntreeMenu[]> = {
     { cle: 'commissariat', chemin: '/commissariat' },
     { cle: 'departements', chemin: '/departements' },
     { cle: 'cooperation', chemin: '/cooperation/recues' },
+    { cle: 'recherche', chemin: '/recherche' },
     { cle: 'profil', chemin: '/profil' },
   ],
   ADMINISTRATEUR: [
@@ -38,6 +39,7 @@ export const MENUS: Record<RoleCompte, EntreeMenu[]> = {
     { cle: 'personnel', chemin: '/employes' },
     { cle: 'departements', chemin: '/departements' },
     { cle: 'affaires', chemin: '/affaires' },
+    { cle: 'recherche', chemin: '/recherche' },
     { cle: 'audit', chemin: '/audit' },
     { cle: 'profil', chemin: '/profil' },
   ],

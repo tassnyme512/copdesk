@@ -19,7 +19,9 @@ export function PageRecherche() {
 
   return (
     <Ecran titre={t('menu.recherche')} erreur={erreur}>
-      <ChampRecherche texte={t('app.indiceRecherche')} valeur={recherche} onChange={setRecherche} autoFocus />
+      <div className="rangee">
+        <ChampRecherche texte={t('app.indiceRecherche')} valeur={recherche} onChange={setRecherche} autoFocus />
+      </div>
       {texte === '' ? (
         <p className="sous-titre aide">{t('app.aideRecherche')}</p>
       ) : (
