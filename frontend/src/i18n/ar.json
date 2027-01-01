@@ -107,7 +107,8 @@
       "DEMANDE_ENVOYEE": "إرسال طلب تعاون",
       "DEMANDE_ACCEPTEE": "قبول طلب تعاون",
       "DEMANDE_REFUSEE": "رفض طلب تعاون",
-      "DEPARTEMENTS_CHOISIS": "اختيار المصالح المعنية"
+      "DEPARTEMENTS_CHOISIS": "اختيار المصالح المعنية",
+      "AFFAIRE_TRANSFEREE": "نقل قضية إلى مركز آخر"
     }
   },
   "profil": {
@@ -272,7 +273,8 @@
       "chargement": "جارٍ تحميل القضية…",
       "erreur": "تعذّر عرض هذه القضية",
       "introuvable": "هذه القضية غير موجودة",
-      "interdite": "ليس لديك حق الاطلاع على هذه القضية"
+      "interdite": "ليس لديك حق الاطلاع على هذه القضية",
+      "partagee": "قضية {{commissariat}}، مشتركة بفضل تعاون: للاطلاع فقط."
     },
     "formulaire": {
       "obligatoire": "هذا الحقل إلزامي",
@@ -487,6 +489,16 @@
       "acceptee": "تم قبول الطلب {{reference}}.",
       "refusee": "تم رفض الطلب {{reference}}.",
       "motifAffiche": "سبب الرفض: {{motif}}"
+    },
+    "transfert": {
+      "bouton": "نقل القضية",
+      "titre": "نقل القضية {{affaire}}",
+      "texte": "ستنتقل القضية إلى {{commissariat}}، في القسم المختار. سيظل بإمكان مركزكم الاطلاع عليها دون تعديلها.",
+      "departement": "القسم الذي يتسلم القضية",
+      "confirmer": "نقل",
+      "reussi": "تم نقل القضية {{affaire}} إلى {{commissariat}}.",
+      "fait": "تم نقل القضية",
+      "attente": "في انتظار أقسام المركز الشريك"
     }
   },
   "app": {

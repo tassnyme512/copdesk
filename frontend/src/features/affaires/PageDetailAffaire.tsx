@@ -66,6 +66,11 @@ export function PageDetailAffaire() {
         </>
       }
     >
+      {affaire?.partagee && (
+        <p className="af-succes" role="note">
+          {t('affaires.detail.partagee', { commissariat: affaire.commissariat ?? '—' })}
+        </p>
+      )}
       {message && (
         <p className="af-succes" role="status">
           {t(message)}

@@ -3,6 +3,8 @@ package com.copdesk.cooperation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.copdesk.affaires.Affaire;
+import com.copdesk.affaires.StatutAffaire;
 import com.copdesk.commissariats.Commissariat;
 import com.copdesk.departements.Departement;
 import java.time.LocalDate;
@@ -94,5 +96,46 @@ class DemandeCooperationTest {
 
         demande.choisirDepartements(SFAX, Set.of(deSfax));
         assertEquals(Set.of(deSfax), demande.getDepartements());
+    }
+
+    private static DemandeCooperation demandeAccepteeAvecAffaire(Departement choisi) {
+        DemandeCooperation demande = demandeDeTunisVersSfax();
+        Affaire affaire = new Affaire();
+        affaire.setCommissariatId(TUNIS);
+        affaire.setStatut(StatutAffaire.EN_ENQUETE);
+        demande.setAffaire(affaire);
+        demande.accepter(SFAX, AUJOURDHUI);
+        if (choisi != null) {
+            demande.choisirDepartements(SFAX, Set.of(choisi));
+        }
+        return demande;
+    }
+
+    @Test
+    void lEmetteurTransfereLAffaireAUnDepartementChoisi() {
+        Departement choisi = departement(SFAX);
+        choisi.setId(30L);
+        DemandeCooperation demande = demandeAccepteeAvecAffaire(choisi);
+
+        demande.transfererAffaire(TUNIS, choisi);
+
+        assertEquals(SFAX, demande.getAffaire().getCommissariatId());
+        assertEquals(choisi, demande.getAffaire().getDepartement());
+        assertEquals(true, demande.estTransferee());
+        assertThrows(IllegalStateException.class, () -> demande.transfererAffaire(TUNIS, choisi));
+    }
+
+    @Test
+    void leTransfertAttendLesDepartementsEtRefuseLeDestinataire() {
+        Departement autre = departement(SFAX);
+        autre.setId(31L);
+        DemandeCooperation sansDepartement = demandeAccepteeAvecAffaire(null);
+        assertThrows(IllegalStateException.class, () -> sansDepartement.transfererAffaire(TUNIS, autre));
+
+        Departement choisi = departement(SFAX);
+        choisi.setId(30L);
+        DemandeCooperation demande = demandeAccepteeAvecAffaire(choisi);
+        assertThrows(IllegalStateException.class, () -> demande.transfererAffaire(SFAX, choisi));
+        assertThrows(IllegalArgumentException.class, () -> demande.transfererAffaire(TUNIS, autre));
     }
 }

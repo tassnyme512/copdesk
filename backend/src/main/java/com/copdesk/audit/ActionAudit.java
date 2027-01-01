@@ -30,6 +30,7 @@ public final class ActionAudit {
     public static final String AFFAIRE_AFFECTEE = "AFFAIRE_AFFECTEE";
     public static final String AFFAIRE_CLOTUREE = "AFFAIRE_CLOTUREE";
     public static final String AFFAIRE_ARCHIVEE = "AFFAIRE_ARCHIVEE";
+    public static final String AFFAIRE_TRANSFEREE = "AFFAIRE_TRANSFEREE";
     public static final String PROCEDURE_AJOUTEE = "PROCEDURE_AJOUTEE";
     public static final String DEMANDE_ENVOYEE = "DEMANDE_ENVOYEE";
     public static final String DEMANDE_ACCEPTEE = "DEMANDE_ACCEPTEE";

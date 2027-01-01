@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { PastilleStatut } from '@/shared/ui';
 import type { Demande } from '@/services/cooperationService';
 
@@ -39,7 +40,15 @@ export function TableauDemandes({ demandes, actions }: TableauDemandesProps) {
             <tr key={d.id}>
               <td className="cooperation__reference">{d.reference}</td>
               <td>{d.commissariat}</td>
-              <td>{d.affaire}</td>
+              <td>
+                {/* L'émetteur voit toujours son affaire ; le destinataire, une fois la demande acceptée (F5) */}
+                {d.sens === 'ENVOYEE' || d.statut === 'ACCEPTEE' ? (
+                  <Link to={`/affaires/${d.affaireId}`}>{d.affaire}</Link>
+                ) : (
+                  d.affaire
+                )}
+                {d.transferee && <span className="cooperation__departements">{t('cooperation.transfert.fait')}</span>}
+              </td>
               <td className="cooperation__motif">
                 {d.motif}
                 {d.motifRefus && (

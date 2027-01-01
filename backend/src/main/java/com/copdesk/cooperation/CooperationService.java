@@ -145,6 +145,18 @@ public class CooperationService {
         return DemandeResume.depuis(demande, commissariatId);
     }
 
+    /** F5 : l'émetteur transfère l'affaire au commissariat qui a accepté la demande. */
+    @Transactional
+    public DemandeResume transferer(Long commissariatId, Long demandeId, Long departementId) {
+        DemandeCooperation demande = trouverDemande(demandeId);
+        Departement departement = departements.findById(departementId)
+                .orElseThrow(() -> erreur(HttpStatus.BAD_REQUEST, "Département introuvable."));
+        appliquer(() -> demande.transfererAffaire(commissariatId, departement));
+        audit.enregistrer(ActionAudit.AFFAIRE_TRANSFEREE, "Affaire " + demande.getAffaire().getReference()
+                + " transférée au " + demande.getCommissariatDestinataire().getNom() + " (" + departement.getNom() + ")");
+        return DemandeResume.depuis(demande, commissariatId);
+    }
+
     private Commissariat trouverCommissariat(Long commissariatId) {
         return commissariats.findById(commissariatId)
                 .orElseThrow(() -> erreur(HttpStatus.NOT_FOUND, "Commissariat introuvable."));

@@ -107,7 +107,8 @@
       "DEMANDE_ENVOYEE": "Demande de coopération envoyée",
       "DEMANDE_ACCEPTEE": "Demande de coopération acceptée",
       "DEMANDE_REFUSEE": "Demande de coopération refusée",
-      "DEPARTEMENTS_CHOISIS": "Départements impliqués choisis"
+      "DEPARTEMENTS_CHOISIS": "Départements impliqués choisis",
+      "AFFAIRE_TRANSFEREE": "Affaire transférée à un autre commissariat"
     }
   },
   "profil": {
@@ -272,7 +273,8 @@
       "chargement": "Chargement de l’affaire…",
       "erreur": "Impossible d’afficher cette affaire",
       "introuvable": "Cette affaire n’existe pas",
-      "interdite": "Vous n’avez pas accès à cette affaire"
+      "interdite": "Vous n’avez pas accès à cette affaire",
+      "partagee": "Affaire du {{commissariat}}, partagée grâce à une coopération : lecture seule."
     },
     "formulaire": {
       "obligatoire": "Ce champ est obligatoire",
@@ -487,6 +489,16 @@
       "acceptee": "Demande {{reference}} acceptée.",
       "refusee": "Demande {{reference}} refusée.",
       "motifAffiche": "Motif du refus : {{motif}}"
+    },
+    "transfert": {
+      "bouton": "Transférer l’affaire",
+      "titre": "Transférer l’affaire {{affaire}}",
+      "texte": "L’affaire passera au {{commissariat}}, dans le département choisi. Votre commissariat pourra toujours la consulter, mais plus la modifier.",
+      "departement": "Département qui reprend l’affaire",
+      "confirmer": "Transférer",
+      "reussi": "Affaire {{affaire}} transférée au {{commissariat}}.",
+      "fait": "Affaire transférée",
+      "attente": "En attente des départements du partenaire"
     }
   },
   "app": {

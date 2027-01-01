@@ -8,7 +8,11 @@ import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
 import com.copdesk.auth.Acces;
 import com.copdesk.comptes.Compte;
+import com.copdesk.commissariats.Commissariat;
+import com.copdesk.commissariats.CommissariatRepository;
 import com.copdesk.comptes.RoleCompte;
+import com.copdesk.cooperation.DemandeCooperationRepository;
+import com.copdesk.cooperation.StatutDemande;
 import com.copdesk.departements.Departement;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
@@ -16,7 +20,9 @@ import com.copdesk.employes.Officier;
 import com.copdesk.personnes.ImplicationRepository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -31,13 +37,19 @@ public class AffaireService {
     private final ImplicationRepository implications;
     private final Acces acces;
     private final AuditService audit;
+    private final DemandeCooperationRepository cooperations;
+    private final CommissariatRepository commissariats;
 
     public AffaireService(
             AffaireRepository repository,
             EmployeRepository employes,
             ImplicationRepository implications,
             Acces acces,
-            AuditService audit) {
+            AuditService audit,
+            DemandeCooperationRepository cooperations,
+            CommissariatRepository commissariats) {
+        this.cooperations = cooperations;
+        this.commissariats = commissariats;
         this.repository = repository;
         this.employes = employes;
         this.implications = implications;
@@ -49,8 +61,9 @@ public class AffaireService {
     @Transactional(readOnly = true)
     public List<AffaireResume> lister(String login) {
         Compte compte = acces.compte(login);
+        Set<Long> partagees = partagees(compte);
         return repository.findAllByOrderByDateCreationDescIdDesc().stream()
-                .filter(affaire -> visible(affaire, compte))
+                .filter(affaire -> visible(affaire, compte, partagees))
                 .map(AffaireResume::depuis)
                 .toList();
     }
@@ -189,7 +202,7 @@ public class AffaireService {
     Affaire trouver(Long id, Compte compte) {
         Affaire affaire = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Affaire introuvable."));
-        if (!visible(affaire, compte)) {
+        if (!visible(affaire, compte, partagees(compte))) {
             throw refus();
         }
         return affaire;
@@ -237,6 +250,7 @@ public class AffaireService {
                 affaire.getDateCreation(),
                 affaire.getStatut(),
                 departement == null ? null : departement.getNom(),
+                commissariats.findById(affaire.getCommissariatId()).map(Commissariat::getNom).orElse(null),
                 createur.getPrenom() + " " + createur.getNom(),
                 affaire.getOfficiers().stream().map(OfficierResume::depuis).toList(),
                 implications.trouverPersonnesDe(affaire.getId()).stream()
@@ -245,11 +259,33 @@ public class AffaireService {
                         .toList(),
                 chef && modifiable,
                 traitant && modifiable,
-                (chef || traitant) && affaire.getStatut() == StatutAffaire.CLOTUREE);
+                (chef || traitant) && affaire.getStatut() == StatutAffaire.CLOTUREE,
+                !proprietaire(affaire, compte));
     }
 
-    /** La seule règle qui dit qui voit quoi. */
-    private boolean visible(Affaire affaire, Compte compte) {
+    /**
+     * La seule règle qui dit qui voit quoi : le propriétaire de l'affaire, et en lecture seule
+     * les commissariats et départements d'une coopération acceptée (F5).
+     */
+    private boolean visible(Affaire affaire, Compte compte, Set<Long> partagees) {
+        return proprietaire(affaire, compte) || partagees.contains(affaire.getId());
+    }
+
+    /** Les affaires partagées avec cette personne par une demande de coopération acceptée (F5). */
+    private Set<Long> partagees(Compte compte) {
+        return switch (compte.getRole()) {
+            case CHEF_COMMISSARIAT -> new HashSet<>(cooperations.affairesPartageesAvecCommissariat(
+                    acces.commissariatId(compte.getLogin()), StatutDemande.ACCEPTEE));
+            case CHEF_DEPARTEMENT -> compte.getEmploye().getDepartement() == null
+                    ? Set.of()
+                    : new HashSet<>(cooperations.affairesPartageesAvecDepartement(
+                            compte.getEmploye().getDepartement().getId(), StatutDemande.ACCEPTEE));
+            default -> Set.of();
+        };
+    }
+
+    /** L'affaire est dans le périmètre normal de la personne (elle peut alors agir selon son rôle). */
+    private boolean proprietaire(Affaire affaire, Compte compte) {
         return switch (compte.getRole()) {
             case ADMINISTRATEUR -> true;
             case CHEF_COMMISSARIAT ->
