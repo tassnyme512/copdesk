@@ -44,6 +44,10 @@ export interface AffaireDetail extends AffaireBase {
   peutAffecter: boolean;
   peutTraiter: boolean;
   peutArchiver: boolean;
+  /** Commissariat propriétaire de l'affaire. */
+  commissariat: string | null;
+  /** Vue grâce à une coopération acceptée : lecture seule. */
+  partagee: boolean;
 }
 
 export const lireAffaire = (id: number) => api<AffaireDetail>(`/affaires/${id}`);

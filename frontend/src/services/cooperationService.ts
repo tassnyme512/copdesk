@@ -10,6 +10,7 @@ export interface Demande {
   sens: 'ENVOYEE' | 'RECUE';
   /** L'autre commissariat. */
   commissariat: string;
+  affaireId: number;
   affaire: string;
   motif: string;
   motifRefus: string | null;
@@ -18,6 +19,10 @@ export interface Demande {
   dateReponse: string | null;
   statut: StatutDemande;
   departements: string[];
+  /** Départements choisis par le destinataire : l'un d'eux reprend l'affaire lors d'un transfert. */
+  departementsImpliques: Choix[];
+  /** L'affaire est passée au commissariat destinataire. */
+  transferee: boolean;
 }
 
 /** Une option de liste : un commissariat ou une affaire (Choix.java). */
@@ -48,5 +53,7 @@ export const repondreDemande = (id: number, accepter: boolean, motifRefus?: stri
   api<Demande>(`/cooperations/${id}/reponse`, json('PUT', { accepter, motifRefus }));
 export const choisirDepartements = (id: number, departementIds: number[]) =>
   api<Demande>(`/cooperations/${id}/departements`, json('PUT', { departementIds }));
+export const transfererAffaire = (id: number, departementId: number) =>
+  api<Demande>(`/cooperations/${id}/transfert`, json('POST', { departementId }));
 export const listerDepartementsDuCommissariat = async () =>
   (await api<{ id: number; libelle: string }[]>('/cooperations/departements')).map((d) => ({ id: d.id, nom: d.libelle }));

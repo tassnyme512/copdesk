@@ -127,6 +127,34 @@ public class DemandeCooperation {
         departements.addAll(choisis);
     }
 
+    /** L'affaire est déjà passée au commissariat destinataire. */
+    public boolean estTransferee() {
+        return Objects.equals(affaire.getCommissariatId(), commissariatDestinataire.getId());
+    }
+
+    /**
+     * Transfert (F5) : après l'acceptation, l'émetteur confie l'affaire à un des départements
+     * choisis par le destinataire (tâche 5.10).
+     */
+    public void transfererAffaire(Long commissariatId, Departement departement) {
+        if (!estEnvoyeePar(commissariatId)) {
+            throw new IllegalStateException("Seul le commissariat qui a envoyé la demande peut transférer l'affaire.");
+        }
+        if (statut != StatutDemande.ACCEPTEE) {
+            throw new IllegalStateException("La demande doit d'abord être acceptée.");
+        }
+        if (estTransferee()) {
+            throw new IllegalStateException("Cette affaire a déjà été transférée.");
+        }
+        if (departements.isEmpty()) {
+            throw new IllegalStateException("Le commissariat partenaire doit d'abord choisir ses départements.");
+        }
+        if (departement == null || departements.stream().noneMatch(d -> Objects.equals(d.getId(), departement.getId()))) {
+            throw new IllegalArgumentException("Choisissez un des départements impliqués.");
+        }
+        affaire.transferer(commissariatDestinataire.getId(), departement);
+    }
+
     private void verifierReponsePossible(Long commissariatId) {
         if (!estRecuePar(commissariatId)) {
             throw new IllegalStateException("Seul le commissariat qui a reçu la demande peut y répondre.");

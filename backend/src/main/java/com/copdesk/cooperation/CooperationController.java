@@ -8,6 +8,7 @@ import com.copdesk.cooperation.dto.DemandeResume;
 import com.copdesk.cooperation.dto.DepartementsRequest;
 import com.copdesk.cooperation.dto.NouvelleDemandeRequest;
 import com.copdesk.cooperation.dto.ReponseRequest;
+import com.copdesk.cooperation.dto.TransfertRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -77,6 +78,13 @@ public class CooperationController {
             Authentication connexion,
             @Valid @RequestBody DepartementsRequest requete) {
         return service.choisirDepartements(moi(connexion), id, requete.departementIds());
+    }
+
+    /** F5 : transférer l'affaire au commissariat qui a accepté la demande. */
+    @PostMapping("/{id}/transfert")
+    public DemandeResume transferer(
+            @PathVariable Long id, Authentication connexion, @Valid @RequestBody TransfertRequest requete) {
+        return service.transferer(moi(connexion), id, requete.departementId());
     }
 
     private Long moi(Authentication connexion) {

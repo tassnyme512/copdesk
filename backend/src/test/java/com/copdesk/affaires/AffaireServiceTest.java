@@ -16,7 +16,9 @@ import com.copdesk.affaires.dto.OfficierResume;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
 import com.copdesk.auth.Acces;
+import com.copdesk.commissariats.CommissariatRepository;
 import com.copdesk.comptes.Compte;
+import com.copdesk.cooperation.DemandeCooperationRepository;
 import com.copdesk.comptes.RoleCompte;
 import com.copdesk.departements.Departement;
 import com.copdesk.employes.ChefDepartement;
@@ -48,7 +50,8 @@ class AffaireServiceTest {
         employes = mock(EmployeRepository.class);
         acces = mock(Acces.class);
         audit = mock(AuditService.class);
-        service = new AffaireService(repository, employes, mock(ImplicationRepository.class), acces, audit);
+        service = new AffaireService(repository, employes, mock(ImplicationRepository.class), acces, audit,
+                mock(DemandeCooperationRepository.class), mock(CommissariatRepository.class));
     }
 
     @Test

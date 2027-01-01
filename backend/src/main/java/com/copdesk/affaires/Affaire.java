@@ -95,6 +95,17 @@ public class Affaire {
         statut = StatutAffaire.CLOTUREE;
     }
 
+    /**
+     * Transfert vers un autre commissariat (F5) : l'affaire passe à un département de ce commissariat.
+     * Les officiers de l'ancien commissariat ne la traitent plus ; le nouveau chef en affectera d'autres.
+     */
+    public void transferer(Long nouveauCommissariatId, Departement nouveauDepartement) {
+        verifierOuverte();
+        commissariatId = nouveauCommissariatId;
+        departement = nouveauDepartement;
+        officiers.clear();
+    }
+
     public void archiver() {
         if (statut != StatutAffaire.CLOTUREE) {
             throw new IllegalStateException("Seule une affaire clôturée peut être archivée.");
