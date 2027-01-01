@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.web.server.ResponseStatusException;
 
 class AffaireServiceTest {
 
@@ -62,7 +62,7 @@ class AffaireServiceTest {
         affaire(2L, 10L).getOfficiers().add(officier);
 
         assertThat(service.consulter(2L, LOGIN).id()).isEqualTo(2L);
-        assertThatThrownBy(() -> service.consulter(1L, LOGIN)).hasMessageContaining("403");
+        assertThatThrownBy(() -> service.consulter(1L, LOGIN)).isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -72,7 +72,7 @@ class AffaireServiceTest {
         affaire(3L, 20L);
 
         assertThat(service.consulter(1L, LOGIN).id()).isEqualTo(1L);
-        assertThatThrownBy(() -> service.consulter(3L, LOGIN)).hasMessageContaining("403");
+        assertThatThrownBy(() -> service.consulter(3L, LOGIN)).isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -81,8 +81,7 @@ class AffaireServiceTest {
         affaire(1L, 10L);
 
         assertThatThrownBy(() -> service.consulter(1L, LOGIN))
-                .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("403");
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -111,7 +110,7 @@ class AffaireServiceTest {
         connecter(new ChefDepartement(), 3L, 10L);
         when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("double"));
 
-        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("Vol"), LOGIN)).hasMessageContaining("409");
+        assertThatThrownBy(() -> service.creer(new NouvelleAffaire("Vol"), LOGIN)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -130,7 +129,7 @@ class AffaireServiceTest {
         affaire(1L, 10L);
         employe(new Officier(), 4L, 20L);
 
-        assertThatThrownBy(() -> service.affecter(1L, 4L, LOGIN)).hasMessageContaining("400");
+        assertThatThrownBy(() -> service.affecter(1L, 4L, LOGIN)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -139,7 +138,7 @@ class AffaireServiceTest {
         affaire(1L, 10L).setStatut(StatutAffaire.CLOTUREE);
         employe(new Officier(), 4L, 10L);
 
-        assertThatThrownBy(() -> service.affecter(1L, 4L, LOGIN)).hasMessageContaining("409");
+        assertThatThrownBy(() -> service.affecter(1L, 4L, LOGIN)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -154,7 +153,7 @@ class AffaireServiceTest {
     void uneAffaireClotureeNePeutPasEtreClotureeDeuxFois() {
         preparerAffaireDUnOfficier(StatutAffaire.CLOTUREE);
 
-        assertThatThrownBy(() -> service.cloturer(1L, LOGIN)).hasMessageContaining("409");
+        assertThatThrownBy(() -> service.cloturer(1L, LOGIN)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -176,7 +175,7 @@ class AffaireServiceTest {
     void uneAffaireOuverteNePeutPasEtreArchivee() {
         preparerAffaireDUnOfficier(StatutAffaire.OUVERTE);
 
-        assertThatThrownBy(() -> service.archiver(1L, LOGIN)).hasMessageContaining("409");
+        assertThatThrownBy(() -> service.archiver(1L, LOGIN)).isInstanceOf(IllegalStateException.class);
     }
 
     private void preparerAffaireDUnOfficier(StatutAffaire statut) {

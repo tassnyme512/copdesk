@@ -1,15 +1,14 @@
 package com.copdesk.comptes;
 
+import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.EmployeRepository;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Les règles sur les comptes (tâches 1.9 et 1.10). */
 @Service
@@ -40,13 +39,13 @@ public class CompteService {
     @Transactional
     public CompteResume creer(NouveauCompte demande) {
         Employe employe = employes.findById(demande.employeId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employé introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Employé introuvable"));
         String login = demande.login().trim();
         if (comptes.existsByEmployeId(employe.getId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "EMPLOYE_A_DEJA_UN_COMPTE");
+            throw new IllegalStateException("EMPLOYE_A_DEJA_UN_COMPTE");
         }
         if (comptes.existsByLogin(login)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "LOGIN_DEJA_PRIS");
+            throw new IllegalStateException("LOGIN_DEJA_PRIS");
         }
 
         Compte compte = new Compte();
@@ -79,7 +78,7 @@ public class CompteService {
         Compte compte = compte(id);
         boolean soiMeme = compte.getLogin().equals(loginConnecte);
         if (soiMeme && (!demande.actif() || demande.role() != RoleCompte.ADMINISTRATEUR)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "PROPRE_COMPTE");
+            throw new IllegalStateException("PROPRE_COMPTE");
         }
 
         String qui = "« " + compte.getLogin() + " »";
@@ -102,6 +101,6 @@ public class CompteService {
 
     private Compte compte(Long id) {
         return comptes.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compte introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Compte introuvable"));
     }
 }

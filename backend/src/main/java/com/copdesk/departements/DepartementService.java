@@ -1,6 +1,7 @@
 
 package com.copdesk.departements;
 
+import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.employes.Employe;
 import com.copdesk.employes.ChefDepartement;
 import com.copdesk.employes.ChefCommissariat;
@@ -8,10 +9,8 @@ import com.copdesk.employes.EmployeRepository;
 import com.copdesk.employes.Officier;
 import com.copdesk.commissariats.CommissariatRepository;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -43,36 +42,24 @@ public class DepartementService {
     // Consulter un département
     public Departement getDepartementById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Département introuvable"
-                ));
+                .orElseThrow(() -> new EntityNotFoundException("Département introuvable"));
     }
 
     // Ajouter un département dans le commissariat choisi par l'administrateur
     public Departement createDepartement(Departement departement, Long commissariatId) {
         if (departement == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Les informations du département sont obligatoires."
-            );
+            throw new IllegalArgumentException("Les informations du département sont obligatoires.");
         }
         verifierNom(departement.getNom());
         Departement nouveauDepartement = new Departement();
         nouveauDepartement.setNom(departement.getNom().trim());
         nouveauDepartement.setDescription(departement.getDescription());
         if (commissariatId == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Choisissez le commissariat du département."
-            );
+            throw new IllegalArgumentException("Choisissez le commissariat du département.");
         }
         nouveauDepartement.setCommissariat(
                 commissariatRepository.findById(commissariatId)
-                        .orElseThrow(() -> new ResponseStatusException(
-                                HttpStatus.BAD_REQUEST,
-                                "Commissariat introuvable."
-                        ))
+                        .orElseThrow(() -> new IllegalArgumentException("Commissariat introuvable."))
         );
         return repository.save(nouveauDepartement);
     }
@@ -82,10 +69,7 @@ public class DepartementService {
             Long id, Departement nouveauDepartement) {
 
         if (nouveauDepartement == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Les informations du département sont obligatoires."
-            );
+            throw new IllegalArgumentException("Les informations du département sont obligatoires.");
         }
         Departement departement = getDepartementById(id);
 
@@ -104,10 +88,7 @@ public class DepartementService {
             Long departementId,
             DesignationChefRequest request) {
         if (request == null || request.employeId() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "L'identifiant de l'employé est obligatoire."
-            );
+            throw new IllegalArgumentException("L'identifiant de l'employé est obligatoire.");
         }
 
         return designerChef(departementId, request.employeId());
@@ -117,33 +98,21 @@ public class DepartementService {
     public Departement designerChef(Long departementId, Long employeId) {
         Departement departement = getDepartementById(departementId);
         Employe employe = employeRepository.findById(employeId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Employé introuvable."
-                ));
+                .orElseThrow(() -> new EntityNotFoundException("Employé introuvable."));
 
         if (!(employe instanceof Officier) && !(employe instanceof ChefDepartement)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Seul un officier du département peut être désigné chef."
-            );
+            throw new IllegalArgumentException("Seul un officier du département peut être désigné chef.");
         }
         if (employe.getDepartement() == null
                 || !employe.getDepartement().getId().equals(departementId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Le chef doit appartenir au département sélectionné."
-            );
+            throw new IllegalArgumentException("Le chef doit appartenir au département sélectionné.");
         }
 
         repository.findByChefDepartement_Id(employe.getId())
                 .filter(autreDepartement ->
                         !autreDepartement.getId().equals(departementId))
                 .ifPresent(autreDepartement -> {
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            "Cet employé dirige déjà un autre département."
-                    );
+                    throw new IllegalStateException("Cet employé dirige déjà un autre département.");
                 });
 
         Long ancienChefId = departement.getChefDepartementId();
@@ -159,11 +128,8 @@ public class DepartementService {
             employeRepository.save(nouveauChef);
             return repository.saveAndFlush(departement);
         } catch (DataIntegrityViolationException exception) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cet employé dirige déjà un autre département.",
-                    exception
-            );
+            throw new IllegalStateException("Cet employé dirige déjà un autre département.",
+                    exception);
         }
     }
 
@@ -183,11 +149,8 @@ public class DepartementService {
             repository.delete(departement);
             repository.flush();
         } catch (DataIntegrityViolationException exception) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Impossible de supprimer ce département à cause de données liées.",
-                    exception
-            );
+            throw new IllegalStateException("Impossible de supprimer ce département à cause de données liées.",
+                    exception);
         }
     }
 
@@ -203,10 +166,7 @@ public class DepartementService {
     // Vérifier le nom
     private void verifierNom(String nom) {
         if (nom == null || nom.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Le nom du département est obligatoire"
-            );
+            throw new IllegalArgumentException("Le nom du département est obligatoire");
         }
     }
 }

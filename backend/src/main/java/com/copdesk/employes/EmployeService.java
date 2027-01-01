@@ -1,6 +1,7 @@
 
 package com.copdesk.employes;
 
+import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -8,10 +9,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import com.copdesk.departements.Departement;
 import com.copdesk.departements.DepartementRepository;
 import com.copdesk.departements.DepartementService;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Objects;
@@ -40,10 +39,7 @@ public class EmployeService {
 
     public Employe getEmployeById(Long id) {
         return employeRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Employé introuvable."
-                ));
+                .orElseThrow(() -> new EntityNotFoundException("Employé introuvable."));
     }
 
     @Transactional
@@ -51,10 +47,7 @@ public class EmployeService {
         verifierRequete(request, true);
 
         if (employeRepository.existsByMatricule(request.matricule().trim())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ce matricule existe déjà."
-            );
+            throw new IllegalStateException("Ce matricule existe déjà.");
         }
 
         Employe employe = creerEmployeSelonType(request.type());
@@ -80,18 +73,12 @@ public class EmployeService {
 
         if (employeRepository.existsByMatricule(request.matricule().trim())
                 && !employe.getMatricule().equals(request.matricule().trim())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ce matricule existe déjà."
-            );
+            throw new IllegalStateException("Ce matricule existe déjà.");
         }
 
         if (!employe.getClass().getSimpleName()
                 .equals(typeVersClasse(request.type()))) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Le type de l'employé ne peut pas être changé."
-            );
+            throw new IllegalArgumentException("Le type de l'employé ne peut pas être changé.");
         }
 
         boolean departementChange = !Objects.equals(
@@ -118,8 +105,7 @@ public class EmployeService {
             employeRepository.delete(employe);
             employeRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Cet employé a un compte ou un historique : désactivez son compte au lieu de le supprimer.", e);
+            throw new IllegalStateException("Cet employé a un compte ou un historique : désactivez son compte au lieu de le supprimer.", e);
         }
         audit.enregistrer(ActionAudit.EMPLOYE_SUPPRIME, "Employé " + matricule + " supprimé");
     }
@@ -148,24 +134,15 @@ public class EmployeService {
                 || request.grade().isBlank()
                 || request.type() == null
                 || request.type().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Le matricule, le nom, le prénom et le grade sont obligatoires."
-            );
+            throw new IllegalArgumentException("Le matricule, le nom, le prénom et le grade sont obligatoires.");
         }
         if (!Grades.existe(request.grade())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Grade inconnu : choisissez un grade de la liste."
-            );
+            throw new IllegalArgumentException("Grade inconnu : choisissez un grade de la liste.");
         }
         if (creation
                 && "CHEF_DEPARTEMENT".equals(request.type())
                 && request.departementId() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Un département est obligatoire pour créer un chef de département."
-            );
+            throw new IllegalArgumentException("Un département est obligatoire pour créer un chef de département.");
         }
         typeVersClasse(request.type());
     }
@@ -186,10 +163,7 @@ public class EmployeService {
             case "ADMINISTRATEUR" -> "Administrateur";
             case "CHEF_DEPARTEMENT" -> "ChefDepartement";
             case "CHEF_COMMISSARIAT" -> "ChefCommissariat";
-            default -> throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Type d'employé invalide."
-            );
+            default -> throw new IllegalArgumentException("Type d'employé invalide.");
         };
     }
 
@@ -218,10 +192,7 @@ public class EmployeService {
         } else {
             Departement departement = departementRepository
                     .findById(request.departementId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Département introuvable."
-                    ));
+                    .orElseThrow(() -> new EntityNotFoundException("Département introuvable."));
 
             departement.ajouterEmploye(employe);
         }

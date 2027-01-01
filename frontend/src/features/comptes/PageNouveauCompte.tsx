@@ -51,7 +51,7 @@ export function PageNouveauCompte() {
       navigate('/comptes', { state: { message: t('nouveauCompte.cree', { login: compte.login }) } });
     } catch (err) {
       const statut = err instanceof ErreurApi ? err.statut : 0;
-      setErreur(t(statut === 409 ? 'nouveauCompte.erreurs.doublon' : 'nouveauCompte.erreurs.serveur'));
+      setErreur(t(statut === 400 ? 'nouveauCompte.erreurs.doublon' : 'nouveauCompte.erreurs.serveur'));
     } finally {
       setEnvoi(false);
     }

@@ -2,9 +2,7 @@ package com.copdesk.departements;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Change le type d'un employé (officier / chef de département). Avec l'héritage JOINED,
@@ -26,8 +24,7 @@ public class Nomination {
                     join affaire a on a.id = ao.affaire_id
                     where ao.officier_id = :id and a.statut in ('OUVERTE', 'EN_ENQUETE')""", nouveauChefId);
             if (ouvertes > 0) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "Cet officier a encore des affaires ouvertes : confiez-les d'abord à un autre officier.");
+                throw new IllegalStateException("Cet officier a encore des affaires ouvertes : confiez-les d'abord à un autre officier.");
             }
             executer("delete from officiers where id = :id", nouveauChefId);
             executer("insert into chefs_departement (id) values (:id)", nouveauChefId);

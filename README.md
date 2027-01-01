@@ -59,6 +59,13 @@ Ouvrir http://localhost:3000 : la page doit afficher « Le serveur répond ».
 
 Sur Mac ou Linux : `cp .env.example .env` et `sh mvnw spring-boot:run`.
 
+## Tester l'API
+
+- **Swagger** : backend lancé, ouvrir http://localhost:8081/swagger-ui.html. Appeler d'abord `POST /api/auth/connexion` avec `{"login": "ADM-001", "motDePasse": "Copdesk2026"}` : les autres appels utilisent ensuite la session.
+- **Postman** : importer `postman/CopDesk.postman_collection.json`, puis « Run collection ». Les 45 requêtes se connectent avec chaque rôle et vérifient le code de réponse attendu.
+
+Les erreurs ont toutes la même forme : `{"status": 404, "detail": "Affaire introuvable."}` (404 introuvable, 400 règle non respectée ou donnée invalide, 401 non connecté, 403 interdit).
+
 ## Sauvegarde et restauration
 
 La base doit être lancée (`docker compose up -d`). Les sauvegardes vont dans le dossier `backups/`, ignoré par Git, et celles de plus de 7 jours sont supprimées.

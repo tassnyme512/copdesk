@@ -37,7 +37,7 @@ export interface NouveauCompte {
 /** GET /api/comptes/employes-sans-compte : les employés qui n'ont pas encore de compte. */
 export const listerEmployesSansCompte = () => api<EmployeSansCompte[]>('/comptes/employes-sans-compte');
 
-/** POST /api/comptes (tâche 1.9). Login déjà pris ou employé qui a déjà un compte : ErreurApi(409). */
+/** POST /api/comptes (tâche 1.9). Login déjà pris ou employé qui a déjà un compte : ErreurApi(400). */
 export const creerCompte = (compte: NouveauCompte) =>
   api<CompteResume>('/comptes', { method: 'POST', body: JSON.stringify(compte) });
 
@@ -46,7 +46,7 @@ export const lireCompte = (id: number) => api<CompteResume>(`/comptes/${id}`);
 
 /**
  * PUT /api/comptes/{id} (tâche 1.10) : rôle, langue et statut.
- * L'administrateur qui essaie de se désactiver ou de retirer son propre rôle reçoit ErreurApi(409).
+ * L'administrateur qui essaie de se désactiver ou de retirer son propre rôle reçoit ErreurApi(400).
  */
 export const modifierCompte = (id: number, modif: { role: RoleCompte; langue: 'fr' | 'ar'; actif: boolean }) =>
   api<CompteResume>(`/comptes/${id}`, { method: 'PUT', body: JSON.stringify(modif) });
