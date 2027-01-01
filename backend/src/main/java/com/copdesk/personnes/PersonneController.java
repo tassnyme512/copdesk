@@ -32,13 +32,15 @@ public class PersonneController {
         this.service = service;
     }
 
-    /** GET /api/personnes et GET /api/personnes?recherche=karim */
+    /** GET /api/personnes et GET /api/personnes?recherche=karim : lecture ouverte à tous les rôles (recherche). */
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public List<Personne> lister(@RequestParam(required = false) String recherche) {
         return service.rechercher(recherche);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Personne> trouver(@PathVariable Long id) {
         Optional<Personne> personne = service.trouver(id);
         if (personne.isEmpty()) {

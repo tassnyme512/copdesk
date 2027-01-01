@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { affairesDePersonne, lirePersonne } from '@/services/personnesService';
+import { useAuth } from '@/shared/auth';
 import { Ecran } from '@/shared/ui';
 import { useChargement } from '@/shared/useChargement';
 
@@ -11,6 +12,8 @@ export function PageFichePersonne() {
   const { t } = useTranslation();
   const { donnees, erreur } = useChargement(() => Promise.all([lirePersonne(id), affairesDePersonne(id)]), id);
   const [p, affaires] = donnees ?? [null, []];
+  const role = useAuth().utilisateur?.role;
+  const peutModifier = role === 'OFFICIER' || role === 'CHEF_DEPARTEMENT';
 
   return (
     <Ecran titre={p ? `${p.type === 'MORALE' ? '' : p.prenom} ${p.nom}` : t('app.personnes')} erreur={erreur}>
@@ -29,7 +32,9 @@ export function PageFichePersonne() {
                 </div>
               ))}
             </dl>
-            <Link className="bouton bouton--principal" to={`/personnes/${id}/modifier`}>{t('app.modifier')}</Link>
+            {peutModifier && (
+              <Link className="bouton bouton--principal" to={`/personnes/${id}/modifier`}>{t('app.modifier')}</Link>
+            )}
           </section>
           <section className="carte">
             <h2>{t('app.affairesLiees')}</h2>

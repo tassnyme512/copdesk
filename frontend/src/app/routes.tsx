@@ -60,9 +60,15 @@ export const routes = createBrowserRouter([
         children: [
           { path: '/personnes', element: <PagePersonnes /> },
           { path: '/personnes/nouveau', element: <PageFormulairePersonne /> },
-          { path: '/personnes/:id', element: <PageFichePersonne /> },
           { path: '/personnes/:id/modifier', element: <PageFormulairePersonne /> },
+        ],
+      },
+      {
+        // Recherche et fiche d'une personne en lecture : tous les rôles
+        element: <RouteRole roles={['OFFICIER', 'CHEF_DEPARTEMENT', 'CHEF_COMMISSARIAT', 'ADMINISTRATEUR']} />,
+        children: [
           { path: '/recherche', element: <PageRecherche /> },
+          { path: '/personnes/:id', element: <PageFichePersonne /> },
         ],
       },
       {
