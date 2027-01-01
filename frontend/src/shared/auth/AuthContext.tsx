@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import i18n from 'i18next';
-import { ErreurApi } from '@/services/api';
+import { ErreurApi, lireJeton, oublierJeton } from '@/services/api';
 import { lireUtilisateur, seConnecter, seDeconnecter } from '@/services/authService';
 import type { Utilisateur } from '@/services/authService';
 
@@ -18,22 +18,27 @@ const ContexteAuth = createContext<EtatAuth | null>(null);
 
 /**
  * Garde en mémoire la personne connectée, pour toute l'application (tâche 1.6).
- * Au chargement de la page, demande GET /api/auth/moi : si la session existe encore,
- * l'utilisateur reste connecté après un rechargement.
+ * Au chargement de la page, s'il y a un jeton, demande GET /api/auth/moi : si le jeton est encore valide,
+ * l'utilisateur reste connecté après un rechargement ; sinon le jeton est oublié.
  */
 export function FournisseurAuth({ children }: { children: ReactNode }) {
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(null);
-  const [chargement, setChargement] = useState(true);
+  // Sans jeton, pas besoin de demander au backend : personne n'est connecté
+  const [chargement, setChargement] = useState(() => lireJeton() !== null);
 
   useEffect(() => {
+    if (!lireJeton()) return;
     lireUtilisateur()
       .then(appliquer)
-      .catch(() => setUtilisateur(null))
+      .catch(() => {
+        oublierJeton(); // jeton expiré ou compte désactivé
+        setUtilisateur(null);
+      })
       .finally(() => setChargement(false));
   }, []);
 
-  // Tous les onglets partagent la même session. Si une autre personne s'est connectée (ou si la session
-  // est fermée) dans un autre onglet, celui-ci repart de zéro au lieu de garder l'ancien nom et l'ancien rôle.
+  // Tous les onglets partagent le même jeton. Si une autre personne s'est connectée (ou s'est déconnectée)
+  // dans un autre onglet, celui-ci repart de zéro au lieu de garder l'ancien nom et l'ancien rôle.
   const login = utilisateur?.login;
   useEffect(() => {
     if (!login) return;
@@ -44,11 +49,18 @@ export function FournisseurAuth({ children }: { children: ReactNode }) {
           if (u.login !== login) recommencer();
         })
         .catch((e) => {
-          if (e instanceof ErreurApi && e.statut === 401) recommencer();
+          if (e instanceof ErreurApi && e.statut === 401) {
+            oublierJeton();
+            recommencer();
+          }
         });
     };
     window.addEventListener('focus', verifier);
-    return () => window.removeEventListener('focus', verifier);
+    window.addEventListener('storage', verifier); // le jeton a changé dans un autre onglet
+    return () => {
+      window.removeEventListener('focus', verifier);
+      window.removeEventListener('storage', verifier);
+    };
   }, [login]);
 
   function appliquer(u: Utilisateur) {

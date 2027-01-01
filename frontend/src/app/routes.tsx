@@ -21,7 +21,6 @@ import { PageProcedure } from '@/features/affaires/PageProcedure';
 import { PageDemandesEnvoyees } from '@/features/cooperation/PageDemandesEnvoyees';
 import { PageDemandesRecues } from '@/features/cooperation/PageDemandesRecues';
 import { PageAccueil } from './PageAccueil';
-import { PageComposants } from './PageComposants';
 import { PagePersonnes } from '@/features/personnes/PagePersonnes';
 import { PageFichePersonne } from '@/features/personnes/PageFichePersonne';
 /**
@@ -36,7 +35,6 @@ export const routes = createBrowserRouter([
       { path: '/', element: <PageAccueil /> },
       { path: '/accueil', element: <PageAccueilRole /> },
       { path: '/statistiques', element: <PageAccueil /> },
-      { path: '/composants', element: <PageComposants /> },
       { path: '/profil', element: <PageProfil /> },
       { path: '/affaires', element: <PageAffaires /> },
       { path: '/affaires/:id', element: <PageDetailAffaire /> },
