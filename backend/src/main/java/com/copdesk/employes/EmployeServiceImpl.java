@@ -1,48 +1,42 @@
 
 package com.copdesk.employes;
 
+import lombok.RequiredArgsConstructor;
 import jakarta.persistence.EntityNotFoundException;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import com.copdesk.departements.Departement;
 import com.copdesk.departements.DepartementRepository;
-import com.copdesk.departements.DepartementService;
+import com.copdesk.departements.IDepartementService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
 @Service
-public class EmployeService {
+@RequiredArgsConstructor
+public class EmployeServiceImpl implements IEmployeService {
 
     private final EmployeRepository employeRepository;
     private final DepartementRepository departementRepository;
-    private final DepartementService departementService;
-    private final AuditService audit;
+    private final IDepartementService departementService;
+    private final IAuditService audit;
 
-    public EmployeService(
-            EmployeRepository employeRepository,
-            DepartementRepository departementRepository,
-            DepartementService departementService,
-            AuditService audit) {
-        this.audit = audit;
-        this.employeRepository = employeRepository;
-        this.departementRepository = departementRepository;
-        this.departementService = departementService;
-    }
-
+    @Override
     public List<Employe> getAllEmployes() {
         return employeRepository.findAll();
     }
 
+    @Override
     public Employe getEmployeById(Long id) {
         return employeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Employé introuvable."));
     }
 
     @Transactional
+    @Override
     public Employe ajouterEmploye(EmployeRequest request) {
         verifierRequete(request, true);
 
@@ -66,6 +60,7 @@ public class EmployeService {
     }
 
     @Transactional
+    @Override
     public Employe modifierEmploye(Long id, EmployeRequest request) {
         verifierRequete(request, false);
 
@@ -97,6 +92,7 @@ public class EmployeService {
     }
 
     @Transactional
+    @Override
     public void supprimerEmploye(Long id) {
         Employe employe = getEmployeById(id);
         retirerDesignationChef(employe);

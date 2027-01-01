@@ -12,9 +12,9 @@ import java.util.List;
 @PreAuthorize("hasRole('ADMINISTRATEUR')")
 public class EmployeController {
 
-    private final EmployeService employeService;
+    private final IEmployeService employeService;
 
-    public EmployeController(EmployeService employeService) {
+    public EmployeController(IEmployeService employeService) {
         this.employeService = employeService;
     }
 

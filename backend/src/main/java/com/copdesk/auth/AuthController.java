@@ -1,8 +1,7 @@
 package com.copdesk.auth;
 
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
-import com.copdesk.comptes.CompteRepository;
+import com.copdesk.audit.IAuditService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -35,15 +34,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthenticationManager authentification;
-    private final CompteRepository comptes;
-    private final AuditService audit;
-    private final TentativesService tentatives;
+    private final IAuthService service;
+    private final IAuditService audit;
+    private final ITentativesService tentatives;
     private final SecurityContextRepository sessions = new HttpSessionSecurityContextRepository();
 
-    public AuthController(AuthenticationManager authentification, CompteRepository comptes, AuditService audit,
-            TentativesService tentatives) {
+    public AuthController(AuthenticationManager authentification, IAuthService service, IAuditService audit,
+            ITentativesService tentatives) {
         this.authentification = authentification;
-        this.comptes = comptes;
+        this.service = service;
         this.audit = audit;
         this.tentatives = tentatives;
     }
@@ -90,8 +89,7 @@ public class AuthController {
         tentatives.succes(resultat.getName());
         audit.enregistrer(ActionAudit.CONNEXION, "Connexion réussie");
 
-        return comptes.findByLogin(resultat.getName())
-                .map(UtilisateurConnecte::depuis)
+        return service.utilisateur(resultat.getName())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }

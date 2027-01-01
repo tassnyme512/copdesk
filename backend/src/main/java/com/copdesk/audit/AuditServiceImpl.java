@@ -1,9 +1,13 @@
 package com.copdesk.audit;
 
+import lombok.RequiredArgsConstructor;
 import com.copdesk.comptes.Compte;
 import com.copdesk.comptes.CompteRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,18 +28,15 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * d'audit est annulée avec elle.
  */
 @Service
-public class AuditService {
+@RequiredArgsConstructor
+public class AuditServiceImpl implements IAuditService {
 
     private final AuditLogRepository journal;
     private final CompteRepository comptes;
 
-    public AuditService(AuditLogRepository journal, CompteRepository comptes) {
-        this.journal = journal;
-        this.comptes = comptes;
-    }
-
     /** Enregistre l'action faite par la personne connectée. */
     @Transactional
+    @Override
     public void enregistrer(String action, String details) {
         AuditLog ligne = new AuditLog();
         ligne.setAction(action);
@@ -65,4 +66,16 @@ public class AuditService {
         }
         return null;
     }
+
+    private static final int TAILLE_MAX = 200;
+
+    /** Une page du journal, les actions les plus récentes en premier. */
+    @Transactional(readOnly = true)
+    @Override
+    public PageAudit journal(int page, int taille) {
+        int tailleSure = Math.min(Math.max(taille, 1), TAILLE_MAX);
+        Page<AuditLog> resultat = journal.findAllByOrderByDateActionDescIdDesc(PageRequest.of(Math.max(page, 0), tailleSure));
+        return new PageAudit(resultat.getContent().stream().map(AuditLigne::depuis).toList(), resultat.getTotalElements());
+    }
+
 }

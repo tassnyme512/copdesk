@@ -28,11 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasRole('CHEF_COMMISSARIAT')")
 public class CooperationController {
 
-    private final CooperationService service;
+    private final ICooperationService service;
 
     private final Acces acces;
 
-    public CooperationController(CooperationService service, Acces acces) {
+    public CooperationController(ICooperationService service, Acces acces) {
         this.acces = acces;
         this.service = service;
     }

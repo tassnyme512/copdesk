@@ -1,8 +1,7 @@
 package com.copdesk.auth;
 
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
-import com.copdesk.comptes.CompteRepository;
+import com.copdesk.audit.IAuditService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
@@ -23,19 +22,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class SessionController {
 
-    private final CompteRepository comptes;
-    private final AuditService audit;
+    private final IAuthService service;
+    private final IAuditService audit;
 
-    public SessionController(CompteRepository comptes, AuditService audit) {
-        this.comptes = comptes;
+    public SessionController(IAuthService service, IAuditService audit) {
+        this.service = service;
         this.audit = audit;
     }
 
     /** GET /api/auth/moi : le nom et le rôle de la personne connectée. */
     @GetMapping("/moi")
     public ResponseEntity<UtilisateurConnecte> moi(Authentication connexion) {
-        return comptes.findByLogin(connexion.getName())
-                .map(UtilisateurConnecte::depuis)
+        return service.utilisateur(connexion.getName())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }

@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/affaires/{affaireId}/procedures")
 public class ProcedureController {
 
-    private final ProcedureService service;
+    private final IProcedureService service;
 
-    public ProcedureController(ProcedureService service) {
+    public ProcedureController(IProcedureService service) {
         this.service = service;
     }
 

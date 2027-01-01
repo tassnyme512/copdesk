@@ -268,12 +268,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/audit?page=0&taille=20",
+              "raw": "{{baseUrl}}/audits?page=0&taille=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "audit"
+                "audits"
               ],
               "query": [
                 {
@@ -596,13 +596,40 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/commissariat/tous",
+              "raw": "{{baseUrl}}/commissariats",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "commissariat",
-                "tous"
+                "commissariats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mon commissariat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/commissariats/moi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "commissariats",
+                "moi"
               ]
             }
           },

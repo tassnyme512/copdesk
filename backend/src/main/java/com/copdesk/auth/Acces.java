@@ -6,11 +6,11 @@ import com.copdesk.commissariats.CommissariatRepository;
 import com.copdesk.comptes.Compte;
 import com.copdesk.comptes.CompteRepository;
 import com.copdesk.employes.Grades;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Qui est connecté, et quel est son périmètre. Le serveur ne fait jamais confiance au navigateur pour cela. */
-@Service
+@Component
 public class Acces {
 
     private final CompteRepository comptes;

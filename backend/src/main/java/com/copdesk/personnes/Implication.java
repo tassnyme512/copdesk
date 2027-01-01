@@ -2,6 +2,8 @@ package com.copdesk.personnes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -23,8 +25,9 @@ public class Implication {
     @Column(name = "personne_id", nullable = false)
     private Long personneId;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String role;
+    private TypePersonne role;
 
     @Column(name = "date_implication", nullable = false)
     private LocalDate dateImplication;
@@ -35,7 +38,7 @@ public class Implication {
     protected Implication() {
     }
 
-    public Implication(Long affaireId, Long personneId, String role, String remarque) {
+    public Implication(Long affaireId, Long personneId, TypePersonne role, String remarque) {
         this.affaireId = affaireId;
         this.personneId = personneId;
         this.role = role;
@@ -46,5 +49,5 @@ public class Implication {
     public Long getId() { return id; }
     public Long getAffaireId() { return affaireId; }
     public Long getPersonneId() { return personneId; }
-    public String getRole() { return role; }
+    public TypePersonne getRole() { return role; }
 }

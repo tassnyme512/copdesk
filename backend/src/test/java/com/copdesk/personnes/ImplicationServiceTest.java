@@ -1,5 +1,7 @@
 package com.copdesk.personnes;
 
+import com.copdesk.audit.IAuditService;
+import com.copdesk.affaires.IAffaireService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,13 +17,13 @@ class ImplicationServiceTest {
 
     private ImplicationRepository implications;
     private PersonneRepository personnes;
-    private ImplicationService service;
+    private IImplicationService service;
 
     @BeforeEach
     void setUp() {
         implications = mock(ImplicationRepository.class);
         personnes = mock(PersonneRepository.class);
-        service = new ImplicationService(implications, personnes);
+        service = new ImplicationServiceImpl(implications, personnes, mock(IAffaireService.class), mock(IAuditService.class));
     }
 
     @Test
@@ -32,7 +34,7 @@ class ImplicationServiceTest {
 
         Implication lien = service.lier(10L, 1L, "SUSPECT", "  ");
 
-        assertThat(lien.getRole()).isEqualTo("SUSPECT");
+        assertThat(lien.getRole()).isEqualTo(TypePersonne.SUSPECT);
         assertThat(lien.getAffaireId()).isEqualTo(10L);
         assertThat(lien.getPersonneId()).isEqualTo(1L);
     }

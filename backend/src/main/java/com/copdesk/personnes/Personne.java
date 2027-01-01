@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -33,8 +35,9 @@ public class Personne {
     @Column(length = 255)
     private String adresse;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "type_identite", nullable = false, length = 10)
-    private String type = "PHYSIQUE";
+    private TypeIdentite type = TypeIdentite.PHYSIQUE;
 
     @Column(name = "date_naissance")
     private LocalDate dateNaissance;
@@ -101,14 +104,14 @@ public class Personne {
     }
 
     public void completer(String type, LocalDate dateNaissance, String nationalite, String email, String observations) {
-        this.type = "MORALE".equals(type) ? "MORALE" : "PHYSIQUE";
+        this.type = "MORALE".equals(type) ? TypeIdentite.MORALE : TypeIdentite.PHYSIQUE;
         this.dateNaissance = dateNaissance;
         this.nationalite = nationalite;
         this.email = email;
         this.observations = observations;
     }
 
-    public String getType() { return type; }
+    public TypeIdentite getType() { return type; }
     public LocalDate getDateNaissance() { return dateNaissance; }
     public String getNationalite() { return nationalite; }
     public String getEmail() { return email; }

@@ -13,6 +13,14 @@ public interface AffaireRepository extends JpaRepository<Affaire, Long>, JpaSpec
      * Les références écrites autrement (« PV-SFX-2026-001 ») ne comptent pas.
      * SQL natif (MySQL) : JPQL ne connaît pas les expressions régulières (REGEXP).
      */
+    /** Statistiques : nombre d'affaires par statut (requête JPQL avec GROUP BY). */
+    @Query("select a.statut, count(a) from Affaire a group by a.statut order by a.statut")
+    List<Object[]> compterParStatut();
+
+    /** Statistiques : nombre d'affaires par département, « — » pour une affaire sans département. */
+    @Query("select coalesce(d.nom, '—'), count(a) from Affaire a left join a.departement d group by d.nom order by d.nom")
+    List<Object[]> compterParDepartement();
+
     @Query(value = """
             SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(reference, '-', -1) AS UNSIGNED)), 0)
             FROM affaire

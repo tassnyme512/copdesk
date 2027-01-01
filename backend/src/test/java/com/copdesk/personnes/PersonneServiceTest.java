@@ -1,5 +1,7 @@
 package com.copdesk.personnes;
 
+import com.copdesk.audit.IAuditService;
+import com.copdesk.auth.Acces;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -15,12 +17,12 @@ import org.mockito.ArgumentCaptor;
 class PersonneServiceTest {
 
     private PersonneRepository repository;
-    private PersonneService service;
+    private IPersonneService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(PersonneRepository.class);
-        service = new PersonneService(repository);
+        service = new PersonneServiceImpl(repository, mock(Acces.class), mock(IAuditService.class));
     }
 
     @Test

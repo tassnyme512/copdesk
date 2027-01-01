@@ -1,9 +1,10 @@
 package com.copdesk.affaires;
 
+import lombok.RequiredArgsConstructor;
 import com.copdesk.affaires.dto.NouvelleProcedure;
 import com.copdesk.affaires.dto.ProcedureResume;
 import com.copdesk.audit.ActionAudit;
-import com.copdesk.audit.AuditService;
+import com.copdesk.audit.IAuditService;
 import com.copdesk.auth.Acces;
 import com.copdesk.comptes.Compte;
 import com.copdesk.personnes.ImplicationRepository;
@@ -15,32 +16,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class ProcedureService {
+@RequiredArgsConstructor
+public class ProcedureServiceImpl implements IProcedureService {
 
     private final ProcedureRepository repository;
     private final PersonneRepository personnes;
     private final ImplicationRepository implications;
-    private final AffaireService affaires;
+    private final IAffaireService affaires;
     private final Acces acces;
-    private final AuditService audit;
-
-    public ProcedureService(
-            ProcedureRepository repository,
-            PersonneRepository personnes,
-            ImplicationRepository implications,
-            AffaireService affaires,
-            Acces acces,
-            AuditService audit) {
-        this.repository = repository;
-        this.personnes = personnes;
-        this.implications = implications;
-        this.affaires = affaires;
-        this.acces = acces;
-        this.audit = audit;
-    }
+    private final IAuditService audit;
 
     /** Ajoute une procédure à une affaire confiée à l'officier connecté. */
     @Transactional
+    @Override
     public ProcedureResume enregistrer(Long affaireId, NouvelleProcedure demande, String login) {
         Compte compte = acces.compte(login);
         Affaire affaire = affaires.trouverPourLOfficier(affaireId, compte);
@@ -67,6 +55,7 @@ public class ProcedureService {
 
     /** Toutes les procédures d'une affaire, de la plus ancienne à la plus récente. */
     @Transactional(readOnly = true)
+    @Override
     public List<ProcedureResume> historique(Long affaireId, String login) {
         Affaire affaire = affaires.trouver(affaireId, acces.compte(login));
         return repository.findByAffaireIdOrderByDateProcedureAscIdAsc(affaire.getId()).stream()

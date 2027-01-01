@@ -56,12 +56,13 @@ Les dossiers métier suivent le même modèle. Exemple avec `affaires/` :
 | Fichier | Rôle | Question à laquelle il répond |
 |---|---|---|
 | `AffaireController.java` | Les routes de l'API | Quelle adresse appelle-t-on ? |
-| `AffaireService.java` | La logique métier | A-t-on le droit, et que se passe-t-il ? |
+| `IAffaireService.java` | Le contrat du service : la liste de ses méthodes | Que sait faire le service ? |
+| `AffaireServiceImpl.java` | La logique métier (`@Service`, `@RequiredArgsConstructor`) | A-t-on le droit, et que se passe-t-il ? |
 | `AffaireRepository.java` | L'accès à la base | Comment lire et enregistrer ? |
 | `Affaire.java` | L'entité : une classe = une table | Quelles données garde-t-on ? |
 | `dto/` | Les données reçues et renvoyées | Qu'est-ce qui entre et sort ? |
 
-L'ordre est toujours le même : **Controller → Service → Repository → base**. Un Controller n'appelle jamais un Repository directement.
+L'ordre est toujours le même : **Controller → Service → Repository → base**. Un Controller dépend de l'interface du service (`IAffaireService`), jamais d'un Repository. Les erreurs du service (`EntityNotFoundException`, `IllegalStateException`) sont traduites en 404 et 400 par `common/GestionErreurs.java`.
 
 ### Où va chaque classe du diagramme
 
@@ -80,7 +81,7 @@ Diagramme de référence : [version 7](diagramme_classes_v7.png).
 
 `auth/` (F1) et `statistiques/` (F6) n'ont pas de table à eux : ils utilisent celles des autres dossiers.
 
-Les méthodes du diagramme deviennent des méthodes de Service. Par exemple, `ChefDepartement.affecterAffaire()` devient `AffaireService.affecter()`, réservée au rôle `CHEF_DEPARTEMENT`.
+Les méthodes du diagramme deviennent des méthodes de Service. Par exemple, `ChefDepartement.affecterAffaire()` devient `IAffaireService.affecter()`, réservée au rôle `CHEF_DEPARTEMENT`.
 
 ## Frontend
 
@@ -119,7 +120,7 @@ sequenceDiagram
     actor C as Chef de département
     participant F as React
     participant K as AffaireController
-    participant S as AffaireService
+    participant S as AffaireServiceImpl
     participant D as MySQL
     C->>F: Choisit un officier et valide
     F->>K: PUT /api/affaires/12/officiers/5
@@ -180,7 +181,7 @@ Chaque action qui modifie des données est inscrite dans `audit_log`. Dans un Se
 audit.enregistrer(ActionAudit.AFFAIRE_CREEE, "Affaire " + affaire.getReference() + " créée");
 ```
 
-- `audit` est un `AuditService` (dossier `audit/`), reçu par le constructeur comme les Repository.
+- `audit` est un `IAuditService` (dossier `audit/`), reçu par le constructeur (`@RequiredArgsConstructor`) comme les Repository.
 - L'auteur (la personne connectée), la date et l'adresse IP sont ajoutés tout seuls.
 - Le code de l'action se range dans `audit/ActionAudit.java` : en MAJUSCULES, au passé (`AFFAIRE_CREEE`, `DEMANDE_ACCEPTEE`). Ajoute les tiens dans la partie de ton lot.
 - Les détails sont une phrase lisible par l'administrateur. Jamais de mot de passe.

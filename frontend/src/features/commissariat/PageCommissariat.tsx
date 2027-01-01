@@ -12,7 +12,7 @@ interface Fiche {
 
 export function PageCommissariat() {
   const { t } = useTranslation();
-  const { donnees, erreur, agir } = useChargement(() => api<Fiche>('/commissariat'));
+  const { donnees, erreur, agir } = useChargement(() => api<Fiche>('/commissariats/moi'));
   if (!donnees) return <Ecran titre={t('menu.commissariat')} erreur={erreur}>{null}</Ecran>;
   return <Formulaire initial={donnees} erreur={erreur} agir={agir} />;
 }
@@ -31,7 +31,7 @@ function Formulaire({ initial, erreur, agir }: {
         className="carte"
         onSubmit={(e) => {
           e.preventDefault();
-          void agir(() => api<Fiche>('/commissariat', { method: 'PUT', body: JSON.stringify(f) }));
+          void agir(() => api<Fiche>('/commissariats/moi', { method: 'PUT', body: JSON.stringify(f) }));
         }}
       >
         <div className="grille">

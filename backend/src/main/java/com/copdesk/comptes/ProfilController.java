@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/profil")
 public class ProfilController {
 
-    private final ProfilService service;
+    private final IProfilService service;
 
-    public ProfilController(ProfilService service) {
+    public ProfilController(IProfilService service) {
         this.service = service;
     }
 

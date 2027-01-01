@@ -12,6 +12,7 @@ public interface CommissariatRepository extends JpaRepository<Commissariat, Long
 
     Optional<Commissariat> findFirstByOrderByIdAsc();
 
-    @Query(value = "select id from commissariat where chef_id = :employeId", nativeQuery = true)
+    /** Le commissariat que dirige cet employé (JPQL : c.chef est l'association « dirige »). */
+    @Query("select c.id from Commissariat c where c.chef.id = :employeId")
     Optional<Long> idDirigePar(@Param("employeId") Long employeId);
 }
