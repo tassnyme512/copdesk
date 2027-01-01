@@ -17,7 +17,7 @@ if ($reponse -ne 'OUI') { Write-Host 'Restauration annulée.'; exit 0 }
 
 docker compose cp $Fichier db:/tmp/restauration.sql
 if ($LASTEXITCODE -ne 0) { throw 'Impossible de copier le fichier dans le conteneur. La base est-elle lancée ?' }
-docker compose exec -T db psql -U $config.POSTGRES_USER -d $config.POSTGRES_DB -v ON_ERROR_STOP=1 -q -f /tmp/restauration.sql
+docker compose exec -T -e MYSQL_PWD=$($config.DB_PASSWORD) db sh -c "mysql -u $($config.DB_USER) $($config.DB_NAME) < /tmp/restauration.sql"
 $code = $LASTEXITCODE
 docker compose exec -T db rm -f /tmp/restauration.sql | Out-Null
 if ($code -ne 0) { throw 'La restauration a échoué.' }

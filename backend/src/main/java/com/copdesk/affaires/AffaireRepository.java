@@ -11,11 +11,12 @@ public interface AffaireRepository extends JpaRepository<Affaire, Long>, JpaSpec
     /**
      * Le plus grand numéro déjà donné dans l'année : 12 si la dernière affaire est « PV-2026-012 », 0 s'il n'y en a pas.
      * Les références écrites autrement (« PV-SFX-2026-001 ») ne comptent pas.
+     * SQL natif (MySQL) : JPQL ne connaît pas les expressions régulières (REGEXP).
      */
     @Query(value = """
-            SELECT COALESCE(MAX(CAST(split_part(reference, '-', 3) AS INTEGER)), 0)
+            SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(reference, '-', -1) AS UNSIGNED)), 0)
             FROM affaire
-            WHERE reference ~ ('^PV-' || :annee || '-[0-9]{1,6}$')
+            WHERE reference REGEXP CONCAT('^PV-', :annee, '-[0-9]{1,6}$')
             """, nativeQuery = true)
     int dernierNumero(@Param("annee") String annee);
 }

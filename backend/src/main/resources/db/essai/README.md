@@ -7,5 +7,5 @@ mot de passe `Copdesk2026`). Ils ne servent qu'en développement et en soutenanc
 - En production (`--spring.profiles.active=production`), il lit seulement `db/migration` :
   la base ne contient aucune donnée d'essai.
 
-Les numéros (V7, V8, V9, V12) sont gardés : les bases déjà créées ne voient aucun changement.
+Le fichier porte le numéro V2 : il passe juste après le schéma (V1).
 Une nouvelle donnée d’essai va ici, avec le prochain numéro libre des deux dossiers réunis.

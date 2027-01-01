@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $racine = Split-Path -Parent $PSScriptRoot
 Set-Location $racine
 
-# Lit l'utilisateur et le nom de la base dans .env
+# Lit l'utilisateur, le mot de passe et le nom de la base dans .env
 $config = @{}
 foreach ($ligne in Get-Content (Join-Path $racine '.env')) {
     if ($ligne -match '^\s*([A-Z_]+)\s*=\s*(.*)$') { $config[$Matches[1]] = $Matches[2].Trim() }
@@ -17,8 +17,8 @@ $nom = 'copdesk_{0}.sql' -f (Get-Date -Format 'yyyy-MM-dd_HHmm')
 $fichier = Join-Path $dossier $nom
 
 # Le fichier est créé dans le conteneur puis copié, pour garder l'encodage intact
-docker compose exec -T db pg_dump -U $config.POSTGRES_USER -d $config.POSTGRES_DB --clean --if-exists --no-owner -f /tmp/sauvegarde.sql
-if ($LASTEXITCODE -ne 0) { throw 'pg_dump a échoué. La base est-elle lancée (docker compose up -d) ?' }
+docker compose exec -T -e MYSQL_PWD=$($config.DB_PASSWORD) db mysqldump -u $config.DB_USER --single-transaction --no-tablespaces --result-file=/tmp/sauvegarde.sql $config.DB_NAME
+if ($LASTEXITCODE -ne 0) { throw 'mysqldump a échoué. La base est-elle lancée (docker compose up -d) ?' }
 docker compose cp db:/tmp/sauvegarde.sql $fichier
 if ($LASTEXITCODE -ne 0) { throw 'Impossible de copier la sauvegarde hors du conteneur.' }
 docker compose exec -T db rm -f /tmp/sauvegarde.sql | Out-Null
