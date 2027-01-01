@@ -59,6 +59,30 @@ Ouvrir http://localhost:3000 : la page doit afficher « Le serveur répond ».
 
 Sur Mac ou Linux : `cp .env.example .env` et `sh mvnw spring-boot:run`.
 
+## Sauvegarde et restauration
+
+La base doit être lancée (`docker compose up -d`). Les sauvegardes vont dans le dossier `backups/`, ignoré par Git, et celles de plus de 7 jours sont supprimées.
+
+**Sauvegarder**, à la racine :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sauvegarde.ps1
+```
+
+**Restaurer** : arrêter le backend, puis indiquer le fichier voulu. Le script demande de taper `OUI`, car toutes les données actuelles sont remplacées.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\restauration.ps1 backups\copdesk_2027-01-01_2000.sql
+```
+
+**Sauvegarde quotidienne automatique** (chaque jour à 20 h ; Docker Desktop doit être ouvert) : dans un terminal, en remplaçant le chemin par celui du dépôt :
+
+```powershell
+schtasks /Create /SC DAILY /ST 20:00 /TN "CopDesk sauvegarde" /TR "powershell -ExecutionPolicy Bypass -File C:\chemin\vers\copdesk\scripts\sauvegarde.ps1"
+```
+
+Sur Mac ou Linux : `sh scripts/sauvegarde.sh`, `sh scripts/restauration.sh backups/<fichier>.sql`, et pour la sauvegarde quotidienne, la ligne `0 20 * * * sh /chemin/vers/copdesk/scripts/sauvegarde.sh` dans `crontab -e`.
+
 ## Rôles
 
 | Rôle | Ce qu'il fait |

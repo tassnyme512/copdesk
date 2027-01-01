@@ -25,6 +25,7 @@ backend/.gradle/
 hs_err_pid*
 
 # Sauvegardes PostgreSQL
+backups/
 *.dump
 *.backup
 
