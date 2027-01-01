@@ -54,24 +54,25 @@ class AffaireServiceTest {
                 mock(DemandeCooperationRepository.class), mock(CommissariatRepository.class));
     }
 
+    // La liste est triée par la base (Perimetre) ; ici on vérifie la même règle sur une affaire ouverte seule.
     @Test
     void unOfficierVoitSeulementLesAffairesQuiLuiSontConfiees() {
         Employe officier = connecter(new Officier(), 4L, 10L);
-        Affaire confiee = affaire(2L, 10L);
-        confiee.getOfficiers().add(officier);
-        List<Affaire> toutes = List.of(affaire(1L, 10L), confiee);
-        when(repository.findAllByOrderByDateCreationDescIdDesc()).thenReturn(toutes);
+        affaire(1L, 10L);
+        affaire(2L, 10L).getOfficiers().add(officier);
 
-        assertThat(service.lister(LOGIN)).extracting(AffaireResume::id).containsExactly(2L);
+        assertThat(service.consulter(2L, LOGIN).id()).isEqualTo(2L);
+        assertThatThrownBy(() -> service.consulter(1L, LOGIN)).hasMessageContaining("403");
     }
 
     @Test
     void unChefVoitLesAffairesDeSonDepartement() {
         connecter(new ChefDepartement(), 3L, 10L);
-        List<Affaire> toutes = List.of(affaire(1L, 10L), affaire(2L, 10L), affaire(3L, 20L));
-        when(repository.findAllByOrderByDateCreationDescIdDesc()).thenReturn(toutes);
+        affaire(1L, 10L);
+        affaire(3L, 20L);
 
-        assertThat(service.lister(LOGIN)).extracting(AffaireResume::id).containsExactly(1L, 2L);
+        assertThat(service.consulter(1L, LOGIN).id()).isEqualTo(1L);
+        assertThatThrownBy(() -> service.consulter(3L, LOGIN)).hasMessageContaining("403");
     }
 
     @Test

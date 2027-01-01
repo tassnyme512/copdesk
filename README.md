@@ -83,6 +83,17 @@ schtasks /Create /SC DAILY /ST 20:00 /TN "CopDesk sauvegarde" /TR "powershell -E
 
 Sur Mac ou Linux : `sh scripts/sauvegarde.sh`, `sh scripts/restauration.sh backups/<fichier>.sql`, et pour la sauvegarde quotidienne, la ligne `0 20 * * * sh /chemin/vers/copdesk/scripts/sauvegarde.sh` dans `crontab -e`.
 
+## Mise en production
+
+Les comptes et affaires de démonstration (`backend/src/main/resources/db/essai`) ne sont chargés qu'en développement. En production, lancer le backend avec le profil `production` : la base ne reçoit que les tables.
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=production"
+```
+
+La base démarre alors sans aucun compte : créer le premier administrateur avec `scripts/premier-administrateur.sql` (le mode d'emploi est en tête du fichier), puis changer son mot de passe dans « Mon profil ».
+
 ## Rôles
 
 | Rôle | Ce qu'il fait |

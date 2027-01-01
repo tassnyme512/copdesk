@@ -19,6 +19,35 @@ export interface Affaire extends AffaireBase {
 
 export const listerAffaires = () => api<Affaire[]>('/affaires');
 
+/** Mêmes champs que PageAffaires.java : une page calculée par la base. */
+export interface PageAffaires {
+  affaires: Affaire[];
+  /** Nombre d'affaires qui correspondent aux filtres, toutes pages confondues. */
+  total: number;
+  page: number;
+  taille: number;
+  /** Affaires visibles par statut, plus « TOUS », sans les filtres. */
+  compteurs: Record<StatutAffaire | 'TOUS', number>;
+  /** Départements présents dans les affaires visibles. */
+  departements: string[];
+}
+
+export interface FiltresAffaires {
+  page: number;
+  taille: number;
+  recherche: string;
+  statut: StatutAffaire | '';
+  departement: string;
+}
+
+export const pageAffaires = (f: FiltresAffaires) => {
+  const parametres = new URLSearchParams({ page: String(f.page), taille: String(f.taille) });
+  if (f.recherche.trim()) parametres.set('recherche', f.recherche.trim());
+  if (f.statut) parametres.set('statut', f.statut);
+  if (f.departement) parametres.set('departement', f.departement);
+  return api<PageAffaires>(`/affaires/page?${parametres}`);
+};
+
 /** Mêmes champs que OfficierResume.java. */
 export interface OfficierAffaire {
   id: number;

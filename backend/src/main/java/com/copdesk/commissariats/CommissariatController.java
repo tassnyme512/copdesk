@@ -7,6 +7,8 @@ import com.copdesk.comptes.RoleCompte;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.List;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,17 @@ public class CommissariatController {
     @Transactional(readOnly = true)
     public Fiche lire(Authentication connexion) {
         return Fiche.depuis(leSien(connexion.getName()));
+    }
+
+    /** Tous les commissariats, pour choisir celui d'un nouveau département. */
+    @GetMapping("/tous")
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
+    public List<Choix> tous() {
+        return repository.findAll(Sort.by("nom")).stream().map(c -> new Choix(c.getId(), c.getNom())).toList();
+    }
+
+    public record Choix(Long id, String nom) {
     }
 
     @PutMapping

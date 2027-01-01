@@ -2,13 +2,11 @@ package com.copdesk.affaires;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface AffaireRepository extends JpaRepository<Affaire, Long> {
-
-    /** Toutes les affaires, les plus récentes en premier. Spring écrit la requête d'après le nom. */
-    List<Affaire> findAllByOrderByDateCreationDescIdDesc();
+public interface AffaireRepository extends JpaRepository<Affaire, Long>, JpaSpecificationExecutor<Affaire> {
 
     /**
      * Le plus grand numéro déjà donné dans l'année : 12 si la dernière affaire est « PV-2026-012 », 0 s'il n'y en a pas.
