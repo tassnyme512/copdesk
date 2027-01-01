@@ -34,7 +34,7 @@ Règle principale : une fonctionnalité = un dossier. Le détail est dans [docs/
 copy .env.example .env
 ```
 
-> **Passage de PostgreSQL à MySQL (janvier 2027)** : si votre `.env` contient encore `POSTGRES_…`, recopiez `.env.example` (nouveaux noms `DB_…`), puis `docker compose down -v` et `docker compose up -d`.
+> **Passage à MySQL et à JWT (janvier 2027)** : si votre `.env` contient encore `POSTGRES_…` ou n'a pas `JWT_SECRET`, recopiez `.env.example` et changez les valeurs, puis `docker compose down -v` et `docker compose up -d`.
 
 **1. Base de données**, à la racine :
 
@@ -57,14 +57,14 @@ npm install
 npm run dev
 ```
 
-Ouvrir http://localhost:3000 : la page doit afficher « Le serveur répond ».
+Ouvrir http://localhost:3000 et se connecter avec un compte d'essai : `ADM-001`, `CC-001`, `CD-001` ou `OFF-001`, mot de passe `Copdesk2026`.
 
 Sur Mac ou Linux : `cp .env.example .env` et `sh mvnw spring-boot:run`.
 
 ## Tester l'API
 
-- **Swagger** : backend lancé, ouvrir http://localhost:8081/swagger-ui.html. Appeler d'abord `POST /api/auth/connexion` avec `{"login": "ADM-001", "motDePasse": "Copdesk2026"}` : les autres appels utilisent ensuite la session.
-- **Postman** : importer `postman/CopDesk.postman_collection.json`, puis « Run collection ». Les 45 requêtes se connectent avec chaque rôle et vérifient le code de réponse attendu.
+- **Swagger** : backend lancé, ouvrir http://localhost:8081/swagger-ui.html. Appeler d'abord `POST /api/auth/connexion` avec `{"login": "ADM-001", "motDePasse": "Copdesk2026"}`, copier le `jeton` de la réponse, cliquer sur **Authorize** et le coller : les autres appels l'envoient ensuite.
+- **Postman** : importer `postman/CopDesk.postman_collection.json`, puis « Run collection ». Les requêtes se connectent avec chaque rôle (le jeton est gardé tout seul) et vérifient le code de réponse attendu.
 
 Les erreurs ont toutes la même forme : `{"status": 404, "detail": "Affaire introuvable."}` (404 introuvable, 400 règle non respectée ou donnée invalide, 401 non connecté, 403 interdit).
 
@@ -136,4 +136,6 @@ La base démarre alors sans aucun compte : créer le premier administrateur avec
 
 ## Sécurité
 
-Ne jamais envoyer de mot de passe, de clé ou de donnée réelle sur GitHub. Les réglages personnels, comme le mot de passe MySQL, vont dans un fichier `.env` ou `application-local.properties`, tous deux ignorés par Git.
+Connexion par **jeton JWT** (cours, séance 9) : `POST /api/auth/connexion` renvoie un jeton signé (valable 8 h) que le frontend envoie dans l'en-tête `Authorization: Bearer <jeton>`. Le serveur ne garde pas de session (STATELESS). À chaque requête, le compte est relu : un compte désactivé ou un rôle modifié s'applique tout de suite. Mots de passe hachés avec BCrypt ; compte bloqué après 3 mauvais mots de passe.
+
+Ne jamais envoyer de mot de passe, de clé ou de donnée réelle sur GitHub. Les réglages personnels, comme le mot de passe MySQL et la clé `JWT_SECRET`, vont dans le fichier `.env`, ignoré par Git.

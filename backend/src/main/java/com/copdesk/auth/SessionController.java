@@ -2,12 +2,9 @@ package com.copdesk.auth;
 
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.IAuditService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,12 +35,13 @@ public class SessionController {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
 
-    /** POST /api/auth/deconnexion : ferme la session. */
+    /**
+     * POST /api/auth/deconnexion : note la déconnexion dans le journal.
+     * Le serveur ne garde pas de session : c'est le frontend qui oublie le jeton.
+     */
     @PostMapping("/deconnexion")
-    public ResponseEntity<Void> deconnexion(
-            HttpServletRequest requete, HttpServletResponse reponse, Authentication connexion) {
+    public ResponseEntity<Void> deconnexion() {
         audit.enregistrer(ActionAudit.DECONNEXION, "Déconnexion");
-        new SecurityContextLogoutHandler().logout(requete, reponse, connexion);
         return ResponseEntity.noContent().build();
     }
 }

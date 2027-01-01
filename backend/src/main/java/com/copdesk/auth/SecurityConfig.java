@@ -1,6 +1,5 @@
 package com.copdesk.auth;
 
-import com.copdesk.comptes.CompteRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -9,39 +8,41 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Règles de sécurité : tout est fermé, sauf la route de test et la connexion.
+ * Sécurité par jeton JWT (cours, séance 9).
  *
- * <p>Pour réserver une route à un rôle : {@code @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")}.
- *
- * <p>Protection CSRF (tâche 1.3) : le backend envoie un cookie XSRF-TOKEN, et le frontend
- * le renvoie dans l'en-tête X-XSRF-TOKEN de chaque POST, PUT et DELETE (voir services/api.ts).
- * Si le cookie manque, le frontend appelle d'abord GET /api/auth/csrf.
- * Sans cet en-tête, la requête est refusée avec l'erreur 403.
+ * <ul>
+ *   <li>POST /api/auth/connexion est libre : il renvoie le jeton.</li>
+ *   <li>Toutes les autres routes demandent l'en-tête « Authorization: Bearer &lt;jeton&gt; » (sinon 401).</li>
+ *   <li>Sans session (STATELESS) : le serveur ne garde rien, le jeton suffit. Donc pas de cookie, et pas de CSRF.</li>
+ *   <li>Pour réserver une route à un rôle : {@code @PreAuthorize("hasRole('CHEF_DEPARTEMENT')")} (sinon 403).</li>
+ * </ul>
  */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filtres(HttpSecurity http, CompteRepository comptes) throws Exception {
+    SecurityFilterChain filtres(HttpSecurity http, IJwtService jwt, CompteDetailsService comptes) throws Exception {
         return http
-                .csrf(csrf -> csrf.spa())
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(routes -> routes
-                        .requestMatchers("/api/sante", "/api/auth/csrf", "/api/auth/connexion").permitAll()
-                        // Swagger : la page est libre ; les appels protégés demandent de se connecter d'abord
+                        .requestMatchers("/api/auth/connexion").permitAll()
+                        // Swagger : la page est libre ; bouton « Authorize » pour coller le jeton
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(erreurs -> erreurs
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                // Ferme la session d'un compte désactivé pendant qu'il était connecté.
-                .addFilterBefore(new CompteActifFilter(comptes), AuthorizationFilter.class)
+                .addFilterBefore(new JwtFilter(jwt, comptes), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 

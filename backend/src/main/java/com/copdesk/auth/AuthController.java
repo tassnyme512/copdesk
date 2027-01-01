@@ -2,22 +2,15 @@ package com.copdesk.auth;
 
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.IAuditService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,8 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Tâche 1.3 : POST /api/auth/connexion.
  *
- * <p>Bon login et bon mot de passe : la session est ouverte (cookie JSESSIONID) et la
- * réponse contient le nom et le rôle. Sinon : erreur 401.
+ * <p>Bon login et bon mot de passe : la réponse contient un jeton JWT et la personne connectée.
+ * Le frontend renvoie ensuite ce jeton dans l'en-tête « Authorization: Bearer &lt;jeton&gt; ».
+ * Sinon : erreur 401.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -35,34 +29,21 @@ public class AuthController {
 
     private final AuthenticationManager authentification;
     private final IAuthService service;
+    private final IJwtService jwt;
     private final IAuditService audit;
     private final ITentativesService tentatives;
-    private final SecurityContextRepository sessions = new HttpSessionSecurityContextRepository();
 
-    public AuthController(AuthenticationManager authentification, IAuthService service, IAuditService audit,
-            ITentativesService tentatives) {
+    public AuthController(AuthenticationManager authentification, IAuthService service, IJwtService jwt,
+            IAuditService audit, ITentativesService tentatives) {
         this.authentification = authentification;
         this.service = service;
+        this.jwt = jwt;
         this.audit = audit;
         this.tentatives = tentatives;
     }
 
-    /**
-     * GET /api/auth/csrf : demander ce jeton dépose le cookie XSRF-TOKEN dans le navigateur.
-     * Le frontend l'appelle avant un POST quand le cookie manque (après la connexion ou
-     * la déconnexion, Spring Security l'efface et en donne un nouveau).
-     */
-    @GetMapping("/csrf")
-    public ResponseEntity<Void> csrf(CsrfToken jeton) {
-        jeton.getToken();
-        return ResponseEntity.noContent().build();
-    }
-
     @PostMapping("/connexion")
-    public ResponseEntity<UtilisateurConnecte> connexion(
-            @Valid @RequestBody ConnexionRequest demande,
-            HttpServletRequest requete,
-            HttpServletResponse reponse) {
+    public ResponseEntity<ReponseConnexion> connexion(@Valid @RequestBody ConnexionRequest demande) {
         Authentication resultat;
         try {
             resultat = authentification.authenticate(
@@ -77,19 +58,13 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        // Nouveau numéro de session après la connexion (protège contre le vol de session),
-        // puis on garde la connexion dans la session pour les requêtes suivantes.
-        if (requete.getSession(false) != null) {
-            requete.changeSessionId();
-        }
-        SecurityContext contexte = SecurityContextHolder.createEmptyContext();
-        contexte.setAuthentication(resultat);
-        SecurityContextHolder.setContext(contexte);
-        sessions.saveContext(contexte, requete, reponse);
+        // Pour cette requête seulement, afin que le journal d'audit sache qui vient de se connecter
+        SecurityContextHolder.getContext().setAuthentication(resultat);
         tentatives.succes(resultat.getName());
         audit.enregistrer(ActionAudit.CONNEXION, "Connexion réussie");
 
         return service.utilisateur(resultat.getName())
+                .map(u -> ReponseConnexion.bearer(jwt.genererJeton(u.login(), u.role().name()), u))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }

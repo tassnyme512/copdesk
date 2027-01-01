@@ -138,7 +138,7 @@ sequenceDiagram
 
 Chaque requête passe trois contrôles :
 
-1. **Connecté ?** Sinon, erreur 401.
+1. **Connecté ?** La requête porte-t-elle un jeton JWT valide dans `Authorization: Bearer <jeton>` ? Sinon, erreur 401. Le jeton est donné par `POST /api/auth/connexion` et vérifié par `auth/JwtFilter.java` (signature, expiration, compte encore actif).
 2. **Bon rôle ?** Sinon, erreur 403.
 3. **Bon périmètre ?** Par exemple, un officier ne voit que les affaires qui lui sont confiées. Sinon, erreur 403.
 

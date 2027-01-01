@@ -2,22 +2,10 @@
   "info": {
     "_postman_id": "03753ccc-1b5e-4d42-b387-dc130163652c",
     "name": "CopDesk API",
-    "description": "Tests de l'API CopDesk. Lancer le backend (port 8081), puis exécuter les dossiers dans l'ordre (Run collection).\nMot de passe des comptes d'essai : variable motDePasse.",
+    "description": "Tests de l'API CopDesk. Lancer le backend (port 8081), puis exécuter les dossiers dans l'ordre (Run collection).\nChaque « Connexion … » garde le jeton JWT dans la variable jeton ; les autres requêtes l'envoient dans Authorization: Bearer.\nMot de passe des comptes d'essai : variable motDePasse.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "// Protection CSRF : renvoie le cookie XSRF-TOKEN dans l'en-tête X-XSRF-TOKEN",
-          "const jeton = pm.cookies.get('XSRF-TOKEN');",
-          "if (jeton) pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: jeton });"
-        ]
-      }
-    }
-  ],
+  "event": [],
   "variable": [
     {
       "key": "baseUrl",
@@ -26,41 +14,16 @@
     {
       "key": "motDePasse",
       "value": "Copdesk2026"
+    },
+    {
+      "key": "jeton",
+      "value": ""
     }
   ],
   "item": [
     {
       "name": "1. Authentification",
       "item": [
-        {
-          "name": "Jeton CSRF",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/csrf",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "csrf"
-              ]
-            },
-            "description": "À lancer en premier : donne le cookie XSRF-TOKEN, renvoyé ensuite dans l'en-tête X-XSRF-TOKEN (script de la collection)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Statut 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
         {
           "name": "Connexion ADM-001",
           "request": {
@@ -85,7 +48,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"ADM-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -93,7 +59,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -150,6 +117,39 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"login\": \"ADM-001\",\n  \"motDePasse\": \"faux\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sans jeton (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/affaires",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "affaires"
+              ]
             }
           },
           "event": [
@@ -193,7 +193,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"ADM-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -201,7 +204,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -355,7 +359,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"ADM-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -363,7 +370,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -776,7 +784,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"CD-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -784,7 +795,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -979,7 +991,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"OFF-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -987,7 +1002,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -1078,7 +1094,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"OFF-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -1086,7 +1105,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -1311,7 +1331,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"CC-001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -1319,7 +1342,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -1469,7 +1493,10 @@
               "mode": "raw",
               "raw": "{\n  \"login\": \"CC-002\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}"
             },
-            "description": "Ouvre une session : le cookie JSESSIONID est gardé par Postman pour les requêtes suivantes."
+            "description": "Donne un jeton JWT, gardé dans la variable jeton pour les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -1477,7 +1504,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('jeton', pm.response.json().jeton);"
                 ]
               }
             }
@@ -1551,5 +1579,15 @@
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jeton}}",
+        "type": "string"
+      }
+    ]
+  }
 }
