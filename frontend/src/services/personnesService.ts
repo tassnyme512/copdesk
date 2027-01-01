@@ -15,7 +15,11 @@ export interface SaisiePersonne {
   actif: boolean;
 }
 
-export type Personne = { id: number } & {
+export type Personne = {
+  id: number;
+  /** Vrai quand le grade de la personne connectée ne permet pas de voir CIN, téléphone, adresse et date de naissance. */
+  masquee?: boolean;
+} & {
   [C in keyof SaisiePersonne]: C extends 'nom' | 'prenom' | 'type' | 'actif' ? SaisiePersonne[C] : string | null;
 };
 

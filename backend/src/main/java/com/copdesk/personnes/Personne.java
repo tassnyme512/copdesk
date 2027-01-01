@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "personne")
@@ -51,8 +52,37 @@ public class Personne {
     @Column(nullable = false)
     private boolean actif = true;
 
+    /** Ce qui remplace une donnée sensible pour un grade qui n'y a pas accès. */
+    public static final String MASQUE = "••••";
+
+    /** Vrai sur une copie envoyée à un grade qui ne voit pas les données sensibles. Jamais enregistré. */
+    @Transient
+    private boolean masquee;
+
     protected Personne() {
     }
+
+    /**
+     * Copie à envoyer à un grade inférieur à « Inspecteur » : CIN, téléphone, adresse et date de naissance
+     * sont cachés. La copie n'est jamais enregistrée.
+     */
+    public Personne masquee() {
+        Personne copie = new Personne(nom, prenom, masquer(cin), masquer(telephone), masquer(adresse));
+        copie.id = id;
+        copie.type = type;
+        copie.nationalite = nationalite;
+        copie.email = email;
+        copie.observations = observations;
+        copie.actif = actif;
+        copie.masquee = true;
+        return copie;
+    }
+
+    private static String masquer(String valeur) {
+        return valeur == null ? null : MASQUE;
+    }
+
+    public boolean isMasquee() { return masquee; }
 
     public Personne(String nom, String prenom, String cin, String telephone, String adresse) {
         this.nom = nom;

@@ -153,6 +153,12 @@ public class EmployeService {
                     "Le matricule, le nom, le prénom et le grade sont obligatoires."
             );
         }
+        if (!Grades.existe(request.grade())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Grade inconnu : choisissez un grade de la liste."
+            );
+        }
         if (creation
                 && "CHEF_DEPARTEMENT".equals(request.type())
                 && request.departementId() == null) {

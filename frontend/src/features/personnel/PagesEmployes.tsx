@@ -15,6 +15,7 @@ import {
 import type { Employe, EmployeInput } from '@/services/employeService';
 import { useAuth } from '@/shared/auth';
 import { ROLES } from '@/shared/constants/enums';
+import { choixDeGrades } from '@/shared/constants/grades';
 import { ChampRecherche, Bouton, Ecran, FenetreConfirmation } from '@/shared/ui';
 import { useChargement } from '@/shared/useChargement';
 import { Onglets } from './Onglets';
@@ -134,7 +135,7 @@ export function EmployeFormulaire() {
 
 const TEXTES = [
   ['matricule', 'text', 'app.matricule'], ['nom', 'text', 'app.nom'], ['prenom', 'text', 'app.prenom'],
-  ['grade', 'text', 'app.grade'], ['email', 'email', 'app.email'], ['telephone', 'tel', 'app.telephone'],
+  ['email', 'email', 'app.email'], ['telephone', 'tel', 'app.telephone'],
   ['dateEmbauche', 'date', 'staff.dateEmbauche'],
 ] as const;
 
@@ -172,6 +173,15 @@ function Formulaire({ departements, employe }: { departements: Departement[]; em
             >
               {ROLES.map((r) => (
                 <option key={r} value={r}>{t(`roles.${r}`)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="saisie">
+            {t('app.grade')}
+            <select required value={f.grade} onChange={(e) => setF({ ...f, grade: e.target.value })}>
+              <option value="">—</option>
+              {choixDeGrades(f.grade).map((g) => (
+                <option key={g} value={g}>{g}</option>
               ))}
             </select>
           </label>
@@ -234,11 +244,15 @@ export function GestionGrades() {
                 <td>{e.matricule}</td>
                 <td>{e.prenom} {e.nom}</td>
                 <td className="saisie">
-                  <input
+                  <select
                     aria-label={t('app.grade')}
                     value={grades[e.id] ?? e.grade}
                     onChange={(ev) => setGrades({ ...grades, [e.id]: ev.target.value })}
-                  />
+                  >
+                    {choixDeGrades(e.grade).map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
                 </td>
                 <td>
                   <Bouton

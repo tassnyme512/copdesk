@@ -566,7 +566,8 @@
     "indiceRecherche": "Rechercher un N° PV, un nom, un CIN…",
     "indicePersonne": "Rechercher un nom ou un CIN…",
     "indiceEmploye": "Rechercher un nom ou un matricule…",
-    "indiceAffaire": "Ex. : vol à l’étalage au centre-ville"
+    "indiceAffaire": "Ex. : vol à l’étalage au centre-ville",
+    "donneesMasquees": "Votre grade ne permet pas de voir le CIN, le téléphone, l’adresse ni la date de naissance (à partir du grade Inspecteur)."
   },
   "staff": {
     "employes": "Employés",
