@@ -20,7 +20,7 @@ public interface ImplicationRepository extends JpaRepository<Implication, Long> 
     List<AffaireLieeLigne> trouverAffairesDe(@Param("personneId") Long personneId);
 
     @Query(value = """
-            SELECT p.id AS id, p.prenom || ' ' || p.nom AS nom, i.role AS role,
+            SELECT p.id AS id, CONCAT(p.prenom, ' ', p.nom) AS nom, i.role AS role,
                    i.date_implication AS date, i.remarque AS remarque
             FROM implication i
             JOIN personne p ON p.id = i.personne_id

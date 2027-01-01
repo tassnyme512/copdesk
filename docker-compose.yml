@@ -1,15 +1,16 @@
 services:
-  # Port 5433 sur l'ordinateur, pour ne pas gêner un PostgreSQL déjà installé (5432).
+  # MySQL 8.4 (version du cours). Port 3307 sur l'ordinateur, pour ne pas gêner un MySQL déjà installé (3306).
   db:
-    image: postgres:17
+    image: mysql:8.4
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     ports:
-      - '127.0.0.1:${POSTGRES_PORT}:5432'
+      - '127.0.0.1:${DB_PORT}:3306'
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
 
 volumes:
-  postgres_data:
+  mysql_data:

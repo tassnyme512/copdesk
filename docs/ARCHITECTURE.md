@@ -1,6 +1,6 @@
 # Architecture de CopDesk
 
-Deux applications séparées, `frontend` (React) et `backend` (Spring Boot), et une base de données PostgreSQL.
+Deux applications séparées, `frontend` (React) et `backend` (Spring Boot), et une base de données MySQL.
 
 **Règle principale : une fonctionnalité = un dossier.** Pour travailler sur les affaires, on ouvre le dossier `affaires`, côté backend comme côté frontend.
 
@@ -10,19 +10,19 @@ Deux applications séparées, `frontend` (React) et `backend` (Spring Boot), et 
 flowchart LR
     U[Utilisateur] --> F[Frontend<br/>React]
     F -->|requête HTTP| B[Backend<br/>Spring Boot]
-    B -->|SQL| D[(PostgreSQL)]
+    B -->|SQL| D[(MySQL)]
 ```
 
 - Le **frontend** affiche les écrans. Il ne parle jamais directement à la base.
 - Le **backend** vérifie les droits et applique les règles du commissariat.
-- **PostgreSQL** conserve les données.
+- **MySQL** conserve les données.
 
 ```
 copdesk/
 ├── frontend/            application React
 ├── backend/             API Spring Boot
 ├── docs/                ce document
-├── docker-compose.yml   lance PostgreSQL de la même façon chez tout le monde
+├── docker-compose.yml   lance MySQL de la même façon chez tout le monde
 ├── .env.example         modèle des réglages (le vrai .env n'est jamais envoyé)
 └── README.md
 ```
@@ -120,7 +120,7 @@ sequenceDiagram
     participant F as React
     participant K as AffaireController
     participant S as AffaireService
-    participant D as PostgreSQL
+    participant D as MySQL
     C->>F: Choisit un officier et valide
     F->>K: PUT /api/affaires/12/officiers/5
     Note over K: Connecté ? Bon rôle ?

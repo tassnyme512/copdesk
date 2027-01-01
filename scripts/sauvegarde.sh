@@ -7,13 +7,14 @@ racine=$(cd "$(dirname "$0")/.." && pwd)
 cd "$racine"
 
 valeur() { grep "^$1=" .env | head -n 1 | cut -d= -f2- | tr -d '\r'; }
-utilisateur=$(valeur POSTGRES_USER)
-base=$(valeur POSTGRES_DB)
+utilisateur=$(valeur DB_USER)
+motdepasse=$(valeur DB_PASSWORD)
+base=$(valeur DB_NAME)
 
 mkdir -p backups
 nom="copdesk_$(date +%Y-%m-%d_%H%M).sql"
 
-docker compose exec -T db pg_dump -U "$utilisateur" -d "$base" --clean --if-exists --no-owner -f /tmp/sauvegarde.sql
+docker compose exec -T -e MYSQL_PWD="$motdepasse" db mysqldump -u "$utilisateur" --single-transaction --no-tablespaces --result-file=/tmp/sauvegarde.sql "$base"
 docker compose cp db:/tmp/sauvegarde.sql "backups/$nom"
 docker compose exec -T db rm -f /tmp/sauvegarde.sql
 

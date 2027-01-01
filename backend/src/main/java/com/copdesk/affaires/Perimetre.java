@@ -13,7 +13,7 @@ import java.util.Set;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * La règle « qui voit quelle affaire », écrite pour la base de données : c'est PostgreSQL qui trie,
+ * La règle « qui voit quelle affaire », écrite pour la base de données : c'est MySQL qui trie,
  * au lieu de charger toutes les affaires puis de les filtrer en Java. Même règle que
  * {@code AffaireService.visible}, qui sert pour une seule affaire.
  */

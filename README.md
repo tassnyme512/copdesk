@@ -8,7 +8,7 @@ Application web de gestion d'un commissariat de police : personnel, département
 |---|---|
 | Frontend | React |
 | Backend | Spring Boot (Java) |
-| Base de données | PostgreSQL |
+| Base de données | MySQL 8.4 (Docker), tables créées par Flyway |
 
 ## Organisation du dépôt
 
@@ -17,7 +17,7 @@ copdesk/
 ├── frontend/   application React
 ├── backend/    API Spring Boot
 ├── docs/       documentation
-├── docker-compose.yml   PostgreSQL
+├── docker-compose.yml   MySQL
 ├── .env.example         modèle des réglages
 └── README.md
 ```
@@ -33,6 +33,8 @@ Règle principale : une fonctionnalité = un dossier. Le détail est dans [docs/
 ```powershell
 copy .env.example .env
 ```
+
+> **Passage de PostgreSQL à MySQL (janvier 2027)** : si votre `.env` contient encore `POSTGRES_…`, recopiez `.env.example` (nouveaux noms `DB_…`), puis `docker compose down -v` et `docker compose up -d`.
 
 **1. Base de données**, à la racine :
 
@@ -134,4 +136,4 @@ La base démarre alors sans aucun compte : créer le premier administrateur avec
 
 ## Sécurité
 
-Ne jamais envoyer de mot de passe, de clé ou de donnée réelle sur GitHub. Les réglages personnels, comme le mot de passe PostgreSQL, vont dans un fichier `.env` ou `application-local.properties`, tous deux ignorés par Git.
+Ne jamais envoyer de mot de passe, de clé ou de donnée réelle sur GitHub. Les réglages personnels, comme le mot de passe MySQL, vont dans un fichier `.env` ou `application-local.properties`, tous deux ignorés par Git.
