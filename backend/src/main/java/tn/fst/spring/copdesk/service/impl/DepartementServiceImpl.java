@@ -1,7 +1,10 @@
 
 package tn.fst.spring.copdesk.service.impl;
 
+import tn.fst.spring.copdesk.dto.DepartementReponse;
+import tn.fst.spring.copdesk.dto.DepartementRequest;
 import tn.fst.spring.copdesk.dto.DesignationChefRequest;
+import tn.fst.spring.copdesk.dto.EmployeReponse;
 import tn.fst.spring.copdesk.entity.ChefCommissariat;
 import tn.fst.spring.copdesk.entity.ChefDepartement;
 import tn.fst.spring.copdesk.entity.Departement;
@@ -11,6 +14,7 @@ import tn.fst.spring.copdesk.repository.CommissariatRepository;
 import tn.fst.spring.copdesk.repository.DepartementRepository;
 import tn.fst.spring.copdesk.repository.EmployeRepository;
 import tn.fst.spring.copdesk.repository.Nomination;
+import tn.fst.spring.copdesk.security.Acces;
 import tn.fst.spring.copdesk.service.IDepartementService;
 import lombok.RequiredArgsConstructor;
 import jakarta.persistence.EntityNotFoundException;
@@ -28,30 +32,39 @@ public class DepartementServiceImpl implements IDepartementService {
     private final DepartementRepository repository;
     private final EmployeRepository employeRepository;
     private final CommissariatRepository commissariatRepository;
+    private final Acces acces;
 
     // Afficher tous les départements
+    @Transactional(readOnly = true)
     @Override
-    public List<Departement> getAllDepartements() {
-        return repository.findAll();
+    public List<DepartementReponse> getAllDepartements() {
+        return repository.findAll().stream().map(DepartementReponse::depuis).toList();
     }
 
     // Consulter un département
+    @Transactional(readOnly = true)
     @Override
-    public Departement getDepartementById(Long id) {
+    public DepartementReponse getDepartementById(Long id) {
+        return DepartementReponse.depuis(trouver(id));
+    }
+
+    private Departement trouver(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Département introuvable"));
     }
 
     // Ajouter un département dans le commissariat choisi par l'administrateur
+    @Transactional
     @Override
-    public Departement createDepartement(Departement departement, Long commissariatId) {
-        if (departement == null) {
+    public DepartementReponse createDepartement(DepartementRequest request) {
+        if (request == null) {
             throw new IllegalArgumentException("Les informations du département sont obligatoires.");
         }
-        verifierNom(departement.getNom());
+        verifierNom(request.nom());
         Departement nouveauDepartement = new Departement();
-        nouveauDepartement.setNom(departement.getNom().trim());
-        nouveauDepartement.setDescription(departement.getDescription());
+        nouveauDepartement.setNom(request.nom().trim());
+        nouveauDepartement.setDescription(request.description());
+        Long commissariatId = request.commissariatId();
         if (commissariatId == null) {
             throw new IllegalArgumentException("Choisissez le commissariat du département.");
         }
@@ -59,32 +72,26 @@ public class DepartementServiceImpl implements IDepartementService {
                 commissariatRepository.findById(commissariatId)
                         .orElseThrow(() -> new IllegalArgumentException("Commissariat introuvable."))
         );
-        return repository.save(nouveauDepartement);
+        return DepartementReponse.depuis(repository.save(nouveauDepartement));
     }
 
-    // Modifier un département
+    // Modifier un département (nom et description)
+    @Transactional
     @Override
-    public Departement updateDepartement(
-            Long id, Departement nouveauDepartement) {
-
-        if (nouveauDepartement == null) {
+    public DepartementReponse updateDepartement(Long id, DepartementRequest request) {
+        if (request == null) {
             throw new IllegalArgumentException("Les informations du département sont obligatoires.");
         }
-        Departement departement = getDepartementById(id);
-
-        verifierNom(nouveauDepartement.getNom());
-
-        departement.setNom(nouveauDepartement.getNom().trim());
-        departement.setDescription(
-                nouveauDepartement.getDescription()
-        );
-
-        return repository.save(departement);
+        Departement departement = trouver(id);
+        verifierNom(request.nom());
+        departement.setNom(request.nom().trim());
+        departement.setDescription(request.description());
+        return DepartementReponse.depuis(repository.save(departement));
     }
 
     @Transactional
     @Override
-    public Departement designerChef(
+    public DepartementReponse designerChef(
             Long departementId,
             DesignationChefRequest request) {
         if (request == null || request.employeId() == null) {
@@ -96,8 +103,12 @@ public class DepartementServiceImpl implements IDepartementService {
 
     @Transactional
     @Override
-    public Departement designerChef(Long departementId, Long employeId) {
-        Departement departement = getDepartementById(departementId);
+    public DepartementReponse designerChef(Long departementId, Long employeId) {
+        return DepartementReponse.depuis(nommerChef(departementId, employeId));
+    }
+
+    private Departement nommerChef(Long departementId, Long employeId) {
+        Departement departement = trouver(departementId);
         Employe employe = employeRepository.findById(employeId)
                 .orElseThrow(() -> new EntityNotFoundException("Employé introuvable."));
 
@@ -122,7 +133,7 @@ public class DepartementServiceImpl implements IDepartementService {
         }
         nomination.preparer(departementId, ancienChefId, employeId);
         // Le contexte JPA a été vidé : on relit les deux objets avec leur nouveau type.
-        departement = getDepartementById(departementId);
+        departement = trouver(departementId);
         ChefDepartement nouveauChef = (ChefDepartement) employeRepository.findById(employeId).orElseThrow();
         ChefCommissariat.designerChefDepartement(departement, nouveauChef);
         try {
@@ -138,7 +149,7 @@ public class DepartementServiceImpl implements IDepartementService {
     @Transactional
     @Override
     public void deleteDepartement(Long id) {
-        Departement departement = getDepartementById(id);
+        Departement departement = trouver(id);
         List<Employe> membres = employeRepository.findAllByDepartement_Id(id);
         membres.forEach(departement::retirerEmploye);
         employeRepository.saveAll(membres);
@@ -158,12 +169,19 @@ public class DepartementServiceImpl implements IDepartementService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Officier> getOfficiers(Long departementId) {
-        getDepartementById(departementId);
+    public List<EmployeReponse> getOfficiers(Long departementId) {
+        trouver(departementId);
         return employeRepository.findAllByDepartement_Id(departementId).stream()
                 .filter(Officier.class::isInstance)
-                .map(Officier.class::cast)
+                .map(EmployeReponse::depuis)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<EmployeReponse> monEquipe(String login) {
+        Departement departement = acces.compte(login).getEmploye().getDepartement();
+        return departement == null ? List.of() : getOfficiers(departement.getId());
     }
 
     // Vérifier le nom

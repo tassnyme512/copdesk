@@ -41,7 +41,7 @@ class ImplicationServiceTest {
     @Test
     void lierAcceptePersonneExistanteEtRoleValide() {
         existent(10L, 1L);
-        when(implications.existsByAffaireIdAndPersonneId(10L, 1L)).thenReturn(false);
+        when(implications.existsByAffaire_IdAndPersonne_Id(10L, 1L)).thenReturn(false);
         when(implications.save(any(Implication.class))).thenAnswer(i -> i.getArgument(0));
 
         Implication lien = service.lier(10L, 1L, "SUSPECT", "  ");
@@ -77,7 +77,7 @@ class ImplicationServiceTest {
     @Test
     void lierRefuseUnDoublon() {
         existent(10L, 1L);
-        when(implications.existsByAffaireIdAndPersonneId(10L, 1L)).thenReturn(true);
+        when(implications.existsByAffaire_IdAndPersonne_Id(10L, 1L)).thenReturn(true);
 
         assertThatThrownBy(() -> service.lier(10L, 1L, "TEMOIN", null))
                 .isInstanceOf(IllegalStateException.class);

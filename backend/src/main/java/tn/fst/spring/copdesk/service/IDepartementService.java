@@ -1,26 +1,30 @@
 package tn.fst.spring.copdesk.service;
 
 import tn.fst.spring.copdesk.dto.DesignationChefRequest;
-import tn.fst.spring.copdesk.entity.Departement;
-import tn.fst.spring.copdesk.entity.Officier;
+import tn.fst.spring.copdesk.dto.DepartementReponse;
+import tn.fst.spring.copdesk.dto.DepartementRequest;
+import tn.fst.spring.copdesk.dto.EmployeReponse;
 import java.util.List;
 
 /** Les départements d'un commissariat et leur chef. Implémenté par DepartementServiceImpl. */
 public interface IDepartementService {
 
-    List<Departement> getAllDepartements();
+    List<DepartementReponse> getAllDepartements();
 
-    Departement getDepartementById(Long id);
+    DepartementReponse getDepartementById(Long id);
 
-    Departement createDepartement(Departement departement, Long commissariatId);
+    DepartementReponse createDepartement(DepartementRequest request);
 
-    Departement updateDepartement(Long id, Departement nouveauDepartement);
+    DepartementReponse updateDepartement(Long id, DepartementRequest request);
 
-    Departement designerChef(Long departementId, DesignationChefRequest request);
+    DepartementReponse designerChef(Long departementId, DesignationChefRequest request);
 
-    Departement designerChef(Long departementId, Long employeId);
+    DepartementReponse designerChef(Long departementId, Long employeId);
 
     void deleteDepartement(Long id);
 
-    List<Officier> getOfficiers(Long departementId);
+    List<EmployeReponse> getOfficiers(Long departementId);
+
+    /** Les officiers du département de la personne connectée (vide si elle n'en a pas). */
+    List<EmployeReponse> monEquipe(String login);
 }

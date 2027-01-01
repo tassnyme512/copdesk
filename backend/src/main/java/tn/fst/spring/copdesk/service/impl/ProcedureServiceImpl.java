@@ -64,7 +64,7 @@ public class ProcedureServiceImpl implements IProcedureService {
     @Override
     public List<ProcedureResume> historique(Long affaireId, String login) {
         Affaire affaire = affaires.trouver(affaireId, acces.compte(login));
-        return repository.findByAffaireIdOrderByDateProcedureAscIdAsc(affaire.getId()).stream()
+        return repository.findByAffaire_IdOrderByDateProcedureAscIdAsc(affaire.getId()).stream()
                 .map(ProcedureResume::depuis)
                 .toList();
     }

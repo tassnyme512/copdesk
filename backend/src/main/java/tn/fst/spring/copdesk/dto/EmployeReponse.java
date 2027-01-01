@@ -3,7 +3,6 @@ package tn.fst.spring.copdesk.dto;
 import tn.fst.spring.copdesk.entity.Administrateur;
 import tn.fst.spring.copdesk.entity.ChefCommissariat;
 import tn.fst.spring.copdesk.entity.ChefDepartement;
-import tn.fst.spring.copdesk.entity.Departement;
 import tn.fst.spring.copdesk.entity.Employe;
 import tn.fst.spring.copdesk.entity.Officier;
 
@@ -23,20 +22,11 @@ public record EmployeReponse(
         String telephone,
         String grade,
         LocalDate dateEmbauche,
-        DepartementResume departement,
+        DepartementReponse departement,
         String niveauAcces,
         String specialite,
         String fonction,
         LocalDate dateNomination) {
-
-    /** Le département de l'employé, en bref. */
-    public record DepartementResume(Long id, String nom, String description,
-                                    Long chefDepartementId, Long commissariatId) {
-        static DepartementResume depuis(Departement d) {
-            return d == null ? null : new DepartementResume(
-                    d.getId(), d.getNom(), d.getDescription(), d.getChefDepartementId(), d.getCommissariatId());
-        }
-    }
 
     /** À appeler dans une transaction, pendant que le département peut encore être chargé. */
     public static EmployeReponse depuis(Employe e) {
@@ -47,7 +37,7 @@ public record EmployeReponse(
                 : e instanceof ChefCommissariat cc ? cc.getDateNomination() : null;
         return new EmployeReponse(e.getId(), e.getType(), e.getMatricule(), e.getNom(), e.getPrenom(),
                 e.getEmail(), e.getTelephone(), e.getGrade(), e.getDateEmbauche(),
-                DepartementResume.depuis(e.getDepartement()),
+                DepartementReponse.depuis(e.getDepartement()),
                 niveauAcces, specialite, fonction, dateNomination);
     }
 }
