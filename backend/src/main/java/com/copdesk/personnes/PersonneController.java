@@ -3,6 +3,8 @@ package com.copdesk.personnes;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.copdesk.audit.ActionAudit;
 import com.copdesk.audit.AuditService;
+import com.copdesk.auth.Acces;
+import org.springframework.security.core.Authentication;
 import java.time.LocalDate;
 
 import java.util.List;
@@ -27,30 +29,38 @@ public class PersonneController {
 
     private final AuditService audit;
 
-    public PersonneController(PersonneService service, AuditService audit) {
+    private final Acces acces;
+
+    public PersonneController(PersonneService service, AuditService audit, Acces acces) {
         this.audit = audit;
         this.service = service;
+        this.acces = acces;
+    }
+
+    /** Le grade décide si la personne connectée voit les données sensibles (voir Grades). */
+    private Personne pour(Personne personne, Authentication connexion) {
+        return acces.voitDonneesSensibles(connexion.getName()) ? personne : personne.masquee();
     }
 
     /** GET /api/personnes et GET /api/personnes?recherche=karim : lecture ouverte à tous les rôles (recherche). */
     @GetMapping
     @PreAuthorize("isAuthenticated()")
-    public List<Personne> lister(@RequestParam(required = false) String recherche) {
-        return service.rechercher(recherche);
+    public List<Personne> lister(@RequestParam(required = false) String recherche, Authentication connexion) {
+        return service.rechercher(recherche).stream().map(p -> pour(p, connexion)).toList();
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Personne> trouver(@PathVariable Long id) {
+    public ResponseEntity<Personne> trouver(@PathVariable Long id, Authentication connexion) {
         Optional<Personne> personne = service.trouver(id);
         if (personne.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(personne.get());
+        return ResponseEntity.ok(pour(personne.get(), connexion));
     }
 
     @PostMapping
-    public ResponseEntity<?> creer(@RequestBody PersonneRequest requete) {
+    public ResponseEntity<?> creer(@RequestBody PersonneRequest requete, Authentication connexion) {
         String erreur = valider(requete);
         if (erreur != null) {
             return ResponseEntity.badRequest().body(erreur);
@@ -62,11 +72,20 @@ public class PersonneController {
                 requete.nom(), requete.prenom(), requete.cin(), requete.telephone(), requete.adresse());
         personne = service.completer(personne, requete);
         audit.enregistrer(ActionAudit.PERSONNE_CREEE, "Personne " + personne.getId() + " enregistrée");
-        return ResponseEntity.status(HttpStatus.CREATED).body(personne);
+        return ResponseEntity.status(HttpStatus.CREATED).body(pour(personne, connexion));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> modifier(@PathVariable Long id, @RequestBody PersonneRequest requete) {
+    public ResponseEntity<?> modifier(
+            @PathVariable Long id, @RequestBody PersonneRequest envoyee, Authentication connexion) {
+        Optional<Personne> actuelle = service.trouver(id);
+        if (actuelle.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        // Un grade qui ne voit pas les données sensibles ne peut pas les changer : on garde celles de la base.
+        PersonneRequest requete = acces.voitDonneesSensibles(connexion.getName())
+                ? envoyee
+                : envoyee.avecDonneesSensiblesDe(actuelle.get());
         String erreur = valider(requete);
         if (erreur != null) {
             return ResponseEntity.badRequest().body(erreur);
@@ -80,7 +99,7 @@ public class PersonneController {
             return ResponseEntity.notFound().build();
         }
         audit.enregistrer(ActionAudit.PERSONNE_MODIFIEE, "Personne " + id + " modifiée");
-        return ResponseEntity.ok(service.completer(personne.get(), requete));
+        return ResponseEntity.ok(pour(service.completer(personne.get(), requete), connexion));
     }
 
     private String valider(PersonneRequest requete) {
@@ -96,5 +115,11 @@ public class PersonneController {
     public record PersonneRequest(String nom, String prenom, String cin, String telephone, String adresse,
                                   String type, LocalDate dateNaissance, String nationalite,
                                   String email, String observations, Boolean actif) {
+
+        /** La même demande, avec le CIN, le téléphone, l'adresse et la date de naissance de la base. */
+        PersonneRequest avecDonneesSensiblesDe(Personne p) {
+            return new PersonneRequest(nom, prenom, p.getCin(), p.getTelephone(), p.getAdresse(),
+                    type, p.getDateNaissance(), nationalite, email, observations, actif);
+        }
     }
 }

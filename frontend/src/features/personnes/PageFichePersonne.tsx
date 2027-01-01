@@ -6,6 +6,9 @@ import { Ecran } from '@/shared/ui';
 import { useChargement } from '@/shared/useChargement';
 
 const CHAMPS = ['cin', 'dateNaissance', 'nationalite', 'telephone', 'email', 'adresse', 'observations'] as const;
+/** Cachés par le serveur quand le grade ne suffit pas (voir Grades.java). */
+const SENSIBLES: readonly string[] = ['cin', 'dateNaissance', 'telephone', 'adresse'];
+const MASQUE = '••••';
 
 export function PageFichePersonne() {
   const id = Number(useParams().id);
@@ -20,6 +23,7 @@ export function PageFichePersonne() {
       {p && (
         <>
           <section className="carte">
+            {p.masquee && <p className="sous-titre aide">{t('app.donneesMasquees')}</p>}
             <dl className="grille">
               <div>
                 <dt>{t('app.statutPersonne')}</dt>
@@ -28,7 +32,7 @@ export function PageFichePersonne() {
               {CHAMPS.map((c) => (
                 <div key={c}>
                   <dt>{t(`app.${c}`)}</dt>
-                  <dd>{p[c] || '—'}</dd>
+                  <dd>{p[c] || (p.masquee && SENSIBLES.includes(c) ? MASQUE : '—')}</dd>
                 </div>
               ))}
             </dl>

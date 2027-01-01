@@ -3,6 +3,7 @@ package com.copdesk.auth;
 import com.copdesk.commissariats.CommissariatRepository;
 import com.copdesk.comptes.Compte;
 import com.copdesk.comptes.CompteRepository;
+import com.copdesk.employes.Grades;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,12 @@ public class Acces {
     public Compte compte(String login) {
         return comptes.findByLogin(login)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    /** Le grade de la personne lui permet-il de voir les données sensibles (CIN, téléphone…) ? */
+    @Transactional(readOnly = true)
+    public boolean voitDonneesSensibles(String login) {
+        return Grades.voitDonneesSensibles(compte(login).getEmploye().getGrade());
     }
 
     /** Le commissariat de la personne : celui qu'elle dirige, sinon celui de son département. */

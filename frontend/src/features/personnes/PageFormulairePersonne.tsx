@@ -45,6 +45,8 @@ function Formulaire({ personne }: { personne: Personne | null }) {
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const morale = saisie.type === 'MORALE';
+  /** Le grade ne permet pas de voir ni de changer ces champs : le serveur garde les valeurs de la base. */
+  const verrouille = (c: string) => Boolean(personne?.masquee) && ['cin', 'dateNaissance', 'telephone', 'adresse'].includes(c);
 
   const enregistrer = async (e: FormEvent) => {
     e.preventDefault();
@@ -64,6 +66,7 @@ function Formulaire({ personne }: { personne: Personne | null }) {
   return (
     <Ecran titre={t(personne ? 'app.modifier' : 'app.nouvellePersonne')} erreur={erreur}>
       <form className="carte" onSubmit={enregistrer}>
+        {personne?.masquee && <p className="sous-titre aide">{t('app.donneesMasquees')}</p>}
         <div className="grille">
           <label className="saisie">
             {t('app.type')}
@@ -76,9 +79,10 @@ function Formulaire({ personne }: { personne: Personne | null }) {
             <label key={c} className="saisie">
               {t(`app.${c}`)}
               <input
-                type={type}
+                type={verrouille(c) ? 'text' : type}
                 required={c === 'nom' || c === 'prenom'}
-                value={saisie[c] ?? ''}
+                disabled={verrouille(c)}
+                value={verrouille(c) ? '••••' : (saisie[c] ?? '')}
                 onChange={(e) => setSaisie({ ...saisie, [c]: e.target.value || (c === 'dateNaissance' ? null : '') })}
               />
             </label>
