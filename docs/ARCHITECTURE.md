@@ -29,59 +29,67 @@ copdesk/
 
 ## Backend
 
+Le code suit les couches du cours, dans le paquet `tn.fst.spring.copdesk` :
+
 ```
 backend/src/main/
-├── java/com/copdesk/
-│   ├── CopdeskApplication.java   démarre le serveur
-│   ├── common/                   ce qui sert partout : erreurs, configuration
-│   ├── auth/                     connexion et sécurité
-│   ├── comptes/                  comptes et rôles
-│   ├── employes/                 personnel et grades
-│   ├── commissariats/
-│   ├── departements/
-│   ├── affaires/                 cycle de vie d'une affaire
-│   ├── personnes/                personnes impliquées dans une affaire
-│   ├── cooperation/              demandes entre commissariats
-│   ├── audit/                    journal des actions
-│   └── statistiques/
+├── java/tn/fst/spring/copdesk/
+│   ├── CopdeskApplication.java   démarre le serveur (@SpringBootApplication, @EnableAspectJAutoProxy)
+│   ├── entity/                   les entités JPA (une classe = une table) et leurs énumérations
+│   ├── repository/               l'accès à la base (JpaRepository, requêtes JPQL, Criteria)
+│   ├── service/                  les interfaces des services (IAffaireService…)
+│   │   └── impl/                 leurs implémentations (@Service, @Transactional)
+│   ├── controller/               les routes de l'API (@RestController)
+│   ├── dto/                      les données reçues et renvoyées (records)
+│   ├── security/                 Spring Security et JWT (SecurityConfig, JwtFilter, Acces)
+│   ├── aspect/                   l'aspect de journalisation (AOP)
+│   ├── exception/                GestionErreurs : exceptions → réponses 400/403/404/500
+│   └── config/                   configuration Swagger (OpenApiConfig)
 └── resources/
     ├── application.properties    réglages communs, sans mot de passe
-    └── db/migration/             historique des changements de la base (Flyway)
+    ├── db/migration/             schéma de la base (Flyway)
+    └── db/essai/                 données d'essai (pas en production)
 ```
 
-### Les fichiers d'une fonctionnalité
+### Le chemin d'une requête
 
-Les dossiers métier suivent le même modèle. Exemple avec `affaires/` :
+Exemple : `GET /api/affaires/12`.
 
-| Fichier | Rôle | Question à laquelle il répond |
+| Couche | Fichier | Rôle |
 |---|---|---|
-| `AffaireController.java` | Les routes de l'API | Quelle adresse appelle-t-on ? |
-| `IAffaireService.java` | Le contrat du service : la liste de ses méthodes | Que sait faire le service ? |
-| `AffaireServiceImpl.java` | La logique métier (`@Service`, `@RequiredArgsConstructor`) | A-t-on le droit, et que se passe-t-il ? |
-| `AffaireRepository.java` | L'accès à la base | Comment lire et enregistrer ? |
-| `Affaire.java` | L'entité : une classe = une table | Quelles données garde-t-on ? |
-| `dto/` | Les données reçues et renvoyées | Qu'est-ce qui entre et sort ? |
+| controller | `AffaireController` | reçoit la requête, appelle le service |
+| service | `IAffaireService` | le contrat : la liste des méthodes |
+| service/impl | `AffaireServiceImpl` | la logique métier : droits, règles, transaction |
+| repository | `AffaireRepository` | lit et enregistre en base |
+| entity | `Affaire` | la table `affaire` |
+| dto | `AffaireDetail` | ce qui est renvoyé en JSON |
 
-L'ordre est toujours le même : **Controller → Service → Repository → base**. Un Controller dépend de l'interface du service (`IAffaireService`), jamais d'un Repository. Les erreurs du service (`EntityNotFoundException`, `IllegalStateException`) sont traduites en 404 et 400 par `common/GestionErreurs.java`.
+L'ordre est toujours **Controller → Service → Repository → base**. Un controller dépend de l'interface du service, jamais d'un repository ni d'une implémentation. Les controllers ne renvoient pas d'entités qui ont des associations : le service construit un DTO pendant la transaction.
+
+### Associations JPA
+
+Les liens du diagramme sont de vraies associations (`@ManyToOne`, `@OneToOne`, `@OneToMany`, `@ManyToMany`), toutes chargées à la demande (`FetchType.LAZY`). Comme `spring.jpa.open-in-view=false`, tout ce qui lit une association se fait dans une méthode `@Transactional` du service.
+
+### Journal et AOP
+
+- `aspect/JournalisationAspect` entoure chaque méthode publique de `service/impl` (`@Around`) : il note sa durée (niveau DEBUG) et ses erreurs (niveau WARN), sans toucher au code des services.
+- Les événements importants sont écrits avec `@Slf4j` : connexion réussie ou refusée, compte bloqué, affaire transférée, erreur inattendue.
+- Le journal d'audit en base (`AuditLog`) reste la trace officielle des actions des utilisateurs.
 
 ### Où va chaque classe du diagramme
 
-Diagramme de référence : [version 7](diagramme_classes_v7.png).
+Diagramme de référence : [version 7](diagramme_classes_v7.png). Toutes ces classes sont dans `entity/`.
 
-| Dossier | Classes | Énumérations | Module |
-|---|---|---|---|
-| `comptes/` | Compte | RoleCompte | F1 |
-| `employes/` | Employe, Officier, ChefDepartement, ChefCommissariat, Administrateur | | F2 |
-| `commissariats/` | Commissariat | | F2 |
-| `departements/` | Departement | | F2 |
-| `affaires/` | Affaire, Procedure | StatutAffaire, TypeProcedure | F3 |
-| `personnes/` | Personne, Implication | TypePersonne | F4 |
-| `cooperation/` | DemandeCooperation | StatutDemande | F5 |
-| `audit/` | AuditLog | | F6 |
+| Module | Classes | Énumérations |
+|---|---|---|
+| F1 | Compte | RoleCompte |
+| F2 | Employe, Officier, ChefDepartement, ChefCommissariat, Administrateur, Commissariat, Departement | |
+| F3 | Affaire, Procedure | StatutAffaire, TypeProcedure |
+| F4 | Personne, Implication | TypePersonne, TypeIdentite |
+| F5 | DemandeCooperation | StatutDemande |
+| F6 | AuditLog | |
 
-`auth/` (F1) et `statistiques/` (F6) n'ont pas de table à eux : ils utilisent celles des autres dossiers.
-
-Les méthodes du diagramme deviennent des méthodes de Service. Par exemple, `ChefDepartement.affecterAffaire()` devient `IAffaireService.affecter()`, réservée au rôle `CHEF_DEPARTEMENT`.
+Les méthodes du diagramme deviennent des méthodes de service. Par exemple, `ChefDepartement.affecterAffaire()` devient `IAffaireService.affecter()`, réservée au rôle `CHEF_DEPARTEMENT`.
 
 ## Frontend
 
@@ -191,9 +199,9 @@ Le lot 1 enregistre déjà : connexion, connexion refusée, déconnexion, mot de
 
 ## Répartition possible à cinq
 
-À faire **ensemble d'abord** : les premières tables et la connexion (`auth/`). Ensuite, chacun prend un lot, backend et frontend compris.
+À faire **ensemble d'abord** : les premières tables et la connexion (`auth`). Ensuite, chacun prend un lot, backend et frontend compris. Les noms ci-dessous sont les dossiers `features/` du frontend ; côté backend, les classes du lot sont réparties dans les couches (`entity/`, `service/`…).
 
-| Lot | Dossiers | Dépend de |
+| Lot | Fonctionnalités | Dépend de |
 |---|---|---|
 | 1 | `comptes/`, `audit/` | `auth/` |
 | 2 | `employes/`, `departements/`, `commissariats/` | `auth/` |
