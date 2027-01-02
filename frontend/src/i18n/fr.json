@@ -138,6 +138,7 @@
       "confirmation": "Confirmation"
     },
     "aideMotDePasse": "Pour changer de mot de passe, remplissez les trois champs (8 caractères au moins), puis cliquez sur Enregistrer.",
+    "verrouille": "Le matricule et le grade ne se modifient pas ici : seul l’administrateur peut les changer.",
     "enregistre": "Modifications enregistrées.",
     "rien": "Aucune modification à enregistrer.",
     "erreurs": {
