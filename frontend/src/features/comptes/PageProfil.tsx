@@ -157,12 +157,13 @@ export function PageProfil() {
                 <h2 className="pf-section">{t('profil.informations')}</h2>
                 <div className="pf-champs pf-champs--2">
                   <Champ titre={t('profil.champs.nom')} value={`${profil.prenom} ${profil.nom}`} readOnly />
-                  <Champ titre={t('profil.champs.matricule')} value={profil.matricule} readOnly />
-                  <Champ titre={t('profil.champs.grade')} value={profil.grade ?? vide} readOnly />
+                  <Champ titre={t('profil.champs.matricule')} value={profil.matricule} disabled title={t('profil.verrouille')} />
+                  <Champ titre={t('profil.champs.grade')} value={profil.grade ?? vide} disabled title={t('profil.verrouille')} />
                   <Champ titre={t('profil.champs.commissariat')} value={profil.commissariat ?? vide} readOnly />
                   <Champ titre={t('profil.champs.email')} value={profil.email ?? vide} readOnly dir="ltr" />
                   <Champ titre={t('profil.champs.telephone')} value={profil.telephone ?? vide} readOnly dir="ltr" />
                 </div>
+                <p className="pf-aide">{t('profil.verrouille')}</p>
 
                 <h2 className="pf-section pf-section--securite">{t('profil.securite')}</h2>
                 <div className="pf-champs pf-champs--3">

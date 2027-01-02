@@ -298,6 +298,14 @@
   cursor: default;
 }
 
+/* Matricule et grade : gérés par l'administrateur, non modifiables ici */
+.pf-formulaire .champ__saisie:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  background: rgb(255 255 255 / 3%);
+  border-style: dashed;
+}
+
 .pf-formulaire .champ__saisie::placeholder {
   color: rgb(181 194 216 / 60%);
 }
